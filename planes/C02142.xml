@@ -319,7 +319,7 @@
             <HideBar>0</HideBar>
             <Rollup>0</Rollup>
             <EarnedValueMethod>0</EarnedValueMethod>
-        <PercentComplete>53</PercentComplete></Task>
+        <PercentComplete>86</PercentComplete></Task>
         <Task>
             <UID>1</UID>
             <ID>1</ID>
@@ -357,7 +357,7 @@
             <HideBar>0</HideBar>
             <Rollup>0</Rollup>
             <EarnedValueMethod>0</EarnedValueMethod>
-        <PercentComplete>85</PercentComplete></Task>
+        <PercentComplete>100</PercentComplete></Task>
         <Task>
             <UID>2</UID>
             <ID>2</ID>
@@ -527,8 +527,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>70</PercentComplete>
-            <PercentWorkComplete>70</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <ActualStart>2026-11-05T08:00:00</ActualStart>
             <ActualDuration>PT16H0M0S</ActualDuration>
             <ActualWork>PT48H0M0S</ActualWork>
@@ -1931,8 +1931,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <ConstraintType>0</ConstraintType>
             <CalendarUID>-1</CalendarUID>
             <LevelAssignments>0</LevelAssignments>
@@ -2001,7 +2001,7 @@
             <HideBar>0</HideBar>
             <Rollup>0</Rollup>
             <EarnedValueMethod>0</EarnedValueMethod>
-        <PercentComplete>0</PercentComplete></Task>
+        <PercentComplete>100</PercentComplete></Task>
         <Task>
             <UID>27</UID>
             <ID>27</ID>
@@ -2031,8 +2031,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT8H0M0S</RemainingDuration>
             <RemainingWork>PT40H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2109,8 +2109,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT16H0M0S</RemainingDuration>
             <RemainingWork>PT80H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2187,8 +2187,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT24H0M0S</RemainingDuration>
             <RemainingWork>PT120H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2258,8 +2258,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT8H0M0S</RemainingDuration>
             <RemainingWork>PT40H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2343,8 +2343,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT8H0M0S</RemainingDuration>
             <RemainingWork>PT40H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2414,8 +2414,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT16H0M0S</RemainingDuration>
             <RemainingWork>PT80H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2485,8 +2485,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT8H0M0S</RemainingDuration>
             <RemainingWork>PT40H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
@@ -2569,8 +2569,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>0</PercentComplete>
-            <PercentWorkComplete>0</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <ConstraintType>0</ConstraintType>
             <CalendarUID>-1</CalendarUID>
             <LevelAssignments>0</LevelAssignments>
