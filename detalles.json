@@ -4,7 +4,7 @@
     "historial": [
       {
         "fecha": "2026-11-28",
-        "pct": 53
+        "pct": 86
       }
     ],
     "plan": {
@@ -19,7 +19,7 @@
           "inicio": "2026-11-05T08:00",
           "fin": "2026-11-09T17:00",
           "horas": 0,
-          "pct": 85,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -52,7 +52,7 @@
           "inicio": "2026-11-05T08:00",
           "fin": "2026-11-09T17:00",
           "horas": 24,
-          "pct": 70,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -283,7 +283,7 @@
           "inicio": "2026-11-27T17:00",
           "fin": "2026-11-27T17:00",
           "horas": 0,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": true
         },
@@ -294,7 +294,7 @@
           "inicio": "2026-11-10T08:00",
           "fin": "2026-11-26T17:00",
           "horas": 0,
-          "pct": 0,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -305,7 +305,7 @@
           "inicio": "2026-11-10T08:00",
           "fin": "2026-11-10T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -316,7 +316,7 @@
           "inicio": "2026-11-11T08:00",
           "fin": "2026-11-12T17:00",
           "horas": 16,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -327,7 +327,7 @@
           "inicio": "2026-11-20T08:00",
           "fin": "2026-11-24T17:00",
           "horas": 24,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -338,7 +338,7 @@
           "inicio": "2026-11-19T08:00",
           "fin": "2026-11-19T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -349,7 +349,7 @@
           "inicio": "2026-11-13T08:00",
           "fin": "2026-11-13T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -360,7 +360,7 @@
           "inicio": "2026-11-17T08:00",
           "fin": "2026-11-18T17:00",
           "horas": 16,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -371,7 +371,7 @@
           "inicio": "2026-11-26T08:00",
           "fin": "2026-11-26T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -382,7 +382,7 @@
           "inicio": "2026-11-26T17:00",
           "fin": "2026-11-26T17:00",
           "horas": 0,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": true
         },
