@@ -1038,8 +1038,8 @@
             <IsSubprojectReadOnly>0</IsSubprojectReadOnly>
             <ExternalTask>0</ExternalTask>
             <FixedCostAccrual>3</FixedCostAccrual>
-            <PercentComplete>95</PercentComplete>
-            <PercentWorkComplete>95</PercentWorkComplete>
+            <PercentComplete>100</PercentComplete>
+            <PercentWorkComplete>100</PercentWorkComplete>
             <RemainingDuration>PT8H0M0S</RemainingDuration>
             <RemainingWork>PT40H0M0S</RemainingWork>
             <ConstraintType>0</ConstraintType>
