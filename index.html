@@ -76,6 +76,21 @@
     <!-- Qué significa cada color del semáforo -->
     <div class="leyenda-semaforo" id="leyendaSemaforo" style="display:none"></div>
 
+    <!-- Filtros de las fichas de proyectos -->
+    <div class="filtros" id="filtros" role="search" aria-label="Filtrar proyectos">
+      <span class="filtros-titulo">Filtrar proyectos:</span>
+      <label class="filtro"><span>Folio</span>
+        <input type="search" id="filtroFolio" placeholder="Ej. C02142" autocomplete="off"></label>
+      <label class="filtro filtro-ancho"><span>Descripción</span>
+        <input type="search" id="filtroDescripcion" placeholder="Palabra del nombre del proyecto" autocomplete="off"></label>
+      <label class="filtro"><span>Cliente</span>
+        <select id="filtroCliente"></select></label>
+      <label class="filtro"><span>Ciudad</span>
+        <select id="filtroCiudad"></select></label>
+      <button type="button" class="filtro-limpiar" id="filtroLimpiar" hidden>✕ Quitar filtros</button>
+      <span class="filtro-cuenta" id="filtroCuenta" aria-live="polite"></span>
+    </div>
+
     <!-- Aquí se dibujan los carriles de proyectos -->
     <div class="listas" id="listas"></div>
   </div>
@@ -145,7 +160,7 @@
   <div class="fondo-panel" id="fondoPanel">
     <div class="panel">
       <h2>Parámetros</h2>
-      <p class="sub">Agrega, quita u ordena las etapas y los coordinadores, o carga un Excel nuevo de proyectos. Los cambios se ven en el embudo al momento. Los colores se asignan solos.</p>
+      <p class="sub">Agrega, quita u ordena las etapas y los coordinadores. Con el interruptor de cada uno lo <b>habilitas o deshabilitas</b>: deshabilitado no se borra, solo deja de verse en el embudo junto con sus proyectos. También puedes cargar un Excel nuevo de proyectos. Los cambios se ven en el embudo al momento. Los colores se asignan solos.</p>
 
       <div class="tema-fila">
         <div>
@@ -369,6 +384,10 @@
         parametros.etapas = parametros.etapas || [];
         parametros.coordinadores = parametros.coordinadores || [];
         parametros.recursos = parametros.recursos || [];
+        // Etapas y coordinadores apagados con su interruptor (siguen en la lista, pero no se ven en el embudo)
+        parametros.deshabilitados = parametros.deshabilitados || {};
+        parametros.deshabilitados.etapas = parametros.deshabilitados.etapas || [];
+        parametros.deshabilitados.coordinadores = parametros.deshabilitados.coordinadores || [];
         parametrosGuardados = copiar(parametros);
         aplicarPaleta();
         return leerProyectos();
@@ -446,6 +465,7 @@
       prepararPanel();
       prepararDetalle();
       prepararHoja();
+      prepararFiltros();
       dibujarTodo();
       revisarDireccion();   // si el enlace trae #proyecto=..., abre esa hoja
     }
@@ -465,9 +485,12 @@
 
       // Primero los valores dados de alta en Parámetros (aunque no tengan proyectos).
       // El color depende de su lugar en la lista, así cada uno conserva su color.
-      lista.forEach(function (nombre, i) { agregarGrupo(nombre, PALETA[i % PALETA.length]); });
+      // Las etapas / coordinadores deshabilitados no se dibujan (los demás conservan su color).
+      lista.forEach(function (nombre, i) {
+        if (!(config.lista && deshabilitado(config.lista, nombre))) agregarGrupo(nombre, PALETA[i % PALETA.length]);
+      });
 
-      proyectos.forEach(function (p) {
+      proyectosVisibles().forEach(function (p) {
         var valor = p[campo] || "";
         var nombre = valor || "Sin " + campo;
         // Un valor del Excel que no existe en Parámetros se marca en gris para que se note
@@ -488,6 +511,21 @@
         });
       }
       return grupos;
+    }
+
+    // ¿Esta etapa / este coordinador está apagado en Parámetros?
+    function deshabilitado(tipo, nombre) {
+      var lista = (parametros.deshabilitados && parametros.deshabilitados[tipo]) || [];
+      return lista.indexOf(nombre) !== -1;
+    }
+    function habilitados(tipo) {
+      return parametros[tipo].filter(function (x) { return !deshabilitado(tipo, x); });
+    }
+    // Proyectos que se muestran: se ocultan los de una etapa o un coordinador deshabilitado
+    function proyectosVisibles() {
+      return proyectos.filter(function (p) {
+        return !deshabilitado("etapas", p.etapa) && !deshabilitado("coordinadores", p.coordinador);
+      });
     }
 
     // Opciones de "Agrupar por" que tienen datos: Etapa y Coordinador siempre; Cliente / Área si el Excel las trae
@@ -543,6 +581,7 @@
       if (estado.seleccionado && !grupos.some(function (g) { return g.nombre === estado.seleccionado; })) estado.seleccionado = null;
       actualizarIndicadores();
       dibujarEmbudo(grupos);
+      document.getElementById("listas").classList.remove("sin-animacion");
       dibujarListas(grupos);
     }
 
@@ -617,7 +656,7 @@
       return seg;
     }
 
-    function porcentaje(g) { return Math.round(g.proyectos.length * 100 / (proyectos.length || 1)); }
+    function porcentaje(g) { return Math.round(g.proyectos.length * 100 / (proyectosVisibles().length || 1)); }
 
     function dibujarEmbudo(grupos) {
       ultimoGrupos = grupos;
@@ -1002,14 +1041,15 @@
 
     // Indicadores de arriba
     function actualizarIndicadores() {
+      var visibles = proyectosVisibles();
       function distintos(campo) {
         var v = {};
-        proyectos.forEach(function (p) { if (p[campo]) v[p[campo]] = 1; });
+        visibles.forEach(function (p) { if (p[campo]) v[p[campo]] = 1; });
         return Object.keys(v).length;
       }
-      document.getElementById("kpiProyectos").textContent = proyectos.length;
-      document.getElementById("kpiEtapas").textContent = parametros.etapas.length;
-      document.getElementById("kpiCoordinadores").textContent = parametros.coordinadores.length;
+      document.getElementById("kpiProyectos").textContent = visibles.length;
+      document.getElementById("kpiEtapas").textContent = habilitados("etapas").length;
+      document.getElementById("kpiCoordinadores").textContent = habilitados("coordinadores").length;
       document.getElementById("kpiClientes").textContent = distintos("cliente");
     }
 
@@ -1113,41 +1153,133 @@
       });
     }
 
+    // ===== Filtros de las fichas (folio, descripción, cliente, ciudad) =====
+    // Solo cambian las fichas de abajo; el embudo sigue mostrando el total.
+    var filtros = { folio: "", descripcion: "", cliente: "", ciudad: "" };
+    var gruposListas = [];
+
+    function sinAcentos(t) { return normalizar(t || "").replace(/_/g, " "); }
+    function hayFiltros() { return !!(filtros.folio || filtros.descripcion || filtros.cliente || filtros.ciudad); }
+    function pasaFiltros(p) {
+      if (filtros.folio && sinAcentos(p.folio).indexOf(sinAcentos(filtros.folio)) === -1) return false;
+      if (filtros.descripcion) {
+        // "Descripción" busca en el nombre del proyecto (y en la columna Descripción, si el Excel la trae)
+        var texto = sinAcentos((p.nombre || "") + " " + (p.descripcion || ""));
+        var palabras = sinAcentos(filtros.descripcion).split(" ").filter(Boolean);
+        if (!palabras.every(function (w) { return texto.indexOf(w) !== -1; })) return false;
+      }
+      if (filtros.cliente && sinAcentos(p.cliente) !== sinAcentos(filtros.cliente)) return false;
+      if (filtros.ciudad && sinAcentos(p.ciudad) !== sinAcentos(filtros.ciudad)) return false;
+      return true;
+    }
+
+    // Llena las listas de Cliente y Ciudad con los valores del Excel (sin repetir)
+    function llenarSelectFiltro(id, campo, textoTodos) {
+      var sel = document.getElementById(id);
+      var valores = {};
+      proyectosVisibles().forEach(function (p) {
+        var v = (p[campo] || "").trim();
+        if (v && !valores[sinAcentos(v)]) valores[sinAcentos(v)] = v;
+      });
+      var lista = Object.keys(valores).map(function (k) { return valores[k]; })
+        .sort(function (a, b) { return a.localeCompare(b, "es"); });
+      if (filtros[campo] && !valores[sinAcentos(filtros[campo])]) filtros[campo] = "";
+      sel.innerHTML = "";
+      sel.appendChild(new Option(textoTodos, ""));
+      lista.forEach(function (v) { sel.appendChild(new Option(v, v)); });
+      sel.value = filtros[campo];
+      sel.closest(".filtro").hidden = !lista.length;   // si el Excel no trae esa columna, no se muestra
+    }
+
+    function prepararFiltros() {
+      [["filtroFolio", "folio"], ["filtroDescripcion", "descripcion"]].forEach(function (par) {
+        var input = document.getElementById(par[0]);
+        input.oninput = function () { filtros[par[1]] = input.value.trim(); redibujarFichas(); };
+      });
+      [["filtroCliente", "cliente"], ["filtroCiudad", "ciudad"]].forEach(function (par) {
+        var sel = document.getElementById(par[0]);
+        sel.onchange = function () { filtros[par[1]] = sel.value; redibujarFichas(); };
+      });
+      document.getElementById("filtroLimpiar").onclick = function () {
+        filtros = { folio: "", descripcion: "", cliente: "", ciudad: "" };
+        document.getElementById("filtroFolio").value = "";
+        document.getElementById("filtroDescripcion").value = "";
+        redibujarFichas();
+      };
+    }
+
+    // Al escribir en un filtro solo se vuelven a dibujar las fichas (sin animación), no el embudo
+    function redibujarFichas() {
+      var listas = document.getElementById("listas");
+      listas.classList.add("sin-animacion");
+      dibujarListas(gruposListas);
+    }
+
     function dibujarListas(grupos) {
+      gruposListas = grupos;
       var listas = document.getElementById("listas");
       var titulo = document.getElementById("tituloTarjetas");
       listas.innerHTML = "";
       listas.classList.remove("desvanecer");
       dibujarLeyenda();
+      llenarSelectFiltro("filtroCliente", "cliente", "Todos los clientes");
+      llenarSelectFiltro("filtroCiudad", "ciudad", "Todas las ciudades");
+
+      var filtrando = hayFiltros();
+      var total = 0, coinciden = 0;
+      function filtrar(lista) {
+        var r = lista.filter(pasaFiltros);
+        total += lista.length; coinciden += r.length;
+        return r;
+      }
+      function textoNum(lista, deTotal) {
+        var n = lista.length;
+        return (filtrando ? n + " de " + deTotal : n) + " proyecto" + ((filtrando ? deTotal : n) === 1 ? "" : "s");
+      }
 
       var elegido = estado.seleccionado && grupos.filter(function (g) { return g.nombre === estado.seleccionado; })[0];
       listas.classList.toggle("tarjetas", !!elegido);
       titulo.style.display = elegido ? "" : "none";
       if (elegido) {
-        titulo.textContent = elegido.nombre + " · " + elegido.proyectos.length + " proyecto" + (elegido.proyectos.length === 1 ? "" : "s");
+        var lista = filtrar(elegido.proyectos);
+        titulo.textContent = elegido.nombre + " · " + textoNum(lista, elegido.proyectos.length);
         titulo.style.setProperty("--color", elegido.color);
         if (!elegido.proyectos.length) {
           listas.innerHTML = '<div class="sin-proyectos">Este anillo todavía no tiene proyectos.</div>';
-          return;
+        } else if (!lista.length) {
+          listas.innerHTML = '<div class="sin-proyectos">Ningún proyecto de este anillo coincide con los filtros.</div>';
+        } else {
+          listas.appendChild(rejillaTarjetas(lista, elegido.color));
         }
-        listas.appendChild(rejillaTarjetas(elegido.proyectos, elegido.color));
+        mostrarCuentaFiltro(filtrando, coinciden, total);
         return;
       }
 
-      // Vista general: un carril (fila horizontal) por cada grupo, en el mismo orden que el embudo
+      // Vista general: un carril (fila horizontal) por cada grupo, en el mismo orden que el embudo.
+      // Con filtros, los carriles sin coincidencias se esconden.
       grupos.forEach(function (g, gi) {
+        var lista = filtrar(g.proyectos);
+        if (filtrando && !lista.length) return;
         var carril = nuevo("section", "carril");
         carril.style.setProperty("--color", g.color);
         carril.style.setProperty("--i", gi);
         var cabeza = nuevo("header", "carril-cabeza");
         cabeza.appendChild(nuevo("h2", "", g.nombre));
-        cabeza.appendChild(nuevo("span", "num", g.proyectos.length + " proyecto" + (g.proyectos.length === 1 ? "" : "s") +
-          " · " + porcentaje(g) + "%"));
-        cabeza.appendChild(resumenSemaforo(g.proyectos));
+        cabeza.appendChild(nuevo("span", "num", textoNum(lista, g.proyectos.length) + " · " + porcentaje(g) + "%"));
+        cabeza.appendChild(resumenSemaforo(lista));
         carril.appendChild(cabeza);
-        carril.appendChild(g.proyectos.length ? rejillaTarjetas(g.proyectos, g.color) : nuevo("div", "carril-vacio", "Sin proyectos"));
+        carril.appendChild(lista.length ? rejillaTarjetas(lista, g.color) : nuevo("div", "carril-vacio", "Sin proyectos"));
         listas.appendChild(carril);
       });
+      if (filtrando && !coinciden) listas.innerHTML = '<div class="sin-proyectos">Ningún proyecto coincide con los filtros. Prueba con otra palabra o quita los filtros.</div>';
+      mostrarCuentaFiltro(filtrando, coinciden, total);
+    }
+
+    function mostrarCuentaFiltro(filtrando, coinciden, total) {
+      document.getElementById("filtroLimpiar").hidden = !filtrando;
+      document.getElementById("filtroCuenta").textContent = filtrando
+        ? "Se muestran " + coinciden + " de " + total + " proyecto" + (total === 1 ? "" : "s") : "";
+      document.getElementById("filtros").classList.toggle("activos", filtrando);
     }
 
     // Columnas de datos que se muestran para una lista de proyectos (las mismas para todas sus fichas)
@@ -1438,15 +1570,43 @@
         li.appendChild(muestra);
         li.appendChild(texto);
 
+        // Interruptor para habilitar / deshabilitar (apagado = no se ve en el embudo, pero no se borra)
+        var apagado = deshabilitado(tipo, nombre);
+        li.classList.toggle("apagado", apagado);
+        var etiqueta = tipo === "etapas" ? "la etapa " : "al coordinador ";
+        var sw = document.createElement("label");
+        sw.className = "interruptor chico";
+        sw.title = apagado ? "Deshabilitado: clic para habilitar" : "Habilitado: clic para deshabilitar";
+        var casilla = document.createElement("input");
+        casilla.type = "checkbox";
+        casilla.checked = !apagado;
+        casilla.setAttribute("aria-label", "Habilitar " + etiqueta + nombre);
+        casilla.onchange = function () { cambiarHabilitado(tipo, nombre, casilla.checked); };
+        var pista = document.createElement("span");
+        pista.className = "pista";
+        sw.appendChild(casilla);
+        sw.appendChild(pista);
+        if (apagado) texto.appendChild(nuevo("span", "etiqueta-apagado", tipo === "etapas" ? "Deshabilitada" : "Deshabilitado"));
+        li.appendChild(sw);
+
         if (conOrden) {
           li.appendChild(botonPanel("↑", "Subir", i === 0, function () { mover(tipo, i, -1); }));
           li.appendChild(botonPanel("↓", "Bajar", i === lista.length - 1, function () { mover(tipo, i, 1); }));
         }
         li.appendChild(botonPanel("✕", "Quitar", false, function () {
-          lista.splice(i, 1); dibujarPanel(); dibujarTodo();
+          lista.splice(i, 1);
+          cambiarHabilitado(tipo, nombre, true);   // si estaba apagado, deja de estarlo (ya no existe)
         }));
         ul.appendChild(li);
       });
+    }
+
+    function cambiarHabilitado(tipo, nombre, encendido) {
+      var lista = parametros.deshabilitados[tipo];
+      var i = lista.indexOf(nombre);
+      if (encendido && i !== -1) lista.splice(i, 1);
+      if (!encendido && i === -1) lista.push(nombre);
+      dibujarPanel(); dibujarTodo();
     }
 
     function botonPanel(texto, titulo, desactivado, accion) {
