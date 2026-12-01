@@ -14,5 +14,6 @@
     "POR ASIGNAR"
   ],
   "recursos": [],
-  "paleta": "consultiva"
+  "paleta": "consultiva",
+  "mostrarAvance": true
 }
