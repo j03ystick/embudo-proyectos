@@ -932,3 +932,56 @@ kbd {
   .hoja-leyenda { margin-left: 0; }
   .op-estado { max-width: 50%; }
 }
+
+/* ===== Filtros de las fichas de proyectos ===== */
+.filtros {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  gap: 10px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+.filtros.activos { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
+.filtros-titulo { font-size: 14px; font-weight: 600; align-self: center; margin-right: 2px; }
+.filtro { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; min-width: 0; }
+.filtro[hidden] { display: none; }
+.filtro-ancho { flex: 2 1 220px; }
+.filtro span { font-size: 12px; color: var(--texto-suave); font-weight: 500; }
+.filtro input, .filtro select {
+  width: 100%; box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--borde); border-radius: 8px;
+  background: var(--tarjeta-suave); color: var(--texto);
+  font-family: inherit; font-size: 14px;
+}
+.filtro input:focus, .filtro select:focus { outline: 2px solid var(--acento); outline-offset: 0; }
+.filtro-limpiar {
+  border: 1px solid var(--borde); background: var(--tarjeta-suave); color: var(--texto);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; font-family: inherit; font-size: 14px;
+}
+.filtro-limpiar:hover { background: var(--fondo); }
+.filtro-cuenta { font-size: 13px; color: var(--texto-suave); align-self: center; width: 100%; }
+.filtro-cuenta:empty { display: none; }
+.listas.sin-animacion .carril, .listas.sin-animacion .tarjeta { animation: none; }
+
+/* ===== Interruptor chico para habilitar / deshabilitar en Parámetros ===== */
+.interruptor.chico { width: 38px; height: 22px; }
+.interruptor.chico .pista::before { width: 16px; height: 16px; }
+.interruptor.chico input:checked + .pista::before { transform: translateX(16px); }
+.lista-param li.apagado { opacity: .75; border-style: dashed; }
+.lista-param li.apagado .muestra { filter: grayscale(1); opacity: .5; }
+.lista-param li.apagado .texto { color: var(--texto-suave); text-decoration: line-through; }
+.etiqueta-apagado {
+  display: inline-block; margin-left: 8px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--texto-suave); text-decoration: none;
+  border: 1px solid var(--borde); border-radius: 99px; padding: 1px 7px;
+}
+
+@media (max-width: 700px) {
+  .filtros { padding: 12px; }
+  .filtros-titulo { width: 100%; }
+  .filtro, .filtro-ancho { flex: 1 1 100%; }
+}
