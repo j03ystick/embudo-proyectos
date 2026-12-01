@@ -52,7 +52,6 @@
         <div class="botones" id="botonesOrden">
           <button data-orden="mayor">Mayor a menor</button>
           <button data-orden="menor">Menor a mayor</button>
-          <button data-orden="porcentaje" title="El anillo con más proyectos (mayor %) va arriba, sin importar la etapa. Los anillos con el mismo % son del mismo tamaño.">Por porcentaje</button>
         </div>
       </div>
       <button class="boton-parametros" id="abrirParametros">⚙ Parámetros</button>
@@ -345,8 +344,6 @@
     var COLOR_SIN_DATO = "#9CA3AF";
 
     var estado = { agruparPor: "etapa", orden: "mayor", seleccionado: null, dividirPor: null };
-    // El orden elegido se recuerda en esta computadora
-    try { var ordenGuardado = localStorage.getItem("embudo_orden"); if (["mayor", "menor", "porcentaje"].indexOf(ordenGuardado) !== -1) estado.orden = ordenGuardado; } catch (e) {}
     var proyectos = [];
     var parametros = { etapas: [], coordinadores: [] };   // lo que se ve (puede tener cambios sin guardar)
     var parametrosGuardados = null;                       // lo último guardado
@@ -437,11 +434,7 @@
       actualizarIndicadores();
 
       document.querySelectorAll("#botonesOrden button").forEach(function (b) {
-        b.onclick = function () {
-          estado.orden = b.dataset.orden; estado.seleccionado = null;
-          try { localStorage.setItem("embudo_orden", estado.orden); } catch (e) {}
-          dibujarTodo();
-        };
+        b.onclick = function () { estado.orden = b.dataset.orden; estado.seleccionado = null; dibujarTodo(); };
       });
       document.getElementById("volver").onclick = salirDeFoco;
       document.addEventListener("keydown", function (e) {
@@ -485,12 +478,7 @@
         porNombre[nombre].proyectos.push(p);
       });
 
-      if (estado.orden === "porcentaje") {
-        // Por porcentaje: el que tiene más proyectos va arriba, sin importar la etapa.
-        // Si dos tienen lo mismo, se respeta el orden de siempre (el de Parámetros).
-        grupos.forEach(function (g, i) { g._pos = i; });
-        grupos.sort(function (a, b) { return b.proyectos.length - a.proyectos.length || a._pos - b._pos; });
-      } else if (config.ordenFijo) {
+      if (config.ordenFijo) {
         if (estado.orden === "menor") grupos.reverse();
       } else {
         grupos.sort(function (a, b) {
@@ -653,28 +641,13 @@
       var anchoMax = W * 0.96, anchoMin = W * (chico ? 0.42 : 0.30);
       var cx = W / 2;
 
-      // "Nivel" de cada anillo: normalmente cada anillo tiene su propio tamaño (nivel = su lugar).
-      // Por porcentaje, los anillos con el mismo % comparten nivel y quedan del mismo tamaño.
-      var niveles = [], m = n;
-      if (estado.orden === "porcentaje") {
-        var distintos = [];
-        grupos.forEach(function (g) {
-          if (distintos.indexOf(g.proyectos.length) === -1) distintos.push(g.proyectos.length);
-          niveles.push(distintos.length - 1);
-        });
-        m = distintos.length;
-      } else {
-        for (var k = 0; k < n; k++) niveles.push(k);
-      }
-
-      // Ancho en cada "borde" (m+1 bordes): de ancho a angosto, o al revés
+      // Ancho en cada "borde" (n+1 bordes): de ancho a angosto, o al revés
       var bordes = [];
-      for (var i = 0; i <= m; i++) bordes.push(anchoMax - (anchoMax - anchoMin) * (i / m));
+      for (var i = 0; i <= n; i++) bordes.push(anchoMax - (anchoMax - anchoMin) * (i / n));
       if (estado.orden === "menor") bordes.reverse();
-      var ultimoAncho = bordes[niveles[n - 1] + 1];   // ancho de abajo del último anillo
 
       var arriba = elipse(bordes[0], chico) + 4;
-      var H = arriba + n * alto + (n - 1) * sep + elipse(ultimoAncho, chico) + 30;
+      var H = arriba + n * alto + (n - 1) * sep + elipse(bordes[n], chico) + 30;
 
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Embudo de proyectos" }, cont);
       var defs = el("defs", {}, svg);
@@ -682,12 +655,12 @@
       // Sombra suave debajo del embudo
       var filtro = el("filter", { id: "difuminar", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
       el("feGaussianBlur", { stdDeviation: 10 }, filtro);
-      el("ellipse", { cx: cx, cy: H - 16, rx: ultimoAncho * 0.55, ry: 10, fill: "var(--sombra-embudo)", filter: "url(#difuminar)" }, svg);
+      el("ellipse", { cx: cx, cy: H - 16, rx: bordes[n] * 0.55, ry: 10, fill: "var(--sombra-embudo)", filter: "url(#difuminar)" }, svg);
 
       var tam = chico ? { nombre: 14, num: 20, porc: 12 } : { nombre: 17, num: 26, porc: 14 };
       grupos.forEach(function (g, i) {
         var y = arriba + i * (alto + sep);
-        var wt = bordes[niveles[i]], wb = bordes[niveles[i] + 1];
+        var wt = bordes[i], wb = bordes[i + 1];
         var seg = dibujarAnillo(svg, defs, g, i, cx, y, wt, wb, alto, elipse(wt, chico), elipse(wb, chico), tam);
         seg.setAttribute("tabindex", 0);
         seg.setAttribute("role", "button");
