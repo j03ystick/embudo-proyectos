@@ -15,5 +15,11 @@
   ],
   "recursos": [],
   "paleta": "consultiva",
-  "mostrarAvance": true
+  "mostrarAvance": true,
+  "deshabilitados": {
+    "etapas": [],
+    "coordinadores": [
+      "Gabriela Cabezas"
+    ]
+  }
 }
