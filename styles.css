@@ -14,8 +14,8 @@
   --sombra-embudo: rgba(20,32,51,.25);
   --marca: #1f2a44;
   --borde-marca: transparent;
-  --concluido-fondo: #e3f5ea;
-  --concluido-borde: #7fcf9f;
+  --concluido-fondo: #c9ecd6;
+  --concluido-borde: #3fae6c;
   --concluido-fuerte: #1f8a4c;
   color-scheme: light;
 }
@@ -36,8 +36,8 @@
   --sombra-embudo: rgba(0,0,0,.6);
   --marca: #121a2b;
   --borde-marca: #2a3244;
-  --concluido-fondo: #12301f;
-  --concluido-borde: #2f7a4d;
+  --concluido-fondo: #174d2e;
+  --concluido-borde: #45b070;
   --concluido-fuerte: #5fd08f;
   color-scheme: dark;
 }
@@ -488,7 +488,7 @@ kbd {
 }
 .tarjeta:hover { border-color: color-mix(in srgb, var(--color) 55%, var(--borde)); box-shadow: 0 2px 4px rgba(20,32,51,.08), 0 10px 24px rgba(20,32,51,.10); }
 /* Ficha CONCLUIDA: todo el contenedor en verde para ubicarla de un vistazo (claro y oscuro) */
-.tarjeta.concluido { background: var(--concluido-fondo); border-color: var(--concluido-borde); }
+.tarjeta.concluido { background: var(--concluido-fondo); border: 2px solid var(--concluido-borde); }
 .tarjeta.concluido::before { background: var(--concluido-fuerte); }
 .tarjeta.concluido:hover { border-color: var(--concluido-fuerte); }
 .tarjeta.concluido .boton-notas, .tarjeta.concluido .icono-ficha { background: var(--tarjeta); }
