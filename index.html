@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-02c">
+  <link rel="stylesheet" href="styles.css?v=2026-12-02d">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -1357,6 +1357,11 @@
     // ¿El proyecto está CONCLUIDO o CERRADO? (su ficha se pinta completa de verde)
     // Cerrado = todo quedó al 100% (✓). Concluido = terminado pero falta cerrarlo (⚠ aviso).
     function esConcluido(p) { var e = normalizar(p.etapa || ""); return e === "concluido" || e === "cerrado"; }
+    // Color de una etapa: el mismo que su anillo del embudo (según su lugar en Parámetros)
+    function colorEtapa(nombre) {
+      var i = (parametros.etapas || []).indexOf(nombre || "");
+      return i === -1 ? COLOR_SIN_DATO : PALETA[i % PALETA.length];
+    }
     function esCerrado(p) { return normalizar(p.etapa || "") === "cerrado"; }
 
     function nombreCampo(c) {
@@ -1367,6 +1372,7 @@
     function tarjeta(p, color, i, cols, conNotas, conAvance) {
       var t = nuevo("article", "tarjeta" + (esConcluido(p) ? " concluido" : ""));
       t.style.setProperty("--color", color);
+      t.style.setProperty("--color-etapa", colorEtapa(p.etapa));   // la ficha se tiñe con el color de su etapa
       t.style.setProperty("--i", Math.min(i, 12));
       // Clic (o Enter) en la ficha: abre la hoja de detalle del proyecto (pantalla completa)
       t.tabIndex = 0;

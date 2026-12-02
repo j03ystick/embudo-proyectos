@@ -167,7 +167,7 @@ body {
   margin-top: 16px;
 }
 .carril {
-  background: var(--tarjeta-suave);
+  background: color-mix(in srgb, var(--color) 9%, var(--tarjeta-suave));   /* carril teñido con el color de su grupo */
   border: 1px solid var(--borde);
   border-left: 6px solid var(--color);
   border-radius: 16px;
@@ -488,6 +488,12 @@ kbd {
 }
 .tarjeta:hover { border-color: color-mix(in srgb, var(--color) 55%, var(--borde)); box-shadow: 0 2px 4px rgba(20,32,51,.08), 0 10px 24px rgba(20,32,51,.10); }
 /* Ficha CONCLUIDA: todo el contenedor en verde para ubicarla de un vistazo (claro y oscuro) */
+/* Cada ficha se tiñe con el color de su ETAPA (Concluido y Cerrado van en verde, abajo) */
+.tarjeta {
+  background: color-mix(in srgb, var(--color-etapa, transparent) 14%, var(--tarjeta));
+  border-color: color-mix(in srgb, var(--color-etapa, var(--borde)) 45%, var(--borde));
+}
+.tarjeta .boton-notas, .tarjeta .icono-ficha { background: var(--tarjeta); }
 .tarjeta.concluido { background: var(--concluido-fondo); border: 2px solid var(--concluido-borde); }
 .tarjeta.concluido::before { background: var(--concluido-fuerte); }
 .tarjeta.concluido:hover { border-color: var(--concluido-fuerte); }
