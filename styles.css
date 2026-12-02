@@ -14,6 +14,9 @@
   --sombra-embudo: rgba(20,32,51,.25);
   --marca: #1f2a44;
   --borde-marca: transparent;
+  --concluido-fondo: #e3f5ea;
+  --concluido-borde: #7fcf9f;
+  --concluido-fuerte: #1f8a4c;
   color-scheme: light;
 }
 
@@ -33,6 +36,9 @@
   --sombra-embudo: rgba(0,0,0,.6);
   --marca: #121a2b;
   --borde-marca: #2a3244;
+  --concluido-fondo: #12301f;
+  --concluido-borde: #2f7a4d;
+  --concluido-fuerte: #5fd08f;
   color-scheme: dark;
 }
 
@@ -481,6 +487,25 @@ kbd {
   border-radius: 12px 0 0 12px; background: var(--color);
 }
 .tarjeta:hover { border-color: color-mix(in srgb, var(--color) 55%, var(--borde)); box-shadow: 0 2px 4px rgba(20,32,51,.08), 0 10px 24px rgba(20,32,51,.10); }
+/* Ficha CONCLUIDA: todo el contenedor en verde para ubicarla de un vistazo (claro y oscuro) */
+.tarjeta.concluido { background: var(--concluido-fondo); border-color: var(--concluido-borde); }
+.tarjeta.concluido::before { background: var(--concluido-fuerte); }
+.tarjeta.concluido:hover { border-color: var(--concluido-fuerte); }
+.tarjeta.concluido .boton-notas, .tarjeta.concluido .icono-ficha { background: var(--tarjeta); }
+.sello-concluido {
+  display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; color: #fff; background: var(--concluido-fuerte);
+}
+:root[data-tema="oscuro"] .sello-concluido { color: #0b1f13; }
+/* Subgrupos por ETAPA dentro de un carril (cuando se agrupa por Coordinador, Cliente o Área) */
+.subgrupo-cabeza {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0 0; padding: 0 2px; font-size: 13.5px;
+}
+.subgrupo-cabeza .punto { width: 10px; height: 10px; border-radius: 3px; background: var(--color-etapa); flex: none; }
+.subgrupo-cabeza b { font-weight: 700; }
+.subgrupo-cabeza .num { color: var(--texto-suave); font-size: 12.5px; }
+.subgrupo-cabeza::after { content: ""; flex: 1; height: 1px; background: var(--borde); margin-left: 4px; }
 .celda { min-width: 0; font-size: 13.5px; font-weight: 500; overflow-wrap: break-word; }
 .celda.vacia { color: var(--texto-suave); font-weight: 400; }
 .tarjeta .folio {

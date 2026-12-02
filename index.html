@@ -1316,9 +1316,46 @@
       enc.appendChild(nuevo("span", "", ""));   // íconos de editar y eliminar
       tabla.appendChild(enc);
 
-      ordenarPorUrgencia(lista).forEach(function (p, i) { tabla.appendChild(tarjeta(p, color, i, cols, conNotas, conAvance)); });
+      // Agrupado por Etapa, el carril ya es la etapa. Con otro agrupado (Coordinador, Cliente, Área)
+      // o en un anillo enfocado de esos, las fichas se separan en subgrupos por ETAPA, en el orden de Parámetros.
+      if (estado.agruparPor === "etapa") {
+        ordenarPorUrgencia(lista).forEach(function (p, i) { tabla.appendChild(tarjeta(p, color, i, cols, conNotas, conAvance)); });
+      } else {
+        var n = 0;
+        subgruposPorEtapa(lista).forEach(function (sg) {
+          var cabeza = nuevo("div", "subgrupo-cabeza");
+          cabeza.style.setProperty("--color-etapa", sg.color);
+          cabeza.appendChild(nuevo("span", "punto"));
+          cabeza.appendChild(nuevo("b", "", sg.nombre));
+          cabeza.appendChild(nuevo("span", "num", sg.proyectos.length + " proyecto" + (sg.proyectos.length === 1 ? "" : "s")));
+          tabla.appendChild(cabeza);
+          ordenarPorUrgencia(sg.proyectos).forEach(function (p) { tabla.appendChild(tarjeta(p, color, n++, cols, conNotas, conAvance)); });
+        });
+      }
       return tabla;
     }
+
+    // Reparte una lista de proyectos por ETAPA: primero las etapas de Parámetros (en su orden y con su color),
+    // luego las que vienen del Excel pero no están en Parámetros, y al final los que no tienen etapa.
+    function subgruposPorEtapa(lista) {
+      var etapas = parametros.etapas || [];
+      var porNombre = {}, extra = [];
+      lista.forEach(function (p) {
+        var nombre = p.etapa || "Sin etapa";
+        if (!porNombre[nombre]) {
+          var i = etapas.indexOf(nombre);
+          porNombre[nombre] = { nombre: nombre, orden: i === -1 ? 999 + extra.length : i,
+            color: i === -1 ? COLOR_SIN_DATO : PALETA[i % PALETA.length], proyectos: [] };
+          if (i === -1) extra.push(nombre);
+        }
+        porNombre[nombre].proyectos.push(p);
+      });
+      return Object.keys(porNombre).map(function (k) { return porNombre[k]; })
+        .sort(function (a, b) { return a.orden - b.orden; });
+    }
+
+    // ¿El proyecto está CONCLUIDO? (su ficha se pinta completa de verde)
+    function esConcluido(p) { return normalizar(p.etapa || "") === "concluido"; }
 
     function nombreCampo(c) {
       return c === "etapa" ? "Etapa" : c === "coordinador" ? "Coordinador" : c === "propia" ? "Cuadrilla" : (NOMBRES_CAMPO[c] || c);
@@ -1326,7 +1363,7 @@
 
     // Ficha de un proyecto (una fila): folio y nombre, semáforo, datos y botón de notas
     function tarjeta(p, color, i, cols, conNotas, conAvance) {
-      var t = nuevo("article", "tarjeta");
+      var t = nuevo("article", "tarjeta" + (esConcluido(p) ? " concluido" : ""));
       t.style.setProperty("--color", color);
       t.style.setProperty("--i", Math.min(i, 12));
       // Clic (o Enter) en la ficha: abre la hoja de detalle del proyecto (pantalla completa)
@@ -1342,6 +1379,7 @@
       var celProy = nuevo("div", "celda celda-proyecto");
       if (p.folio) celProy.appendChild(nuevo("span", "folio", p.folio));
       celProy.appendChild(nuevo("h3", "", p.nombre));
+      if (esConcluido(p)) celProy.appendChild(nuevo("span", "sello-concluido", "✓ Concluido"));
       t.appendChild(celProy);
 
       if (semaforoActivo()) {
