@@ -19,6 +19,8 @@
   "mostrarAvance": true,
   "deshabilitados": {
     "etapas": [],
-    "coordinadores": []
+    "coordinadores": [
+      "Gabriela Cabezas"
+    ]
   }
 }
