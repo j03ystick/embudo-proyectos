@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-02b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-02c">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -1354,8 +1354,10 @@
         .sort(function (a, b) { return a.orden - b.orden; });
     }
 
-    // ¿El proyecto está CONCLUIDO? (su ficha se pinta completa de verde)
-    function esConcluido(p) { return normalizar(p.etapa || "") === "concluido"; }
+    // ¿El proyecto está CONCLUIDO o CERRADO? (su ficha se pinta completa de verde)
+    // Cerrado = todo quedó al 100% (✓). Concluido = terminado pero falta cerrarlo (⚠ aviso).
+    function esConcluido(p) { var e = normalizar(p.etapa || ""); return e === "concluido" || e === "cerrado"; }
+    function esCerrado(p) { return normalizar(p.etapa || "") === "cerrado"; }
 
     function nombreCampo(c) {
       return c === "etapa" ? "Etapa" : c === "coordinador" ? "Coordinador" : c === "propia" ? "Cuadrilla" : (NOMBRES_CAMPO[c] || c);
@@ -1379,7 +1381,15 @@
       var celProy = nuevo("div", "celda celda-proyecto");
       if (p.folio) celProy.appendChild(nuevo("span", "folio", p.folio));
       celProy.appendChild(nuevo("h3", "", p.nombre));
-      if (esConcluido(p)) celProy.appendChild(nuevo("span", "sello-concluido", "✓ Concluido"));
+      if (esCerrado(p)) {
+        var selloC = nuevo("span", "sello-concluido", "✓ Cerrado");
+        selloC.title = "Proyecto cerrado: todo quedó completo al 100%";
+        celProy.appendChild(selloC);
+      } else if (esConcluido(p)) {
+        var aviso = nuevo("span", "sello-aviso", "⚠ Concluido, falta cerrar");
+        aviso.title = "El proyecto está Concluido pero todavía no está Cerrado (no se ha completado al 100%)";
+        celProy.appendChild(aviso);
+      }
       t.appendChild(celProy);
 
       if (semaforoActivo()) {
