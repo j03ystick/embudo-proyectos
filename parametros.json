@@ -14,7 +14,14 @@
     "Joseph Huesca",
     "POR ASIGNAR"
   ],
-  "recursos": [],
+  "recursos": [
+    {
+      "nombre": "Marcos Urbano"
+    },
+    {
+      "nombre": "Marco Leon"
+    }
+  ],
   "paleta": "atardecer",
   "mostrarAvance": true,
   "deshabilitados": {
