@@ -445,6 +445,14 @@
         }
       ],
       "xml": "planes/C02142.xml"
+    },
+    "propuestas": {
+      "tecnica": {
+        "nombre": "V3C02142 EUM Apizaco 3001 PET -Nodo nueva área de Garrafón.pdf",
+        "ruta": "propuestas/C02142/tecnica.pdf",
+        "fecha": "2026-12-08",
+        "tamano": 832789
+      }
     }
   }
 }
