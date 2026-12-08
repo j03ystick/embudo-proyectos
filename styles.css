@@ -841,11 +841,46 @@ kbd {
 }
 .hoja-dato b { font-weight: 500; font-size: 14.5px; overflow-wrap: anywhere; }
 .hoja-dato b.vacio { color: var(--texto-suave); }
-.hoja-notas {
-  margin-top: 14px; font-size: 13.5px; color: var(--texto); background: var(--tarjeta-suave);
-  border-radius: 10px; padding: 10px 12px; white-space: pre-line; max-height: 160px; overflow: auto; line-height: 1.5;
+/* Fila de tres cuadros iguales: comentarios, propuesta técnica y propuesta económica */
+.hoja-documentos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.hoja-doc {
+  height: 190px; min-width: 0; display: flex; flex-direction: column; gap: 8px;
+  background: var(--tarjeta-suave); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px;
+  transition: border-color .15s, background .15s;
 }
-.hoja-notas[hidden] { display: none; }
+.doc-cab { display: flex; align-items: center; gap: 8px; }
+.doc-titulo { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+.doc-pendiente {
+  margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+  color: #5a3b00; background: #ffd45c;
+}
+.doc-texto { flex: 1; min-height: 0; overflow: auto; font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
+.doc-texto.vacio { color: var(--texto-suave); }
+.doc-cuerpo { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; }
+.doc-icono { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
+.doc-icono svg { width: 24px; height: 24px; }
+.doc-icono.no { color: #e5484d; background: rgba(229,72,77,.12); border: 2px solid rgba(229,72,77,.45); }
+.doc-icono.si { color: #fff; background: #2f9e6a; }
+.doc-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.doc-info b { font-size: 14.5px; }
+.doc-info small { font-size: 12px; color: var(--texto-suave); }
+.doc-nombre {
+  font-size: 14px; font-weight: 600; color: var(--acento); text-decoration: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-nombre:hover { text-decoration: underline; }
+.doc-botones { display: flex; flex-wrap: wrap; gap: 6px; }
+.doc-botones .hoja-boton { text-decoration: none; }
+.doc-quitar { color: #e5484d; }
+.hoja-propuesta.sin-archivo { border-style: dashed; }
+.hoja-propuesta.con-archivo { border-color: rgba(47,158,106,.55); background: color-mix(in srgb, #2f9e6a 7%, var(--tarjeta-suave)); }
+.hoja-propuesta.arrastrando { border-color: var(--acento); border-style: solid; background: color-mix(in srgb, var(--acento) 10%, var(--tarjeta-suave)); }
+/* Bandera: el proyecto ya tiene sus dos propuestas */
+.hoja-chip.chip-bandera { color: #1d7a4f; background: rgba(47,158,106,.12); border-color: rgba(47,158,106,.5); }
+:root[data-tema="oscuro"] .hoja-chip.chip-bandera { color: #5fd39a; }
+.hoja-chip svg { width: 14px; height: 14px; }
+.bandera-ficha { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: #2f9e6a; }
+.bandera-ficha svg { width: 15px; height: 15px; }
 .hoja-aviso-fechas {
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 14px;
   font-size: 13.5px; padding: 10px 12px; border-radius: 10px;
@@ -952,6 +987,8 @@ kbd {
 @media (max-width: 860px) {
   .hoja-cabecera { grid-template-columns: 1fr; }
   .hoja-datos { grid-template-columns: 1fr 1fr; }
+  .hoja-documentos { grid-template-columns: 1fr; gap: 12px; }
+  .hoja-doc { height: 170px; }
   .gantt-fila { grid-template-columns: minmax(0, 1fr) 96px; }
   .gantt-fila .g-fecha, .gantt-fila .g-linea { display: none; }
   .recurso-fila { grid-template-columns: 28px 1fr auto; }
