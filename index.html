@@ -128,8 +128,10 @@
       <!-- Tres cuadros del mismo tamaño: comentarios, propuesta técnica y propuesta económica -->
       <div class="hoja-documentos">
         <div class="hoja-doc hoja-notas" id="hojaNotas"></div>
-        <div class="hoja-doc hoja-propuesta" id="propuestaTecnica" data-tipo="tecnica"></div>
-        <div class="hoja-doc hoja-propuesta" id="propuestaEconomica" data-tipo="economica"></div>
+        <div class="hoja-propuestas">
+          <div class="hoja-doc hoja-propuesta" id="propuestaTecnica" data-tipo="tecnica"></div>
+          <div class="hoja-doc hoja-propuesta" id="propuestaEconomica" data-tipo="economica"></div>
+        </div>
       </div>
       <input type="file" id="archivoPropuesta" hidden>
     </section>
@@ -3135,7 +3137,7 @@
     }
     function tamanoTexto(b) {
       if (!b && b !== 0) return "";
-      return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1024 / 1024).toFixed(1) + " MB";
+      return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + "\u00a0KB" : (b / 1024 / 1024).toFixed(1) + "\u00a0MB";
     }
     function fechaTexto(iso) { var ms = msDe(iso); return ms === null ? "" : fechaCorta(ms, true); }
 
@@ -3216,18 +3218,23 @@
         subir.onclick = function () { elegirPropuesta(info.tipo); };
         botones.appendChild(subir);
         if (doc) {
-          var bajar = nuevo("a", "hoja-boton chico", "⬇ Descargar");
+          var bajar = nuevo("a", "hoja-boton chico doc-icono-boton", "⬇");
+          bajar.title = "Descargar «" + doc.nombre + "»";
+          bajar.setAttribute("aria-label", bajar.title);
           bajar.href = enlacesRecientes[doc.ruta] || (doc.ruta + "?v=" + encodeURIComponent(doc.fecha || ""));
           bajar.download = doc.nombre;
           botones.appendChild(bajar);
-          var quitar = nuevo("button", "hoja-boton chico doc-quitar", "Quitar");
+          var quitar = nuevo("button", "hoja-boton chico doc-icono-boton doc-quitar", "✕");
           quitar.type = "button";
           quitar.title = "Quitar la " + info.titulo.toLowerCase() + " de este proyecto";
+          quitar.setAttribute("aria-label", quitar.title);
           quitar.onclick = function () { quitarPropuesta(info.tipo); };
           botones.appendChild(quitar);
         }
         caja.appendChild(botones);
 
+        // Sin archivo, un clic en cualquier parte del cuadro también abre el selector de archivos
+        caja.onclick = doc ? null : function (e) { if (!e.target.closest("button, a")) elegirPropuesta(info.tipo); };
         // Arrastrar y soltar un archivo sobre el cuadro
         caja.ondragover = function (e) { e.preventDefault(); caja.classList.add("arrastrando"); };
         caja.ondragleave = function () { caja.classList.remove("arrastrando"); };

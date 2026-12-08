@@ -842,7 +842,9 @@ kbd {
 .hoja-dato b { font-weight: 500; font-size: 14.5px; overflow-wrap: anywhere; }
 .hoja-dato b.vacio { color: var(--texto-suave); }
 /* Fila de tres cuadros iguales: comentarios, propuesta técnica y propuesta económica */
-.hoja-documentos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* Mismas columnas que la cabecera: comentarios bajo los datos generales; las dos propuestas bajo los indicadores */
+.hoja-documentos { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
+.hoja-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
 .hoja-doc {
   height: 190px; min-width: 0; display: flex; flex-direction: column; gap: 8px;
   background: var(--tarjeta-suave); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px;
@@ -857,7 +859,7 @@ kbd {
 .doc-texto { flex: 1; min-height: 0; overflow: auto; font-size: 13.5px; line-height: 1.5; white-space: pre-line; }
 .doc-texto.vacio { color: var(--texto-suave); }
 .doc-cuerpo { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; }
-.doc-icono { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
+.doc-icono { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; }
 .doc-icono svg { width: 24px; height: 24px; }
 .doc-icono.no { color: #e5484d; background: rgba(229,72,77,.12); border: 2px solid rgba(229,72,77,.45); }
 .doc-icono.si { color: #fff; background: #2f9e6a; }
@@ -865,9 +867,12 @@ kbd {
 .doc-info b { font-size: 14.5px; }
 .doc-info small { font-size: 12px; color: var(--texto-suave); }
 .doc-nombre {
-  font-size: 14px; font-weight: 600; color: var(--acento); text-decoration: none;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 14px; font-weight: 600; color: var(--acento); text-decoration: none; line-height: 1.3;
+  overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
+.doc-icono-boton { min-width: 34px; justify-content: center; text-align: center; }
+.hoja-propuesta.sin-archivo { cursor: pointer; }
+.hoja-propuesta.sin-archivo:hover { border-color: var(--acento); }
 .doc-nombre:hover { text-decoration: underline; }
 .doc-botones { display: flex; flex-wrap: wrap; gap: 6px; }
 .doc-botones .hoja-boton { text-decoration: none; }
@@ -988,6 +993,7 @@ kbd {
   .hoja-cabecera { grid-template-columns: 1fr; }
   .hoja-datos { grid-template-columns: 1fr 1fr; }
   .hoja-documentos { grid-template-columns: 1fr; gap: 12px; }
+  .hoja-propuestas { grid-template-columns: 1fr; }
   .hoja-doc { height: 170px; }
   .gantt-fila { grid-template-columns: minmax(0, 1fr) 96px; }
   .gantt-fila .g-fecha, .gantt-fila .g-linea { display: none; }
