@@ -123,9 +123,15 @@
         <div class="hoja-chips" id="hojaChips"></div>
         <div class="hoja-datos" id="hojaDatos"></div>
         <div class="hoja-aviso-fechas" id="hojaAvisoFechas" hidden></div>
-        <div class="hoja-notas" id="hojaNotas"></div>
       </div>
       <div class="hoja-kpis" id="hojaKpis"></div>
+      <!-- Tres cuadros del mismo tamaño: comentarios, propuesta técnica y propuesta económica -->
+      <div class="hoja-documentos">
+        <div class="hoja-doc hoja-notas" id="hojaNotas"></div>
+        <div class="hoja-doc hoja-propuesta" id="propuestaTecnica" data-tipo="tecnica"></div>
+        <div class="hoja-doc hoja-propuesta" id="propuestaEconomica" data-tipo="economica"></div>
+      </div>
+      <input type="file" id="archivoPropuesta" hidden>
     </section>
 
     <!-- Curva S -->
@@ -1385,7 +1391,16 @@
       };
 
       var celProy = nuevo("div", "celda celda-proyecto");
-      if (p.folio) celProy.appendChild(nuevo("span", "folio", p.folio));
+      var spanFolio = p.folio ? nuevo("span", "folio", p.folio) : null;
+      if (spanFolio) celProy.appendChild(spanFolio);
+      if (propuestasCompletas(claveDe(p))) {
+        // bandera verde junto al folio: ya tiene propuesta técnica y económica
+        var bandera = nuevo("span", "bandera-ficha");
+        bandera.innerHTML = ICONO_BANDERA;
+        bandera.title = "Propuesta técnica y económica cargadas";
+        bandera.setAttribute("aria-label", bandera.title);
+        (spanFolio || celProy).appendChild(bandera);
+      }
       celProy.appendChild(nuevo("h3", "", p.nombre));
       if (esCerrado(p)) {
         var selloC = nuevo("span", "sello-concluido", "✓ Cerrado");
@@ -2453,6 +2468,8 @@
       });
       var archivo = document.getElementById("archivoPlan");
       archivo.onchange = function () { if (archivo.files[0]) importarPlan(archivo.files[0]); };
+      var archivoP = document.getElementById("archivoPropuesta");
+      archivoP.onchange = function () { if (archivoP.files[0] && hoja.tipoCarga) cargarPropuesta(hoja.tipoCarga, archivoP.files[0]); };
       window.addEventListener("hashchange", revisarDireccion);
       window.addEventListener("beforeunload", function (e) { if (hoja.cambios) { e.preventDefault(); e.returnValue = ""; } });
       var espera;
@@ -2477,6 +2494,7 @@
       if (hoja.p !== p) {
         hoja.p = p; hoja.clave = claveDe(p); hoja.xml = null; hoja.xmlNuevo = false; hoja.cambios = false; hoja.buscar = "";
         hoja.fechasAntes = null;
+        hoja.adjuntos = {};
         hoja.pestana = "plan";
       }
       document.getElementById("principal").hidden = true;
@@ -2517,6 +2535,7 @@
         else delete detalles[hoja.clave];
       }
       hoja.xml = null; hoja.xmlNuevo = false; hoja.cambios = false;
+      hoja.adjuntos = {};
     }
     function marcarCambios(texto) {
       hoja.cambios = true;
@@ -2556,6 +2575,13 @@
       }
       var pr = esPropia(p.propia);
       if (pr !== null) chips.appendChild(nuevo("span", "hoja-chip", pr ? "✔ Cuadrilla propia" : "Partner"));
+      if (propuestasCompletas(hoja.clave)) {
+        var band = nuevo("span", "hoja-chip chip-bandera");
+        band.innerHTML = ICONO_BANDERA;
+        band.appendChild(document.createTextNode("Propuestas técnica y económica cargadas"));
+        band.title = "Este proyecto ya tiene cargadas sus dos propuestas";
+        chips.appendChild(band);
+      }
 
       var datos = document.getElementById("hojaDatos");
       datos.innerHTML = "";
@@ -2576,12 +2602,13 @@
       }
       var notas = document.getElementById("hojaNotas");
       var campoNota = NOTAS.filter(function (c) { return p[c]; })[0];
-      notas.hidden = !campoNota;
       notas.innerHTML = "";
-      if (campoNota) {
-        notas.appendChild(nuevo("b", "", nombreCampo(campoNota) + ": "));
-        notas.appendChild(document.createTextNode(p[campoNota]));
-      }
+      var cabN = nuevo("div", "doc-cab");
+      cabN.appendChild(nuevo("span", "doc-titulo", campoNota ? nombreCampo(campoNota) : "Comentarios"));
+      notas.appendChild(cabN);
+      notas.appendChild(campoNota ? nuevo("div", "doc-texto", p[campoNota])
+        : nuevo("div", "doc-texto vacio", "Todavía no hay comentarios. Se agregan con «✏ Editar datos»."));
+      dibujarPropuestas();
 
       // Si el plan ya estaba cargado pero las fechas del proyecto no coinciden, se ofrece actualizarlas
       var avisoF = document.getElementById("hojaAvisoFechas");
@@ -3054,6 +3081,7 @@
         : Promise.resolve();
       var conFechas = !!hoja.fechasAntes;
       pasoPlan
+        .then(function () { return guardarPropuestas(token, clave, folio); })
         .then(function () { return subirDetalleProyecto(token, clave, limpio, "Actualizar hoja de detalle de " + folio + " desde la página"); })
         .then(function (todo) {
           // las fechas del proyecto (tomadas del plan) van al Excel de proyectos
@@ -3069,7 +3097,7 @@
           if (d.plan) d.plan.tareas.forEach(function (t) { delete t._cambio; });
           if (d.plan) d.plan.xml = archivoPlan(clave);
           detallesGuardados = copiar(detalles);
-          hoja.xmlNuevo = false; hoja.cambios = false; hoja.ocupado = false;
+          hoja.xmlNuevo = false; hoja.cambios = false; hoja.ocupado = false; hoja.adjuntos = {};
           if (hoja.xml && d.plan) hoja.xml = xmlConAvances(hoja.xml, d.plan.tareas);
           document.getElementById("hojaGuardar").disabled = false;
           dibujarHoja();
@@ -3079,6 +3107,176 @@
           hoja.ocupado = false;
           document.getElementById("hojaGuardar").disabled = false;
           mensajeHoja(e.message + " No se guardó.", "mal");
+        });
+    }
+
+    // ===== 12) Propuesta técnica y propuesta económica (archivos adjuntos de cada proyecto) =====
+    // Los archivos se guardan en el repositorio, en propuestas/<folio>/tecnica.pdf y propuestas/<folio>/economica.pdf
+    // (la extensión es la del archivo original). En detalles.json queda el nombre original, la ruta, la fecha y el tamaño:
+    //   "propuestas": { "tecnica": { nombre, ruta, fecha, tamano }, "economica": {...} }
+    var PROPUESTAS = [
+      { tipo: "tecnica", titulo: "Propuesta técnica", caja: "propuestaTecnica" },
+      { tipo: "economica", titulo: "Propuesta económica", caja: "propuestaEconomica" }
+    ];
+    var CARPETA_PROPUESTAS = "propuestas/";
+    var LIMITE_PROPUESTA = 20 * 1024 * 1024;   // 20 MB: más grande, GitHub suele rechazarlo desde la página
+    var ICONO_BANDERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M5 4h13l-3 4.5 3 4.5H5z" fill="currentColor"/></svg>';
+    var enlacesRecientes = {};   // archivos recién cargados en esta computadora (se pueden abrir antes de que GitHub los publique)
+
+    function rutaPropuesta(clave, tipo, nombre) {
+      var ext = (nombre.match(/\.([A-Za-z0-9]{1,8})$/) || [null, "bin"])[1].toLowerCase();
+      return CARPETA_PROPUESTAS + clave.replace(/[^A-Za-z0-9_-]+/g, "_") + "/" + tipo + "." + ext;
+    }
+    function propuestaDe(d, tipo) { return (d && d.propuestas && d.propuestas[tipo]) || null; }
+    function propuestasCompletas(clave) {
+      var d = detalles[clave];
+      return !!(propuestaDe(d, "tecnica") && propuestaDe(d, "economica"));
+    }
+    function tamanoTexto(b) {
+      if (!b && b !== 0) return "";
+      return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1024 / 1024).toFixed(1) + " MB";
+    }
+    function fechaTexto(iso) { var ms = msDe(iso); return ms === null ? "" : fechaCorta(ms, true); }
+
+    function elegirPropuesta(tipo) {
+      if (hoja.ocupado) return;
+      hoja.tipoCarga = tipo;
+      var a = document.getElementById("archivoPropuesta");
+      a.value = "";
+      a.click();
+    }
+    function cargarPropuesta(tipo, archivo) {
+      var info = PROPUESTAS.filter(function (x) { return x.tipo === tipo; })[0];
+      if (archivo.size > LIMITE_PROPUESTA) {
+        mensajeHoja("«" + archivo.name + "» pesa " + tamanoTexto(archivo.size) + ". El máximo es 20 MB; prueba guardarlo como PDF comprimido.", "mal");
+        return;
+      }
+      var d = detalleDe(hoja.clave), ruta = rutaPropuesta(hoja.clave, tipo, archivo.name);
+      d.propuestas = d.propuestas || {};
+      d.propuestas[tipo] = { nombre: archivo.name, ruta: ruta, fecha: hoyISO(), tamano: archivo.size };
+      hoja.adjuntos = hoja.adjuntos || {};
+      hoja.adjuntos[tipo] = archivo;
+      if (enlacesRecientes[ruta]) URL.revokeObjectURL(enlacesRecientes[ruta]);
+      enlacesRecientes[ruta] = URL.createObjectURL(archivo);
+      mensajeHoja("");
+      marcarCambios("Se cargó la " + info.titulo.toLowerCase() + " («" + archivo.name + "»).");
+      dibujarHoja();
+    }
+    function quitarPropuesta(tipo) {
+      var info = PROPUESTAS.filter(function (x) { return x.tipo === tipo; })[0];
+      var d = detalleDe(hoja.clave);
+      if (d.propuestas) delete d.propuestas[tipo];
+      if (d.propuestas && !Object.keys(d.propuestas).length) delete d.propuestas;
+      if (hoja.adjuntos) delete hoja.adjuntos[tipo];
+      marcarCambios("Se quitó la " + info.titulo.toLowerCase() + ".");
+      dibujarHoja();
+    }
+
+    function dibujarPropuestas() {
+      var d = detalleDe(hoja.clave);
+      PROPUESTAS.forEach(function (info) {
+        var caja = document.getElementById(info.caja), doc = propuestaDe(d, info.tipo);
+        var pendiente = !!(hoja.adjuntos && hoja.adjuntos[info.tipo]);
+        caja.innerHTML = "";
+        caja.className = "hoja-doc hoja-propuesta " + (doc ? "con-archivo" : "sin-archivo");
+        var cab = nuevo("div", "doc-cab");
+        cab.appendChild(nuevo("span", "doc-titulo", info.titulo));
+        if (pendiente) cab.appendChild(nuevo("span", "doc-pendiente", "Falta guardar"));
+        caja.appendChild(cab);
+
+        var cuerpo = nuevo("div", "doc-cuerpo");
+        if (!doc) {
+          var x = nuevo("span", "doc-icono no");
+          x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+          cuerpo.appendChild(x);
+          var txt = nuevo("div", "doc-info");
+          txt.appendChild(nuevo("b", "", "Sin archivo"));
+          txt.appendChild(nuevo("small", "", "Arrastra el archivo aquí o usa el botón."));
+          cuerpo.appendChild(txt);
+        } else {
+          var ok = nuevo("span", "doc-icono si");
+          ok.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          cuerpo.appendChild(ok);
+          var inf = nuevo("div", "doc-info");
+          var enlace = nuevo("a", "doc-nombre", doc.nombre);
+          enlace.href = enlacesRecientes[doc.ruta] || (doc.ruta + "?v=" + encodeURIComponent(doc.fecha || ""));
+          enlace.target = "_blank";
+          enlace.rel = "noopener";
+          enlace.title = "Abrir «" + doc.nombre + "»";
+          inf.appendChild(enlace);
+          inf.appendChild(nuevo("small", "", [fechaTexto(doc.fecha) && "Cargado el " + fechaTexto(doc.fecha), tamanoTexto(doc.tamano)].filter(Boolean).join(" · ")));
+          cuerpo.appendChild(inf);
+        }
+        caja.appendChild(cuerpo);
+
+        var botones = nuevo("div", "doc-botones");
+        var subir = nuevo("button", "hoja-boton chico", doc ? "⬆ Reemplazar" : "⬆ Cargar archivo");
+        subir.type = "button";
+        subir.onclick = function () { elegirPropuesta(info.tipo); };
+        botones.appendChild(subir);
+        if (doc) {
+          var bajar = nuevo("a", "hoja-boton chico", "⬇ Descargar");
+          bajar.href = enlacesRecientes[doc.ruta] || (doc.ruta + "?v=" + encodeURIComponent(doc.fecha || ""));
+          bajar.download = doc.nombre;
+          botones.appendChild(bajar);
+          var quitar = nuevo("button", "hoja-boton chico doc-quitar", "Quitar");
+          quitar.type = "button";
+          quitar.title = "Quitar la " + info.titulo.toLowerCase() + " de este proyecto";
+          quitar.onclick = function () { quitarPropuesta(info.tipo); };
+          botones.appendChild(quitar);
+        }
+        caja.appendChild(botones);
+
+        // Arrastrar y soltar un archivo sobre el cuadro
+        caja.ondragover = function (e) { e.preventDefault(); caja.classList.add("arrastrando"); };
+        caja.ondragleave = function () { caja.classList.remove("arrastrando"); };
+        caja.ondrop = function (e) {
+          e.preventDefault();
+          caja.classList.remove("arrastrando");
+          var f = e.dataTransfer && e.dataTransfer.files[0];
+          if (f && !hoja.ocupado) cargarPropuesta(info.tipo, f);
+        };
+      });
+    }
+
+    // Al guardar: sube los archivos nuevos y borra del repositorio los que se quitaron o cambiaron de tipo
+    function guardarPropuestas(token, clave, folio) {
+      var d = detalleDe(clave), antes = detallesGuardados[clave] || {};
+      var pasos = Promise.resolve();
+      PROPUESTAS.forEach(function (info) {
+        var archivo = hoja.adjuntos && hoja.adjuntos[info.tipo], doc = propuestaDe(d, info.tipo), viejo = propuestaDe(antes, info.tipo);
+        if (archivo && doc) {
+          pasos = pasos.then(function () {
+            mensajeHoja("Guardando la " + info.titulo.toLowerCase() + "…");
+            return archivo.arrayBuffer();
+          }).then(function (buf) {
+            return subirArchivo(token, doc.ruta, aBase64(new Uint8Array(buf)), "Cargar " + info.titulo.toLowerCase() + " de " + folio + " desde la página");
+          });
+        }
+        if (viejo && (!doc || doc.ruta !== viejo.ruta)) {
+          pasos = pasos.then(function () { return borrarArchivo(token, viejo.ruta, "Quitar " + info.titulo.toLowerCase() + " anterior de " + folio + " desde la página"); });
+        }
+      });
+      return pasos.then(function () { mensajeHoja("Guardando…"); });
+    }
+    function borrarArchivo(token, ruta, mensajeCommit) {
+      var url = "https://api.github.com/repos/" + REPO + "/contents/" + ruta;
+      var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+      return fetch(url, { headers: cabeceras, cache: "no-store" })
+        .then(function (r) {
+          if (r.status === 401) throw new Error("La clave no es válida.");
+          if (r.status === 404) return null;   // ya no existe: nada que borrar
+          if (!r.ok) throw new Error("No se pudo leer " + ruta + " (error " + r.status + ").");
+          return r.json();
+        })
+        .then(function (actual) {
+          if (!actual || !actual.sha) return;
+          return fetch(url, { method: "DELETE", headers: cabeceras, body: JSON.stringify({ message: mensajeCommit, sha: actual.sha }) })
+            .then(function (r) {
+              if (r.status === 403 || r.status === 404) throw new Error("La clave no tiene permiso para borrar en este repositorio.");
+              if (!r.ok) throw new Error("No se pudo quitar " + ruta + " (error " + r.status + ").");
+            });
         });
     }
 
