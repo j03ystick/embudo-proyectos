@@ -2,7 +2,9 @@
   "C02142": {
     "cuadrilla": [
       "Marcos Urbano",
-      "Marco Leon"
+      "Marco Leon",
+      "Juan Daniel Salas Moreno",
+      "Marco Maximo"
     ],
     "historial": [
       {
@@ -11,6 +13,10 @@
       },
       {
         "fecha": "2026-12-03",
+        "pct": 86
+      },
+      {
+        "fecha": "2026-12-08",
         "pct": 86
       }
     ],
