@@ -54,6 +54,7 @@
           <button data-orden="menor">Menor a mayor</button>
         </div>
       </div>
+      <button class="boton-parametros boton-nuevo" id="nuevoProyecto" title="Dar de alta un proyecto nuevo">＋ Nuevo proyecto</button>
       <button class="boton-parametros" id="abrirParametros">⚙ Parámetros</button>
     </div>
 
@@ -254,6 +255,15 @@
           </div>
           <div id="faltanCoordinadores"></div>
         </div>
+        <div>
+          <h3>Zonas <span style="font-weight:normal;color:#6b7280">(para el alta de proyectos)</span></h3>
+          <ul class="lista-param" id="listaZonas"></ul>
+          <div class="agregar">
+            <input id="nuevaZona" placeholder="Nueva zona">
+            <button data-agregar="zonas">Agregar</button>
+          </div>
+          <div id="faltanZonas"></div>
+        </div>
       </div>
 
       <!-- Recursos: personas que pueden formar parte de una cuadrilla -->
@@ -300,7 +310,7 @@
         </div>
         <button type="button" class="cerrar-x" id="detalleCerrarX" aria-label="Cerrar" title="Cerrar">✕</button>
       </div>
-      <p class="sub">Cambia los datos que necesites y presiona «Guardar para todos». El <b>folio</b> no se puede cambiar.</p>
+      <p class="sub" id="detalleSub">Cambia los datos que necesites y presiona «Guardar para todos». El <b>folio</b> no se puede cambiar.</p>
 
       <!-- Los campos se arman solos con las columnas del Excel (ver CAMPOS_DETALLE en el código) -->
       <form class="detalle-campos" id="detalleCampos" autocomplete="off"></form>
@@ -391,6 +401,7 @@
         parametros = json;
         parametros.etapas = parametros.etapas || [];
         parametros.coordinadores = parametros.coordinadores || [];
+        parametros.zonas = parametros.zonas || [];   // zonas para elegir al dar de alta un proyecto
         parametros.recursos = parametros.recursos || [];
         // Etapas y coordinadores apagados con su interruptor (siguen en la lista, pero no se ven en el embudo)
         parametros.deshabilitados = parametros.deshabilitados || {};
@@ -1069,7 +1080,7 @@
     var ETAPAS_TERMINADAS = ["concluido", "cerrado", "terminado", "finalizado", "cancelado"];
     var CAMPO_FIN = "fecha_fin";
     var NOTAS = ["notas/comentarios", "notas", "comentarios", "observaciones"];
-    var ORDEN_CAMPOS = ["cliente", "ciudad", "etapa", "coordinador", "area", "propia", "fecha_de_inicio", "fecha_inicio", CAMPO_FIN];
+    var ORDEN_CAMPOS = ["zona", "cliente", "ciudad", "etapa", "coordinador", "area", "propia", "fecha_de_inicio", "fecha_inicio", CAMPO_FIN];
 
     // Columna "Propia" del Excel: SI = cuadrilla propia, NO = partner. Devuelve true, false o null (sin dato)
     function esPropia(v) {
@@ -1373,7 +1384,8 @@
     function esCerrado(p) { return normalizar(p.etapa || "") === "cerrado"; }
 
     function nombreCampo(c) {
-      return c === "etapa" ? "Etapa" : c === "coordinador" ? "Coordinador" : c === "propia" ? "Cuadrilla" : (NOMBRES_CAMPO[c] || c);
+      return c === "etapa" ? "Etapa" : c === "coordinador" ? "Coordinador" : c === "propia" ? "Cuadrilla" :
+        (NOMBRES_CAMPO[c] || { zona: "Zona", cliente: "Cliente", ciudad: "Ciudad", folio: "Folio" }[c] || c);
     }
 
     // Ficha de un proyecto (una fila): folio y nombre, semáforo, datos y botón de notas
@@ -1570,7 +1582,7 @@
 
       document.querySelectorAll("[data-agregar]").forEach(function (b) {
         var tipo = b.dataset.agregar;
-        var input = document.getElementById(tipo === "etapas" ? "nuevaEtapa" : "nuevoCoordinador");
+        var input = document.getElementById({ etapas: "nuevaEtapa", coordinadores: "nuevoCoordinador", zonas: "nuevaZona" }[tipo]);
         function agregar() { agregarValor(tipo, input.value); input.value = ""; input.focus(); }
         b.onclick = agregar;
         input.onkeydown = function (e) { if (e.key === "Enter") agregar(); };
@@ -1618,14 +1630,16 @@
       document.getElementById("diasAviso").disabled = !semaforoActivo();
       dibujarListaParam("etapas", "listaEtapas", true);
       dibujarListaParam("coordinadores", "listaCoordinadores", false);
+      dibujarListaParam("zonas", "listaZonas", false, true);
       dibujarFaltantes("etapas", "etapa", "faltanEtapas");
       dibujarFaltantes("coordinadores", "coordinador", "faltanCoordinadores");
+      dibujarFaltantes("zonas", "zona", "faltanZonas");
       document.getElementById("interruptorAvance").checked = mostrarAvance();
       dibujarPaletas();
       dibujarRecursos();
     }
 
-    function dibujarListaParam(tipo, idLista, conOrden) {
+    function dibujarListaParam(tipo, idLista, conOrden, sinInterruptor) {
       var ul = document.getElementById(idLista);
       ul.innerHTML = "";
       var lista = parametros[tipo];
@@ -1641,6 +1655,11 @@
         li.appendChild(muestra);
         li.appendChild(texto);
 
+        if (sinInterruptor) {   // las zonas solo se agregan o quitan
+          li.appendChild(botonPanel("✕", "Quitar", false, function () { lista.splice(i, 1); dibujarPanel(); dibujarTodo(); }));
+          ul.appendChild(li);
+          return;
+        }
         // Interruptor para habilitar / deshabilitar (apagado = no se ve en el embudo, pero no se borra)
         var apagado = deshabilitado(tipo, nombre);
         li.classList.toggle("apagado", apagado);
@@ -1739,13 +1758,14 @@
       var libro = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(libro, hoja, PESTANA_PROYECTOS);
       // Segunda pestaña con los valores válidos de Etapa y Responsable (de Parámetros), como referencia
-      var listas = [["Etapa", "Responsable", "Propia"]];
+      var listas = [["Etapa", "Responsable", "Propia", "Zona"]];
       var propias = ["SI", "NO"];
-      for (var i = 0; i < Math.max(parametros.etapas.length, parametros.coordinadores.length); i++) {
-        listas.push([parametros.etapas[i] || "", parametros.coordinadores[i] || "", propias[i] || ""]);
+      var zonas = parametros.zonas || [];
+      for (var i = 0; i < Math.max(parametros.etapas.length, parametros.coordinadores.length, zonas.length); i++) {
+        listas.push([parametros.etapas[i] || "", parametros.coordinadores[i] || "", propias[i] || "", zonas[i] || ""]);
       }
       var hojaListas = XLSX.utils.aoa_to_sheet(listas);
-      hojaListas["!cols"] = [{ wch: 18 }, { wch: 22 }, { wch: 10 }];
+      hojaListas["!cols"] = [{ wch: 18 }, { wch: 22 }, { wch: 10 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(libro, hojaListas, "Listas");
       return libro;
     }
@@ -1870,11 +1890,16 @@
       nombre:      { tipo: "texto", obligatorio: true, ancho: "completo" },
       etapa:       { tipo: "lista", lista: "etapas" },
       coordinador: { tipo: "lista", lista: "coordinadores" },
+      zona:        { tipo: "lista", lista: "zonas" },
       propia:      { tipo: "lista", opciones: [["SI", "Cuadrilla propia (SI)"], ["NO", "Partner (NO)"]] }
     };
-    var ORDEN_DETALLE = ["folio", "nombre", "cliente", "ciudad", "etapa", "coordinador", "propia"];
+    // Campos del alta de un proyecto nuevo (en este orden) y cómo se llaman ahí
+    var CAMPOS_ALTA = ["zona", "folio", "cliente", "nombre", "ciudad", "coordinador"];
+    var ETIQUETAS_ALTA = { nombre: "Descripción", ciudad: "Sitio (Ciudad)" };
+    var OBLIGATORIOS_ALTA = ["zona", "folio", "nombre"];
+    var ORDEN_DETALLE = ["zona", "folio", "nombre", "cliente", "ciudad", "etapa", "coordinador", "propia"];
 
-    var detalle = { proyecto: null, ocupado: false };
+    var detalle = { proyecto: null, ocupado: false, nuevo: false };
     function detalleAbierto() { return document.getElementById("fondoDetalle").classList.contains("abierto"); }
 
     // Cómo se edita un campo (lo de CAMPOS_DETALLE, o lo que se deduce del nombre de la columna)
@@ -1915,6 +1940,35 @@
       document.getElementById("detalleEliminar").onclick = function () { pedirConfirmacion(true); };
       document.getElementById("noEliminar").onclick = function () { pedirConfirmacion(false); };
       document.getElementById("siEliminar").onclick = eliminarProyecto;
+      document.getElementById("nuevoProyecto").onclick = abrirNuevo;
+      // al corregir un dato se borra el aviso rojo anterior
+      document.getElementById("detalleCampos").oninput = function () {
+        if (!detalle.ocupado && /\bmal\b/.test(document.getElementById("detalleMensaje").className)) mensajeDetalle("");
+      };
+    }
+
+    // ===== Alta de un proyecto nuevo =====
+    // Usa la misma pantalla de detalle, pero vacía: se llenan los datos y al
+    // presionar «Guardar para todos» se agrega una fila al Excel y aparece su ficha.
+    function abrirNuevo() {
+      var p = { nombre: "" };
+      // id: el siguiente número (si el Excel tiene columna id)
+      if (NOMBRES_CAMPO.id) {
+        var mayor = 0;
+        proyectos.forEach(function (q) { var n = parseInt(q.id, 10); if (!isNaN(n) && n > mayor) mayor = n; });
+        p.id = String(mayor + 1);
+      }
+      // Valores de arranque: la primera etapa activa y «POR ASIGNAR» como coordinador
+      var etapas = habilitados("etapas");
+      if (etapas.length) p.etapa = etapas[0];
+      var porAsignar = parametros.coordinadores.filter(function (x) { return normalizar(x) === "por_asignar"; })[0];
+      if (porAsignar) p.coordinador = porAsignar;
+      abrirDetalle(p, true);
+    }
+
+    function folioRepetido(folio, p) {
+      var f = normalizar(folio);
+      return proyectos.some(function (q) { return q !== p && normalizar(q.folio || "") === f; });
     }
 
     function mensajeDetalle(texto, tipo) {
@@ -1923,14 +1977,20 @@
       m.className = "mensaje detalle-mensaje " + (tipo || "");
     }
 
-    function abrirDetalle(p) {
+    function abrirDetalle(p, esNuevo) {
       detalle.proyecto = p;
       detalle.ocupado = false;
-      document.getElementById("detalleFolio").textContent = p.folio ? "Folio " + p.folio : "Sin folio";
-      document.getElementById("detalleTitulo").textContent = p.nombre;
+      detalle.nuevo = !!esNuevo;
+      document.getElementById("detalleFolio").textContent = esNuevo ? "Alta de proyecto" : p.folio ? "Folio " + p.folio : "Sin folio";
+      document.getElementById("detalleTitulo").textContent = esNuevo ? "Nuevo proyecto" : p.nombre;
+      document.getElementById("detalleSub").innerHTML = esNuevo
+        ? "Llena los datos generales y presiona «Guardar para todos». El proyecto entra en la primera etapa del embudo y aparece su ficha; lo demás (fechas, notas, etapa) se completa después al editarlo. Los campos con <b>*</b> son obligatorios."
+        : "Cambia los datos que necesites y presiona «Guardar para todos». El <b>folio</b> no se puede cambiar.";
+      document.getElementById("detalleEliminar").hidden = !!esNuevo;
+      document.querySelector("#fondoDetalle .panel-detalle").classList.toggle("es-nuevo", !!esNuevo);
       var sem = document.getElementById("detalleSemaforo");
       sem.innerHTML = "";
-      if (semaforoActivo()) {
+      if (semaforoActivo() && !esNuevo) {
         var s = semaforoDe(p), luz = nuevo("span", "semaforo " + s.color);
         luz.appendChild(nuevo("i"));
         luz.appendChild(document.createTextNode(s.texto));
@@ -1944,21 +2004,34 @@
       document.getElementById("fondoDetalle").classList.add("abierto");
       document.getElementById("fondoDetalle").scrollTop = 0;
       document.querySelector("#fondoDetalle .panel-detalle").focus();
+      if (esNuevo) {   // el cursor empieza en el primer campo para escribir de inmediato
+        var primero = document.querySelector("#detalleCampos input:not([readonly]), #detalleCampos select");
+        if (primero) primero.focus();
+      }
     }
 
     function cerrarDetalle() {
       if (detalle.ocupado) return;   // espera a que termine de guardar
       document.getElementById("fondoDetalle").classList.remove("abierto");
       detalle.proyecto = null;
+      detalle.nuevo = false;
     }
 
     function dibujarCamposDetalle(p) {
       var form = document.getElementById("detalleCampos");
       form.innerHTML = "";
-      camposDetalle().forEach(function (c) {
+      // En el alta solo se piden los datos generales (CAMPOS_ALTA); al editar salen todas las columnas
+      var campos = detalle.nuevo ? CAMPOS_ALTA : camposDetalle();
+      campos.forEach(function (c) {
         var cfg = configCampo(c);
+        if (detalle.nuevo) {   // en el alta el folio sí se escribe (después ya no se puede cambiar)
+          cfg = Object.assign({}, cfg, { soloLectura: false, ancho: c === "nombre" ? "completo" : "" });
+          if (c === "folio") cfg.tipo = "texto";
+          cfg.obligatorio = OBLIGATORIOS_ALTA.indexOf(c) !== -1;
+        }
         var caja = nuevo("label", "campo" + (cfg.ancho === "completo" ? " completo" : ""));
-        caja.appendChild(nuevo("span", "campo-nombre", nombreCampo(c) + (cfg.obligatorio ? " *" : "")));
+        var titulo = (detalle.nuevo && ETIQUETAS_ALTA[c]) || nombreCampo(c);
+        caja.appendChild(nuevo("span", "campo-nombre", titulo + (cfg.obligatorio ? " *" : "")));
         var valor = p[c] || "", control;
 
         if (cfg.tipo === "lista") {
@@ -1970,7 +2043,7 @@
             actual = pr === true ? "SI" : pr === false ? "NO" : valor;
           }
           var hay = opciones.some(function (o) { return normalizar(o[0]) === normalizar(actual); });
-          if (!actual || cfg.opciones) control.appendChild(new Option("— Sin dato —", ""));
+          if (!actual || cfg.opciones) control.appendChild(new Option(detalle.nuevo && cfg.obligatorio ? "— Elige una —" : "— Sin dato —", ""));
           if (actual && !hay) control.appendChild(new Option(actual + " (no está en Parámetros)", actual));
           opciones.forEach(function (o) { control.appendChild(new Option(o[1], o[0])); });
           var elegida = opciones.filter(function (o) { return normalizar(o[0]) === normalizar(actual); })[0];
@@ -2058,6 +2131,15 @@
       var form = document.getElementById("detalleCampos");
       var nombre = form.elements.nombre && form.elements.nombre.value.trim();
       if (!nombre) { mensajeDetalle("El nombre del proyecto no puede quedar vacío.", "mal"); form.elements.nombre.focus(); return; }
+      if (detalle.nuevo) {
+        var folio = form.elements.folio.value.trim();
+        if (!folio) { mensajeDetalle("Escribe el folio del proyecto.", "mal"); form.elements.folio.focus(); return; }
+        if (folioRepetido(folio, p)) { mensajeDetalle("Ya existe un proyecto con el folio " + folio + ". Usa otro.", "mal"); form.elements.folio.focus(); return; }
+        if (!form.elements.zona.value) {
+          mensajeDetalle(parametros.zonas.length ? "Elige la zona del proyecto." : "Todavía no hay zonas. Agrégalas primero en ⚙ Parámetros → Zonas.", "mal");
+          form.elements.zona.focus(); return;
+        }
+      }
 
       // ¿Qué cambió?
       var cambios = [];
@@ -2072,7 +2154,7 @@
           if (v !== (p[c] || "")) cambios.push({ campo: c, valor: v });
         }
       });
-      if (!cambios.length) { mensajeDetalle("No hay cambios que guardar."); return; }
+      if (!cambios.length && !detalle.nuevo) { mensajeDetalle("No hay cambios que guardar."); return; }
       var token = tokenDetalle();
       if (!token) return;
 
@@ -2088,19 +2170,24 @@
           } else { delete p._fechas[x.campo]; p[x.campo] = ""; }
         } else p[x.campo] = x.valor;
       });
+      var esNuevo = detalle.nuevo;
+      if (esNuevo) proyectos.push(p);   // el proyecto nuevo va al final del Excel
       ajustarAParametros();   // p. ej. coordinador vacío pasa a POR ASIGNAR
 
       bloquearDetalle(true);
       mensajeDetalle("Guardando…");
-      subirProyectos(token, "Editar proyecto " + (p.folio || p.nombre) + " desde la página")
+      subirProyectos(token, (esNuevo ? "Agregar proyecto " : "Editar proyecto ") + (p.folio || p.nombre) + " desde la página")
         .then(function () {
           bloquearDetalle(false);
           cerrarDetalle();
           dibujarTodo();
           if (hoja.p === p) dibujarHoja();
-          avisar("Cambios guardados en «" + p.nombre + "». Los demás los verán en 1 o 2 minutos.");
+          avisar(esNuevo
+            ? "Se agregó «" + p.nombre + "» al embudo. Los demás lo verán en 1 o 2 minutos."
+            : "Cambios guardados en «" + p.nombre + "». Los demás los verán en 1 o 2 minutos.");
         })
         .catch(function (e) {
+          if (esNuevo) proyectos.splice(proyectos.indexOf(p), 1);   // no se guardó: se quita
           restaurar(p, copia);   // no se guardó: se regresa a como estaba
           bloquearDetalle(false);
           mensajeDetalle(e.message + " No se guardó nada.", "mal");
