@@ -251,6 +251,10 @@ body {
   box-shadow: var(--sombra);
 }
 .boton-parametros:hover { background: var(--tarjeta-suave); }
+/* Botón «＋ Nuevo proyecto»: va junto a Parámetros, resaltado con el color de la marca */
+.boton-parametros.boton-nuevo { background: var(--activo-fondo); color: var(--activo-texto); border-color: var(--activo-fondo); font-weight: 600; }
+.boton-parametros.boton-nuevo:hover { filter: brightness(1.12); background: var(--activo-fondo); }
+.boton-parametros.boton-nuevo + .boton-parametros { margin-left: 0; }
 
 .fondo-panel {
   position: fixed; inset: 0;
@@ -684,6 +688,7 @@ kbd {
   padding: 8px 14px; font-size: 14px;
   color: #d93b40; border-color: rgba(229,72,77,.45); background: transparent;
 }
+.panel-detalle .acciones .eliminar[hidden] { display: none; }
 .panel-detalle .acciones .eliminar:hover { background: rgba(229,72,77,.08); }
 .acciones .peligro { background: #d93b40; border-color: #d93b40; color: #fff; padding: 8px 14px; font-size: 14px; }
 .acciones .peligro:hover { background: #c22f34; }
