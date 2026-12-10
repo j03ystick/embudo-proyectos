@@ -1209,3 +1209,30 @@ body.menu-encogido .menu-opcion { justify-content: center; padding: 10px 0; }
 .listas.vista-fichas .celda-notas { grid-column: 1 / -1; text-align: left; }
 .listas.vista-fichas .celda-notas:empty { display: none; }
 .listas.vista-fichas .avance-barra { max-width: none; }
+
+/* ===================================================================
+   Parámetros en PANTALLA COMPLETA (al lado del menú lateral)
+   =================================================================== */
+body.viendo-parametros #principal,
+body.viendo-parametros #hoja { display: none !important; }
+#fondoPanel.abierto {
+  position: static; display: block;
+  background: none; padding: 24px 16px 48px; overflow: visible;
+}
+#fondoPanel .panel {
+  max-width: 1240px; margin: 0 auto;
+  padding: 24px 28px 28px;
+  box-shadow: var(--sombra);
+}
+.parametros-barra { margin-bottom: 14px; }
+#fondoPanel .panel h2 { font-size: 24px; }
+@media (max-width: 700px) {
+  #fondoPanel.abierto { padding: 12px 8px 32px; }
+  #fondoPanel .panel { padding: 16px; border-radius: 14px; }
+}
+/* Botón de vista: solo el ícono */
+.boton-vista { padding: 9px 11px; }
+.boton-vista svg { width: 20px; height: 20px; }
+@media (max-width: 700px) {
+  .boton-vista { width: auto; margin-left: auto; }
+}

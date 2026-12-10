@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-10a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-10b">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -112,7 +112,7 @@
       <button type="button" class="filtro-limpiar" id="filtroLimpiar" hidden>✕ Quitar filtros</button>
       <span class="filtro-cuenta" id="filtroCuenta" aria-live="polite"></span>
       <!-- Un solo botón para cambiar entre carriles (filas) y fichas (cuadrícula) -->
-      <button type="button" class="boton-vista" id="botonVista"></button>
+      <button type="button" class="boton-vista" id="botonVista"><span class="solo-lectores"></span></button>
     </div>
 
     <!-- Aquí se dibujan los proyectos (por carriles o por fichas) -->
@@ -188,12 +188,12 @@
     </section>
   </div>
 
-  </main>
-  </div><!-- fin del cuerpo -->
-
-  <!-- ===== Panel de Parámetros (se abre desde el menú lateral) ===== -->
+  <!-- ===== Panel de Parámetros (pantalla completa; se abre desde el menú lateral) ===== -->
   <div class="fondo-panel" id="fondoPanel">
     <div class="panel">
+      <div class="parametros-barra">
+        <button type="button" class="boton-volver" id="parametrosVolver">← Volver</button>
+      </div>
       <h2>Parámetros</h2>
       <p class="sub">Agrega, quita u ordena las etapas y los coordinadores. Con el interruptor de cada uno lo <b>habilitas o deshabilitas</b>: deshabilitado no se borra, solo deja de verse en el embudo junto con sus proyectos. También puedes cargar un Excel nuevo de proyectos. Los cambios se ven en el embudo al momento. Los colores se asignan solos.</p>
 
@@ -324,6 +324,9 @@
       </div>
     </div>
   </div>
+
+  </main>
+  </div><!-- fin del cuerpo -->
 
   <!-- ===== Pantalla de detalle de un proyecto (se abre al hacer clic en una ficha) ===== -->
   <div class="fondo-panel" id="fondoDetalle">
@@ -1588,8 +1591,23 @@
       document.querySelectorAll(".menu-opcion").forEach(function (b) {
         b.addEventListener("click", function () { if (esCelular()) cerrarMenuCelular(); });
       });
+      // Parámetros ocupa toda la pantalla (junto al menú): mientras está abierto se esconde el embudo
+      // y en el menú se marca «Parámetros». Se vigila la clase "abierto" porque varias partes lo cierran.
+      var fondoPar = document.getElementById("fondoPanel");
+      function sincronizar() {
+        var abierto = fondoPar.classList.contains("abierto");
+        if (abierto === document.body.classList.contains("viendo-parametros")) return;
+        document.body.classList.toggle("viendo-parametros", abierto);
+        document.getElementById("menuEmbudo").classList.toggle("activa", !abierto);
+        document.getElementById("abrirParametros").classList.toggle("activa", abierto);
+        if (abierto) { sincronizar.scroll = window.scrollY; window.scrollTo(0, 0); }
+        else window.scrollTo(0, sincronizar.scroll || 0);
+      }
+      new MutationObserver(sincronizar).observe(fondoPar, { attributes: true, attributeFilter: ["class"] });
+      document.getElementById("parametrosVolver").onclick = function () { fondoPar.classList.remove("abierto"); };
       // «Embudo»: regresa a la vista principal (desde la hoja de detalle, con el mismo cuidado que «← Volver»)
       document.getElementById("menuEmbudo").onclick = function () {
+        if (fondoPar.classList.contains("abierto")) { fondoPar.classList.remove("abierto"); return; }
         if (hojaAbierta()) volverDeHoja();
         else window.scrollTo({ top: 0, behavior: "smooth" });
       };
@@ -1606,9 +1624,10 @@
         listas.classList.toggle("vista-fichas", vista === "fichas");
         // El botón dice a qué vista se va a cambiar
         boton.innerHTML = vista === "fichas"
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Ver por carriles'
-          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Ver por fichas';
-        boton.title = vista === "fichas" ? "Mostrar los proyectos en filas, por carriles" : "Mostrar los proyectos como fichas en cuadrícula";
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>';
+        boton.title = vista === "fichas" ? "Ver por carriles" : "Ver por fichas";
+        boton.setAttribute("aria-label", boton.title);
         if (animar) dibujarListas(gruposListas);
       }
       boton.onclick = function () {
@@ -1668,7 +1687,7 @@
         fondo.classList.add("abierto");
       };
       document.getElementById("cerrar").onclick = function () { fondo.classList.remove("abierto"); };
-      fondo.onclick = function (e) { if (e.target === fondo) fondo.classList.remove("abierto"); };
+      // Ahora Parámetros ocupa toda la pantalla: se cierra con «← Volver», «Cerrar» o la opción Embudo del menú
 
       document.querySelectorAll("[data-agregar]").forEach(function (b) {
         var tipo = b.dataset.agregar;
