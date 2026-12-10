@@ -34,5 +34,65 @@
     "etapas": [],
     "coordinadores": []
   },
-  "zonas": []
+  "zonas": [
+    {
+      "nombre": "R1 - Bajio - Occidente",
+      "ciudades": [
+        "Aguascalientes",
+        "Guadalajara",
+        "Morelia",
+        "Leon",
+        "Lagos de Moreno",
+        "Colima",
+        "Guaymas"
+      ]
+    },
+    {
+      "nombre": "R2 - Centro - Oriente",
+      "ciudades": [
+        "Hidalgo",
+        "San Juan del Rio",
+        "Apizaco",
+        "Coatepec",
+        "Puebla",
+        "Sahagun",
+        "Veracruz"
+      ]
+    },
+    {
+      "nombre": "R3 - Metropolitana - Centro",
+      "ciudades": [
+        "Cuatitlan",
+        "Corporativo",
+        "Ecatepec",
+        "Morelos",
+        "Tizayuca",
+        "CDMX",
+        "Toluca",
+        "Zona Metropolitana"
+      ]
+    },
+    {
+      "nombre": "R4 - Norte - Noreste",
+      "ciudades": [
+        "Monterrey",
+        "Durango",
+        "Torreon",
+        "Piedras Negras",
+        "Saltillo",
+        "Matamoros",
+        "Chihuahua",
+        "Altamira"
+      ]
+    },
+    {
+      "nombre": "R5 - Partners / Cobertura externa",
+      "ciudades": [
+        "Merida",
+        "Tijuana",
+        "Waco",
+        "Ubicaciones atendidas mediante partners"
+      ]
+    }
+  ]
 }
