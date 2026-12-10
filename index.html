@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-10c">
+  <link rel="stylesheet" href="styles.css?v=2026-12-10f">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -1402,7 +1402,20 @@
       var enFichas = listas.classList.contains("vista-fichas");
       listas.querySelectorAll(".fichas").forEach(function (f) {
         var min = parseFloat(f.style.getPropertyValue("--ancho-min")) || 0;
-        f.classList.toggle("apiladas", !enFichas && f.clientWidth > 0 && f.clientWidth < min);
+        f.classList.remove("apiladas");
+        if (enFichas || !f.clientWidth) return;
+        // Se apila si el ancho calculado no alcanza, o si en la pantalla real algo se sale de su ficha
+        // (por ejemplo con otra letra, zoom del navegador o textos largos)
+        var noCabe = f.clientWidth < min || f.scrollWidth > f.clientWidth + 1;
+        if (!noCabe) {
+          var derecha = f.getBoundingClientRect().right;
+          noCabe = Array.prototype.some.call(f.querySelectorAll(".tarjeta"), function (t) {
+            var tr = t.getBoundingClientRect().right;
+            return t.scrollWidth > t.clientWidth + 1 || tr > derecha + 1 ||
+              Array.prototype.some.call(t.children, function (c) { return c.getBoundingClientRect().right > tr + 1; });
+          });
+        }
+        if (noCabe) f.classList.add("apiladas");
       });
     }
     if (window.ResizeObserver) {
