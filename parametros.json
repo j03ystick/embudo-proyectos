@@ -28,15 +28,11 @@
       "nombre": "Marco Maximo"
     }
   ],
-  "paleta": "bosque",
+  "paleta": "consultiva",
   "mostrarAvance": true,
   "deshabilitados": {
     "etapas": [],
     "coordinadores": []
   },
-  "zonas": [],
-  "semaforo": {
-    "activo": true,
-    "diasAviso": 7
-  }
+  "zonas": []
 }
