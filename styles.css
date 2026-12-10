@@ -1399,3 +1399,7 @@ label.control { cursor: pointer; }
   }
   .fichas.apiladas .tarjeta .texto-notas { order: 8; flex-basis: 100%; margin-top: 0; }
 }
+@media (min-width: 701px) {
+  .fichas.apiladas .celda-cuadrilla { display: block; }
+  .fichas.apiladas .celda-cuadrilla .casilla { display: inline-flex; vertical-align: -3px; margin-right: 6px; }
+}
