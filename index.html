@@ -1394,7 +1394,25 @@
       mostrarCuentaFiltro(filtrando, coinciden, total);
     }
 
+    // Si una fila de fichas no cabe a lo ancho de su carril, sus fichas se acomodan en dos renglones
+    // (arriba: proyecto, semáforo, avance y botones; abajo: los datos con su etiqueta).
+    // Se revisa cada vez que cambia el ancho (ventana, menú lateral, etc.).
+    function ajustarFichas() {
+      var listas = document.getElementById("listas");
+      var enFichas = listas.classList.contains("vista-fichas");
+      listas.querySelectorAll(".fichas").forEach(function (f) {
+        var min = parseFloat(f.style.getPropertyValue("--ancho-min")) || 0;
+        f.classList.toggle("apiladas", !enFichas && f.clientWidth > 0 && f.clientWidth < min);
+      });
+    }
+    if (window.ResizeObserver) {
+      var observaListas = new ResizeObserver(function () { ajustarFichas(); });
+      document.addEventListener("DOMContentLoaded", function () { observaListas.observe(document.getElementById("listas")); });
+      if (document.getElementById("listas")) observaListas.observe(document.getElementById("listas"));
+    } else window.addEventListener("resize", ajustarFichas);
+
     function mostrarCuentaFiltro(filtrando, coinciden, total) {
+      ajustarFichas();
       document.getElementById("filtroLimpiar").hidden = !filtrando;
       document.getElementById("filtroCuenta").textContent = filtrando
         ? "Se muestran " + coinciden + " de " + total + " proyecto" + (total === 1 ? "" : "s") : "";
@@ -1410,6 +1428,8 @@
             NOTAS.indexOf(c) === -1 && OCULTOS_SIEMPRE.indexOf(c) === -1 && !(c === "semaforo" && semaforoActivo())) vistas[c] = 1;
         });
       });
+      // La zona no lleva columna propia: se ve debajo de la ciudad (ahorra espacio en la fila)
+      if (vistas.ciudad) delete vistas.zona;
       return Object.keys(vistas).sort(function (a, b) {
         var ia = ORDEN_CAMPOS.indexOf(a), ib = ORDEN_CAMPOS.indexOf(b);
         return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
@@ -1421,10 +1441,20 @@
       var cols = columnasDe(lista);
       var conNotas = lista.some(function (p) { return NOTAS.some(function (c) { return p[c]; }); });
       var conAvance = mostrarAvance();
-      var plantilla = "minmax(170px, 2fr)" + (semaforoActivo() ? " 150px" : "") +
-        cols.map(function () { return " minmax(72px, 1fr)"; }).join("") + (conAvance ? " 84px" : "") + (conNotas ? " 80px" : "") + " 72px";
+      // Anchos mínimos de cada columna (en píxeles). Si la pantalla es más angosta que la suma,
+      // el carril se desliza de lado en lugar de dejar los botones fuera del carril.
+      var ANCHO_COL = { coordinador: 92, propia: 84, ciudad: 74, cliente: 76 };
+      var anchos = [150].concat(semaforoActivo() ? [126] : [], cols.map(function (c) { return ANCHO_COL[c] || 66; }),
+        conAvance ? [72] : [], conNotas ? [76] : [], [68]);
+      var plantilla = anchos.map(function (a, k) {
+        if (k === 0) return "minmax(" + a + "px, 2fr)";
+        if (k > (semaforoActivo() ? 1 : 0) && k <= (semaforoActivo() ? 1 : 0) + cols.length) return "minmax(" + a + "px, 1fr)";
+        return a + "px";
+      }).join(" ");
+      var anchoMin = anchos.reduce(function (x, y) { return x + y; }, 0) + 10 * (anchos.length - 1) + 22 + 16 + 2;
       var tabla = nuevo("div", "fichas");
       tabla.style.setProperty("--columnas", plantilla);
+      tabla.style.setProperty("--ancho-min", anchoMin + "px");
 
       var enc = nuevo("div", "ficha-encabezado");
       enc.appendChild(nuevo("span", "", "Proyecto"));
@@ -1549,6 +1579,16 @@
           cel.appendChild(casilla);
           cel.appendChild(document.createTextNode(propia ? "Propia" : "Partner"));
           cel.title = propia ? "Con cuadrilla propia" : "Con partner";
+        } else if (c === "ciudad" && p.ciudad && p.zona && estado.agruparPor !== "zona") {
+          // Ciudad con su zona corta debajo ("R3"); el nombre completo de la zona sale al pasar el mouse
+          cel = nuevo("div", "celda", p.ciudad);
+          var chip = nuevo("span", "chip-zona", p.zona.split(" - ")[0]);
+          chip.title = "Zona: " + p.zona;
+          cel.appendChild(chip);
+        } else if (c === "zona" && p[c]) {
+          // En la ficha la zona va corta ("R3"); el nombre completo sale al pasar el mouse
+          cel = nuevo("div", "celda celda-zona", p[c].split(" - ")[0]);
+          cel.title = p[c];
         } else {
           cel = nuevo("div", "celda" + (p[c] ? "" : " vacia"), p[c] || "—");
         }
@@ -1725,6 +1765,7 @@
       function aplicar(animar) {
         var listas = document.getElementById("listas");
         listas.classList.toggle("vista-fichas", vista === "fichas");
+        ajustarFichas();
         // El botón dice a qué vista se va a cambiar
         boton.innerHTML = vista === "fichas"
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
