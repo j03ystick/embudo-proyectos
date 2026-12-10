@@ -1290,3 +1290,64 @@ body.menu-abierto.menu-por-mouse .fondo-menu { display: none; }
   .menu-fila .botones { width: 100%; }
   .menu-fila .botones button { flex: 1; padding: 7px 8px; }
 }
+
+/* ===== Lista desplegable "Agrupar por" ===== */
+.selector-agrupar {
+  appearance: none; -webkit-appearance: none;
+  min-width: 170px;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237b8496' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--texto);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+.selector-agrupar:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+.selector-agrupar option { color: var(--texto); background: var(--tarjeta); font-weight: normal; }
+label.control { cursor: pointer; }
+
+/* ===== Parámetros › Zonas y ciudades ===== */
+.zonas-seccion { margin-top: 20px; }
+.zonas-seccion .nota-tema { margin: 0 0 10px; }
+.zonas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.zonas-lista .vacio { color: var(--texto-suave); font-size: 14px; margin: 0; }
+.zona-tarjeta {
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--tarjeta-suave);
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.zona-cabecera { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zona-cabecera .muestra { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.zona-nombre { font-weight: 600; font-size: 14px; flex: 1; }
+.zona-cuenta { font-size: 12px; color: var(--texto-suave); order: 3; flex-basis: 100%; padding-left: 22px; }
+.zona-acciones { display: flex; gap: 4px; }
+.zona-acciones button {
+  border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto);
+  border-radius: 6px; padding: 3px 8px; cursor: pointer; font-family: inherit; font-size: 13px;
+}
+.zona-acciones button:disabled { opacity: .3; cursor: default; }
+.zona-ciudades { display: flex; flex-wrap: wrap; gap: 6px; }
+.zona-sin { font-size: 13px; color: var(--texto-suave); font-style: italic; }
+.ciudad-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  font-size: 13px;
+}
+.ciudad-chip button {
+  border: none; background: transparent; color: var(--texto-suave);
+  cursor: pointer; font-size: 11px; padding: 2px 5px; border-radius: 999px;
+}
+.ciudad-chip button:hover { background: var(--fondo); color: var(--texto); }
+.zonas-agregar { max-width: 460px; }
+.sin-zona-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.sin-zona-fila select {
+  padding: 4px 6px; border: 1px solid var(--borde); border-radius: 6px;
+  background: var(--tarjeta); color: var(--texto); font-family: inherit; font-size: 13px;
+}

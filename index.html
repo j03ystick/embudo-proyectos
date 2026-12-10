@@ -69,12 +69,12 @@
       <div class="indicador"><div class="valor" id="kpiClientes">–</div><div class="etiqueta">Clientes</div></div>
     </div>
 
-    <!-- Botones para elegir cómo agrupar, en qué orden, y abrir Parámetros -->
+    <!-- Lista desplegable para elegir cómo agrupar, botones de orden y alta de proyecto -->
     <div class="controles">
-      <div class="control">
+      <label class="control">
         <span class="etiqueta">Agrupar por:</span>
-        <div class="botones" id="botonesAgrupar"></div>
-      </div>
+        <select class="selector-agrupar" id="selectAgrupar"></select>
+      </label>
       <div class="control">
         <span class="etiqueta">Orden:</span>
         <div class="botones" id="botonesOrden">
@@ -306,15 +306,18 @@
           </div>
           <div id="faltanCoordinadores"></div>
         </div>
-        <div>
-          <h3>Zonas <span style="font-weight:normal;color:#6b7280">(para el alta de proyectos)</span></h3>
-          <ul class="lista-param" id="listaZonas"></ul>
-          <div class="agregar">
-            <input id="nuevaZona" placeholder="Nueva zona">
-            <button data-agregar="zonas">Agregar</button>
-          </div>
-          <div id="faltanZonas"></div>
+      </div>
+
+      <!-- Zonas: cada zona agrupa varias ciudades. La zona de un proyecto sale de su ciudad -->
+      <div class="zonas-seccion">
+        <h3>Zonas y ciudades</h3>
+        <p class="nota-tema">Cada proyecto pertenece a una ciudad y cada ciudad a una zona. La zona del proyecto se pone sola según su ciudad. Una ciudad solo puede estar en una zona.</p>
+        <div class="zonas-lista" id="listaZonas"></div>
+        <div class="agregar zonas-agregar">
+          <input id="nuevaZona" placeholder="Nueva zona (ej. R6 - Sureste)">
+          <button id="agregarZona">Agregar zona</button>
         </div>
+        <div id="faltanZonas"></div>
       </div>
 
       <!-- Recursos: personas que pueden formar parte de una cuadrilla -->
@@ -409,6 +412,7 @@
       { campo: "etapa",       titulo: "Etapa",       lista: "etapas",        ordenFijo: true },
       { campo: "coordinador", titulo: "Coordinador", lista: "coordinadores", ordenFijo: false },
       { campo: "cliente",     titulo: "Cliente",     lista: null,            ordenFijo: false },  // sale directo del Excel
+      { campo: "zona",        titulo: "Zona",        lista: "zonas",         ordenFijo: true },   // sale de la ciudad del proyecto
       { campo: "area",        titulo: "Área",        lista: null,            ordenFijo: false }   // solo aparece si el Excel trae Área
     ];
 
@@ -455,7 +459,7 @@
         parametros = json;
         parametros.etapas = parametros.etapas || [];
         parametros.coordinadores = parametros.coordinadores || [];
-        parametros.zonas = parametros.zonas || [];   // zonas para elegir al dar de alta un proyecto
+        parametros.zonas = leerZonas(parametros.zonas);   // zonas con sus ciudades
         parametros.recursos = parametros.recursos || [];
         // Etapas y coordinadores apagados con su interruptor (siguen en la lista, pero no se ven en el embudo)
         parametros.deshabilitados = parametros.deshabilitados || {};
@@ -546,11 +550,50 @@
       revisarDireccion();   // si el enlace trae #proyecto=..., abre esa hoja
     }
 
+    // ===== Zonas y ciudades =====
+    // parametros.zonas = [{ nombre: "R1 - Bajio - Occidente", ciudades: ["Aguascalientes", ...] }, ...]
+    // (antes eran solo nombres; si llegan así, se convierten a zonas sin ciudades)
+    function leerZonas(zonas) {
+      return (zonas || []).map(function (z) {
+        if (typeof z === "string") return { nombre: z, ciudades: [] };
+        return { nombre: z.nombre || "", ciudades: (z.ciudades || []).slice() };
+      });
+    }
+    // Nombres de una lista de Parámetros (las zonas guardan nombre + ciudades)
+    function nombresLista(tipo) {
+      var lista = parametros[tipo] || [];
+      return tipo === "zonas" ? lista.map(function (z) { return z.nombre; }) : lista;
+    }
+    // ¿En qué zona está esta ciudad? Se compara sin acentos ni mayúsculas.
+    // Si no hay coincidencia exacta, se busca una ciudad de la lista dentro del texto
+    // (por ejemplo "Guadalupe, Monterrey" cae en la zona de Monterrey).
+    function zonaDeCiudad(ciudad) {
+      var c = normalizar(ciudad || "");
+      if (!c) return "";
+      var exacta = "", contenida = "";
+      parametros.zonas.forEach(function (z) {
+        z.ciudades.forEach(function (x) {
+          var n = normalizar(x);
+          if (!n) return;
+          if (n === c) exacta = exacta || z.nombre;
+          else if (("_" + c.replace(/[^a-z0-9]+/g, "_") + "_").indexOf("_" + n + "_") !== -1) contenida = contenida || z.nombre;
+        });
+      });
+      return exacta || contenida;
+    }
+    // Zona en la que ya está una ciudad (para no repetirla en dos zonas)
+    function zonaConCiudad(ciudad) {
+      var c = normalizar(ciudad);
+      return parametros.zonas.filter(function (z) {
+        return z.ciudades.some(function (x) { return normalizar(x) === c; });
+      })[0];
+    }
+
     // ===== 2) Armar los grupos =====
     function armarGrupos() {
       var config = AGRUPAR_POR.filter(function (o) { return o.campo === estado.agruparPor; })[0];
       var campo = config.campo;
-      var lista = (config.lista && parametros[config.lista]) || [];
+      var lista = config.lista ? nombresLista(config.lista) : [];
       var grupos = [], porNombre = {};
 
       function agregarGrupo(nombre, color) {
@@ -568,7 +611,7 @@
 
       proyectosVisibles().forEach(function (p) {
         var valor = p[campo] || "";
-        var nombre = valor || "Sin " + campo;
+        var nombre = valor || "Sin " + config.titulo.toLowerCase();
         // Un valor del Excel que no existe en Parámetros se marca en gris para que se note
         if (config.lista && valor && !porNombre[nombre]) nombre = valor + " (no está en Parámetros)";
         // Si el campo no tiene lista en Parámetros (como Área), cada valor del Excel es un grupo con color propio
@@ -611,24 +654,26 @@
       });
     }
 
+    // Lista desplegable "Agrupar por" (Etapa, Coordinador, Cliente, Zona y Área si el Excel la trae)
     function dibujarBotonesAgrupar() {
       var opciones = opcionesAgrupar();
       if (!opciones.some(function (o) { return o.campo === estado.agruparPor; })) estado.agruparPor = "etapa";
-      var cont = document.getElementById("botonesAgrupar");
-      cont.innerHTML = "";
-      opciones.forEach(function (op) {
-        var b = document.createElement("button");
-        b.textContent = op.titulo;
-        b.dataset.campo = op.campo;
-        b.onclick = function () { estado.agruparPor = op.campo; estado.seleccionado = null; dibujarTodo(); };
-        cont.appendChild(b);
-      });
+      var sel = document.getElementById("selectAgrupar");
+      sel.innerHTML = "";
+      opciones.forEach(function (op) { sel.appendChild(new Option(op.titulo, op.campo)); });
+      sel.value = estado.agruparPor;
+      sel.onchange = function () { estado.agruparPor = sel.value; estado.seleccionado = null; dibujarTodo(); };
     }
 
     // Escribe el Estatus y el Responsable de cada proyecto tal como están en Parámetros,
     // aunque en el Excel vengan con otras mayúsculas o sin acentos ("no iniciado" -> "No Iniciado").
     // Un proyecto sin responsable queda en "POR ASIGNAR" (si esa opción existe en Parámetros).
     function ajustarAParametros() {
+      // La zona sale de la ciudad. Si la ciudad no está en ninguna zona, se usa la columna Zona del Excel (si la hay).
+      proyectos.forEach(function (p) {
+        if (p._zonaExcel === undefined) p._zonaExcel = p.zona || "";
+        p.zona = zonaDeCiudad(p.ciudad) || p._zonaExcel;
+      });
       [["etapa", "etapas"], ["coordinador", "coordinadores"]].forEach(function (par) {
         var campo = par[0], lista = parametros[par[1]];
         proyectos.forEach(function (p) {
@@ -645,9 +690,6 @@
 
     function dibujarTodo() {
       dibujarBotonesAgrupar();
-      document.querySelectorAll("#botonesAgrupar button").forEach(function (b) {
-        b.classList.toggle("activo", b.dataset.campo === estado.agruparPor);
-      });
       document.querySelectorAll("#botonesOrden button").forEach(function (b) {
         b.classList.toggle("activo", b.dataset.orden === estado.orden);
       });
@@ -931,10 +973,11 @@
       // Lugar en el embudo: para Etapa es su posición en la lista de Parámetros
       var lugar, deTotal = n, nombreLugar = "Lugar en el embudo";
       if (config.ordenFijo && config.lista) {
-        var pos = parametros[config.lista].indexOf(g.nombre);
+        var nombres = nombresLista(config.lista);
+        var pos = nombres.indexOf(g.nombre);
         lugar = pos >= 0 ? pos + 1 : idx + 1;
-        deTotal = parametros[config.lista].length || n;
-        nombreLugar = config.titulo + " del proceso";
+        deTotal = nombres.length || n;
+        nombreLugar = config.campo === "zona" ? "Zona" : config.titulo + " del proceso";
       } else lugar = idx + 1;
 
       var fila = document.createElement("div");
@@ -1751,11 +1794,25 @@
 
       document.querySelectorAll("[data-agregar]").forEach(function (b) {
         var tipo = b.dataset.agregar;
-        var input = document.getElementById({ etapas: "nuevaEtapa", coordinadores: "nuevoCoordinador", zonas: "nuevaZona" }[tipo]);
+        var input = document.getElementById({ etapas: "nuevaEtapa", coordinadores: "nuevoCoordinador" }[tipo]);
         function agregar() { agregarValor(tipo, input.value); input.value = ""; input.focus(); }
         b.onclick = agregar;
         input.onkeydown = function (e) { if (e.key === "Enter") agregar(); };
       });
+      // Zonas: se agregan con su nombre y luego se les ponen ciudades
+      var inputZona = document.getElementById("nuevaZona");
+      function agregarZona() {
+        var texto = inputZona.value.trim();
+        if (!texto) return;
+        if (parametros.zonas.some(function (z) { return normalizar(z.nombre) === normalizar(texto); })) {
+          mensaje('La zona "' + texto + '" ya existe.', "mal"); return;
+        }
+        parametros.zonas.push({ nombre: texto, ciudades: [] });
+        inputZona.value = ""; mensaje("");
+        dibujarPanel(); dibujarTodo();
+      }
+      document.getElementById("agregarZona").onclick = agregarZona;
+      inputZona.onkeydown = function (e) { if (e.key === "Enter") agregarZona(); };
 
       document.getElementById("descartar").onclick = function () {
         parametros = copiar(parametrosGuardados);
@@ -1799,10 +1856,10 @@
       document.getElementById("diasAviso").disabled = !semaforoActivo();
       dibujarListaParam("etapas", "listaEtapas", true);
       dibujarListaParam("coordinadores", "listaCoordinadores", false);
-      dibujarListaParam("zonas", "listaZonas", false, true);
+      dibujarZonas();
       dibujarFaltantes("etapas", "etapa", "faltanEtapas");
       dibujarFaltantes("coordinadores", "coordinador", "faltanCoordinadores");
-      dibujarFaltantes("zonas", "zona", "faltanZonas");
+      dibujarCiudadesSinZona();
       document.getElementById("interruptorAvance").checked = mostrarAvance();
       dibujarPaletas();
       dibujarRecursos();
@@ -1880,6 +1937,94 @@
       dibujarPanel(); dibujarTodo();
     }
 
+    // ===== Zonas y ciudades en Parámetros =====
+    // Una tarjeta por zona con sus ciudades como etiquetas (✕ para quitar) y un cuadro para agregar ciudades
+    function dibujarZonas() {
+      var cont = document.getElementById("listaZonas");
+      cont.innerHTML = "";
+      if (!parametros.zonas.length) { cont.appendChild(nuevo("p", "vacio", "Todavía no hay zonas.")); return; }
+      parametros.zonas.forEach(function (z, i) {
+        var tarjeta = nuevo("div", "zona-tarjeta");
+        var cab = nuevo("div", "zona-cabecera");
+        var muestra = nuevo("span", "muestra");
+        muestra.style.background = PALETA[i % PALETA.length];
+        cab.appendChild(muestra);
+        cab.appendChild(nuevo("span", "zona-nombre", z.nombre));
+        var cuenta = proyectos.filter(function (p) { return p.zona === z.nombre; }).length;
+        cab.appendChild(nuevo("span", "zona-cuenta", z.ciudades.length + (z.ciudades.length === 1 ? " ciudad" : " ciudades") +
+          " · " + cuenta + (cuenta === 1 ? " proyecto" : " proyectos")));
+        var acciones = nuevo("span", "zona-acciones");
+        acciones.appendChild(botonPanel("↑", "Subir", i === 0, function () { mover("zonas", i, -1); }));
+        acciones.appendChild(botonPanel("↓", "Bajar", i === parametros.zonas.length - 1, function () { mover("zonas", i, 1); }));
+        acciones.appendChild(botonPanel("✕", "Quitar la zona " + z.nombre, false, function () {
+          parametros.zonas.splice(i, 1); dibujarPanel(); dibujarTodo();
+        }));
+        cab.appendChild(acciones);
+        tarjeta.appendChild(cab);
+
+        var chips = nuevo("div", "zona-ciudades");
+        if (!z.ciudades.length) chips.appendChild(nuevo("span", "zona-sin", "Sin ciudades"));
+        z.ciudades.forEach(function (c, j) {
+          var chip = nuevo("span", "ciudad-chip", c);
+          var x = document.createElement("button");
+          x.type = "button"; x.textContent = "✕"; x.title = "Quitar " + c; x.setAttribute("aria-label", "Quitar " + c);
+          x.onclick = function () { z.ciudades.splice(j, 1); dibujarPanel(); dibujarTodo(); };
+          chip.appendChild(x);
+          chips.appendChild(chip);
+        });
+        tarjeta.appendChild(chips);
+
+        var fila = nuevo("div", "agregar");
+        var input = document.createElement("input");
+        input.placeholder = "Agregar ciudad a " + z.nombre.split(" - ")[0];
+        var b = document.createElement("button");
+        b.textContent = "Agregar";
+        function agregar() { if (agregarCiudad(z, input.value)) input.value = ""; }
+        b.onclick = agregar;
+        input.onkeydown = function (e) { if (e.key === "Enter") agregar(); };
+        fila.appendChild(input); fila.appendChild(b);
+        tarjeta.appendChild(fila);
+        cont.appendChild(tarjeta);
+      });
+    }
+
+    function agregarCiudad(zona, texto) {
+      texto = (texto || "").trim();
+      if (!texto) return false;
+      var otra = zonaConCiudad(texto);
+      if (otra) { mensaje('"' + texto + '" ya está en la zona ' + otra.nombre + ". Una ciudad solo puede estar en una zona.", "mal"); return false; }
+      zona.ciudades.push(texto);
+      mensaje("");
+      dibujarPanel(); dibujarTodo();
+      return true;
+    }
+
+    // Ciudades de los proyectos que no están en ninguna zona: se asignan con una lista desplegable
+    function dibujarCiudadesSinZona() {
+      var caja = document.getElementById("faltanZonas");
+      caja.innerHTML = "";
+      var faltan = [];
+      proyectos.forEach(function (p) {
+        var c = (p.ciudad || "").trim();
+        if (c && !zonaDeCiudad(c) && faltan.indexOf(c) === -1) faltan.push(c);
+      });
+      if (!faltan.length) return;
+      var div = nuevo("div", "faltantes");
+      div.appendChild(nuevo("div", "", "Ciudades de tus proyectos que no están en ninguna zona (elige su zona):"));
+      faltan.sort(function (a, b) { return a.localeCompare(b, "es"); }).forEach(function (c) {
+        var fila = nuevo("label", "sin-zona-fila");
+        var n = proyectos.filter(function (p) { return (p.ciudad || "").trim() === c; }).length;
+        fila.appendChild(nuevo("span", "", c + " (" + n + (n === 1 ? " proyecto" : " proyectos") + ")"));
+        var sel = document.createElement("select");
+        sel.appendChild(new Option("— Elige zona —", ""));
+        parametros.zonas.forEach(function (z, i) { sel.appendChild(new Option(z.nombre, i)); });
+        sel.onchange = function () { if (sel.value !== "") agregarCiudad(parametros.zonas[+sel.value], c); };
+        fila.appendChild(sel);
+        div.appendChild(fila);
+      });
+      caja.appendChild(div);
+    }
+
     // Valores que aparecen en el Excel pero no están en Parámetros: se pueden agregar con un clic
     function dibujarFaltantes(tipo, campo, idCaja) {
       var caja = document.getElementById(idCaja);
@@ -1927,14 +2072,16 @@
       var libro = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(libro, hoja, PESTANA_PROYECTOS);
       // Segunda pestaña con los valores válidos de Etapa y Responsable (de Parámetros), como referencia
-      var listas = [["Etapa", "Responsable", "Propia", "Zona"]];
+      var listas = [["Etapa", "Responsable", "Propia", "Ciudad", "Zona"]];
       var propias = ["SI", "NO"];
-      var zonas = parametros.zonas || [];
-      for (var i = 0; i < Math.max(parametros.etapas.length, parametros.coordinadores.length, zonas.length); i++) {
-        listas.push([parametros.etapas[i] || "", parametros.coordinadores[i] || "", propias[i] || "", zonas[i] || ""]);
+      var ciudades = [];   // [ciudad, zona]
+      (parametros.zonas || []).forEach(function (z) { z.ciudades.forEach(function (c) { ciudades.push([c, z.nombre]); }); });
+      for (var i = 0; i < Math.max(parametros.etapas.length, parametros.coordinadores.length, ciudades.length); i++) {
+        var cz = ciudades[i] || ["", ""];
+        listas.push([parametros.etapas[i] || "", parametros.coordinadores[i] || "", propias[i] || "", cz[0], cz[1]]);
       }
       var hojaListas = XLSX.utils.aoa_to_sheet(listas);
-      hojaListas["!cols"] = [{ wch: 18 }, { wch: 22 }, { wch: 10 }, { wch: 18 }];
+      hojaListas["!cols"] = [{ wch: 18 }, { wch: 22 }, { wch: 10 }, { wch: 22 }, { wch: 28 }];
       XLSX.utils.book_append_sheet(libro, hojaListas, "Listas");
       return libro;
     }
@@ -2059,14 +2206,15 @@
       nombre:      { tipo: "texto", obligatorio: true, ancho: "completo" },
       etapa:       { tipo: "lista", lista: "etapas" },
       coordinador: { tipo: "lista", lista: "coordinadores" },
-      zona:        { tipo: "lista", lista: "zonas" },
+      ciudad:      { tipo: "lista", lista: "ciudades" },   // ciudades de Parámetros › Zonas
+      zona:        { soloLectura: true },                  // se pone sola según la ciudad
       propia:      { tipo: "lista", opciones: [["SI", "Cuadrilla propia (SI)"], ["NO", "Partner (NO)"]] }
     };
     // Campos del alta de un proyecto nuevo (en este orden) y cómo se llaman ahí
-    var CAMPOS_ALTA = ["zona", "folio", "cliente", "nombre", "ciudad", "coordinador"];
+    var CAMPOS_ALTA = ["folio", "cliente", "nombre", "ciudad", "zona", "coordinador"];
     var ETIQUETAS_ALTA = { nombre: "Descripción", ciudad: "Sitio (Ciudad)" };
-    var OBLIGATORIOS_ALTA = ["zona", "folio", "nombre"];
-    var ORDEN_DETALLE = ["zona", "folio", "nombre", "cliente", "ciudad", "etapa", "coordinador", "propia"];
+    var OBLIGATORIOS_ALTA = ["folio", "nombre", "ciudad"];
+    var ORDEN_DETALLE = ["folio", "nombre", "cliente", "ciudad", "zona", "etapa", "coordinador", "propia"];
 
     var detalle = { proyecto: null, ocupado: false, nuevo: false };
     function detalleAbierto() { return document.getElementById("fondoDetalle").classList.contains("abierto"); }
@@ -2090,6 +2238,7 @@
         return !configCampo(c).oculto && !(c === "semaforo" && semaforoActivo());
       });
       if (todos.indexOf("nombre") === -1) todos.unshift("nombre");
+      if (todos.indexOf("zona") === -1 && todos.indexOf("ciudad") !== -1) todos.push("zona");   // la zona siempre se ve junto a la ciudad
       return todos.sort(function (a, b) {
         var pa = ORDEN_DETALLE.indexOf(a), pb = ORDEN_DETALLE.indexOf(b);
         var na = configCampo(a).tipo === "largo", nb = configCampo(b).tipo === "largo";
@@ -2194,7 +2343,7 @@
       campos.forEach(function (c) {
         var cfg = configCampo(c);
         if (detalle.nuevo) {   // en el alta el folio sí se escribe (después ya no se puede cambiar)
-          cfg = Object.assign({}, cfg, { soloLectura: false, ancho: c === "nombre" ? "completo" : "" });
+          cfg = Object.assign({}, cfg, { soloLectura: c === "zona", ancho: c === "nombre" ? "completo" : "" });
           if (c === "folio") cfg.tipo = "texto";
           cfg.obligatorio = OBLIGATORIOS_ALTA.indexOf(c) !== -1;
         }
@@ -2205,7 +2354,10 @@
 
         if (cfg.tipo === "lista") {
           control = document.createElement("select");
-          var opciones = cfg.opciones || (parametros[cfg.lista] || []).map(function (x) { return [x, x]; });
+          // opciones: [valor, texto, grupo]; las ciudades se agrupan por zona
+          var opciones = cfg.opciones || (cfg.lista === "ciudades"
+            ? [].concat.apply([], parametros.zonas.map(function (z) { return z.ciudades.map(function (x) { return [x, x, z.nombre]; }); }))
+            : nombresLista(cfg.lista).map(function (x) { return [x, x]; }));
           var actual = valor;
           if (cfg.opciones && c === "propia") {   // SI / NO aunque venga como "x", "sí", etc.
             var pr = esPropia(valor);
@@ -2214,7 +2366,15 @@
           var hay = opciones.some(function (o) { return normalizar(o[0]) === normalizar(actual); });
           if (!actual || cfg.opciones) control.appendChild(new Option(detalle.nuevo && cfg.obligatorio ? "— Elige una —" : "— Sin dato —", ""));
           if (actual && !hay) control.appendChild(new Option(actual + " (no está en Parámetros)", actual));
-          opciones.forEach(function (o) { control.appendChild(new Option(o[1], o[0])); });
+          var grupoActual = null;
+          opciones.forEach(function (o) {
+            var destino = control;
+            if (o[2]) {
+              if (!grupoActual || grupoActual.label !== o[2]) { grupoActual = document.createElement("optgroup"); grupoActual.label = o[2]; control.appendChild(grupoActual); }
+              destino = grupoActual;
+            }
+            destino.appendChild(new Option(o[1], o[0]));
+          });
           var elegida = opciones.filter(function (o) { return normalizar(o[0]) === normalizar(actual); })[0];
           control.value = elegida ? elegida[0] : actual;
         } else if (cfg.tipo === "largo") {
@@ -2239,6 +2399,15 @@
           caja.title = "Este dato no se puede cambiar";
         }
         if (cfg.obligatorio) control.required = true;
+        if (c === "zona") {   // la zona no se escribe: sale de la ciudad
+          control.value = valor || "";
+          control.placeholder = "Se pone sola al elegir la ciudad";
+          caja.title = "La zona se pone sola según la ciudad (Parámetros › Zonas y ciudades)";
+        }
+        if (c === "ciudad") control.addEventListener("change", function () {
+          var z = form.elements.zona;
+          if (z) z.value = zonaDeCiudad(this.value) || (detalle.proyecto && detalle.proyecto._zonaExcel) || "";
+        });
         control.name = c;
         control.dataset.tipo = control.type === "date" ? "fecha" : cfg.tipo;
         caja.appendChild(control);
@@ -2304,9 +2473,10 @@
         var folio = form.elements.folio.value.trim();
         if (!folio) { mensajeDetalle("Escribe el folio del proyecto.", "mal"); form.elements.folio.focus(); return; }
         if (folioRepetido(folio, p)) { mensajeDetalle("Ya existe un proyecto con el folio " + folio + ". Usa otro.", "mal"); form.elements.folio.focus(); return; }
-        if (!form.elements.zona.value) {
-          mensajeDetalle(parametros.zonas.length ? "Elige la zona del proyecto." : "Todavía no hay zonas. Agrégalas primero en ⚙ Parámetros → Zonas.", "mal");
-          form.elements.zona.focus(); return;
+        if (!form.elements.ciudad.value) {
+          var hayCiudades = parametros.zonas.some(function (z) { return z.ciudades.length; });
+          mensajeDetalle(hayCiudades ? "Elige la ciudad del proyecto." : "Todavía no hay ciudades. Agrégalas primero en Parámetros › Zonas y ciudades.", "mal");
+          form.elements.ciudad.focus(); return;
         }
       }
 
