@@ -1236,3 +1236,57 @@ body.viendo-parametros #hoja { display: none !important; }
 @media (max-width: 700px) {
   .boton-vista { width: auto; margin-left: auto; }
 }
+
+/* ===================================================================
+   Modos del menú lateral (Parámetros › Menú lateral)
+   «Oculto» y «Con el mouse»: en computadora el menú flota encima, igual que en celular
+   =================================================================== */
+:root[data-menu="oculto"] .menu-lateral,
+:root[data-menu="raton"] .menu-lateral {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 260px; max-width: 82vw; height: auto;
+  transform: translateX(-100%);
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+/* En estos modos no se usa «encogido»: el menú siempre se ve completo cuando aparece */
+:root[data-menu="oculto"] body.menu-encogido .menu-titulo,
+:root[data-menu="raton"] body.menu-encogido .menu-titulo { visibility: visible; }
+:root[data-menu="oculto"] body.menu-encogido .menu-opcion span,
+:root[data-menu="raton"] body.menu-encogido .menu-opcion span { display: inline; }
+:root[data-menu="oculto"] body.menu-encogido .menu-opcion,
+:root[data-menu="raton"] body.menu-encogido .menu-opcion { justify-content: flex-start; padding: 10px 12px; }
+:root[data-menu="oculto"] body.menu-encogido .menu-lateral,
+:root[data-menu="raton"] body.menu-encogido .menu-lateral { width: 260px; }
+
+body.menu-abierto .menu-lateral { transform: none !important; }
+body.menu-abierto .fondo-menu {
+  display: block; position: fixed; inset: 0; z-index: 15;
+  background: rgba(5, 10, 20, .55);
+}
+/* Si se abrió solo con el mouse, no se oscurece la página */
+body.menu-abierto.menu-por-mouse .fondo-menu { display: none; }
+
+/* Franja del borde izquierdo (solo en modo «Con el mouse») */
+.borde-menu { display: none; }
+:root[data-menu="raton"] .borde-menu {
+  display: block;
+  position: fixed; left: 0; top: 0; bottom: 0; width: 12px; z-index: 14;
+  cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acento) 35%, transparent), transparent);
+  opacity: .5; transition: opacity .15s;
+}
+:root[data-menu="raton"] .borde-menu:hover { opacity: 1; }
+@media (max-width: 900px) {
+  :root[data-menu="raton"] .borde-menu { display: none; }
+}
+
+/* Selector de modo en Parámetros */
+.menu-fila { align-items: center; }
+.menu-modos-ayuda { margin: 6px 0 0; padding-left: 18px; }
+.menu-modos-ayuda li { margin: 2px 0; }
+.menu-fila .botones { flex: none; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .menu-fila { flex-wrap: wrap; }
+  .menu-fila .botones { width: 100%; }
+  .menu-fila .botones button { flex: 1; padding: 7px 8px; }
+}

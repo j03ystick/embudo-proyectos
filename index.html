@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-10b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-10c">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -15,6 +15,10 @@
       try { tema = localStorage.getItem("embudo_tema"); } catch (e) {}
       if (!tema) tema = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "oscuro" : "claro";
       document.documentElement.setAttribute("data-tema", tema);
+      // Cómo se muestra el menú lateral: fijo (siempre visible), oculto (se abre con ☰) o raton (aparece con el mouse)
+      var menu = null;
+      try { menu = localStorage.getItem("embudo_menu_modo"); } catch (e) {}
+      document.documentElement.setAttribute("data-menu", menu === "oculto" || menu === "raton" ? menu : "fijo");
     })();
   </script>
 </head>
@@ -51,6 +55,8 @@
     </ul>
   </nav>
   <div class="fondo-menu" id="fondoMenu"></div>
+  <!-- Franja delgada en el borde izquierdo: al pasar el mouse por aquí aparece el menú (modo «Con el mouse») -->
+  <div class="borde-menu" id="bordeMenu" title="Pasa el mouse aquí para ver el menú"></div>
 
   <main class="contenido">
   <div class="contenedor" id="principal">
@@ -206,6 +212,25 @@
           <input type="checkbox" id="interruptorTema" aria-label="Tema oscuro">
           <span class="pista"></span>
         </label>
+      </div>
+
+      <!-- Cómo se muestra el menú lateral (se recuerda en cada computadora) -->
+      <div class="tema-fila menu-fila">
+        <div>
+          <div class="titulo-tema">Menú lateral</div>
+          <div class="nota-tema">Elige cómo se muestra el menú de la izquierda. Se recuerda en esta computadora.
+            <ul class="menu-modos-ayuda">
+              <li><b>Siempre visible:</b> el menú queda fijo a la izquierda. Con ☰ lo encoges a solo íconos.</li>
+              <li><b>Oculto:</b> el menú no se ve; ábrelo y ciérralo con el botón ☰.</li>
+              <li><b>Con el mouse:</b> el menú aparece al pasar el mouse por el borde izquierdo y se esconde al quitarlo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="botones" id="botonesMenu" role="radiogroup" aria-label="Cómo se muestra el menú lateral">
+          <button type="button" role="radio" data-modo="fijo">Siempre visible</button>
+          <button type="button" role="radio" data-modo="oculto">Oculto</button>
+          <button type="button" role="radio" data-modo="raton">Con el mouse</button>
+        </div>
       </div>
 
       <!-- Semáforo por fecha final proyectada -->
@@ -1562,13 +1587,37 @@
     }
 
     // ===== Menú lateral =====
-    // En computadora el menú siempre está a la izquierda; con ☰ se encoge (solo íconos) o se agranda, y se recuerda.
-    // En celular está escondido; con ☰ se abre encima de la página y se cierra al elegir una opción o tocar afuera.
+    // Tres modos (se eligen en Parámetros y se recuerdan en cada computadora):
+    //  · fijo:   siempre a la izquierda; con ☰ se encoge (solo íconos) o se agranda.
+    //  · oculto: no se ve; con ☰ se abre encima de la página y se cierra al elegir una opción o tocar afuera.
+    //  · raton:  como oculto, pero también aparece al pasar el mouse por el borde izquierdo y se esconde al salir.
+    // En celular siempre se comporta como «oculto» (no hay espacio para dejarlo fijo).
     var CLAVE_MENU = "embudo_menu_encogido";
+    var CLAVE_MENU_MODO = "embudo_menu_modo";
     function esCelular() { return window.matchMedia("(max-width: 900px)").matches; }
+    function modoMenu() { return document.documentElement.getAttribute("data-menu") || "fijo"; }
+    function menuFlotante() { return esCelular() || modoMenu() !== "fijo"; }
     function cerrarMenuCelular() {
-      document.body.classList.remove("menu-abierto");
+      document.body.classList.remove("menu-abierto", "menu-por-mouse");
       document.getElementById("botonMenu").setAttribute("aria-expanded", "false");
+    }
+    function abrirMenuFlotante(porMouse) {
+      document.body.classList.add("menu-abierto");
+      document.body.classList.toggle("menu-por-mouse", !!porMouse);
+      document.getElementById("botonMenu").setAttribute("aria-expanded", "true");
+    }
+    function cambiarModoMenu(modo) {
+      document.documentElement.setAttribute("data-menu", modo);
+      try { localStorage.setItem(CLAVE_MENU_MODO, modo); } catch (e) {}
+      cerrarMenuCelular();
+      marcarModoMenu();
+    }
+    function marcarModoMenu() {
+      document.querySelectorAll("#botonesMenu button").forEach(function (b) {
+        var si = b.dataset.modo === modoMenu();
+        b.classList.toggle("activo", si);
+        b.setAttribute("aria-checked", String(si));
+      });
     }
     function prepararMenu() {
       var boton = document.getElementById("botonMenu");
@@ -1576,10 +1625,9 @@
       try { encogido = localStorage.getItem(CLAVE_MENU) === "1"; } catch (e) {}
       document.body.classList.toggle("menu-encogido", encogido);
       boton.onclick = function () {
-        if (esCelular()) {
-          var abrir = !document.body.classList.contains("menu-abierto");
-          document.body.classList.toggle("menu-abierto", abrir);
-          boton.setAttribute("aria-expanded", String(abrir));
+        if (menuFlotante()) {
+          if (document.body.classList.contains("menu-abierto")) cerrarMenuCelular();
+          else abrirMenuFlotante(false);
         } else {
           encogido = !document.body.classList.contains("menu-encogido");
           document.body.classList.toggle("menu-encogido", encogido);
@@ -1587,10 +1635,22 @@
         }
       };
       document.getElementById("fondoMenu").onclick = cerrarMenuCelular;
-      // Al elegir cualquier opción del menú en el celular, el menú se cierra solo
+      // Al elegir cualquier opción del menú (cuando flota encima de la página), el menú se cierra solo
       document.querySelectorAll(".menu-opcion").forEach(function (b) {
-        b.addEventListener("click", function () { if (esCelular()) cerrarMenuCelular(); });
+        b.addEventListener("click", function () { if (menuFlotante()) cerrarMenuCelular(); });
       });
+      // Modo «Con el mouse»: la franja del borde izquierdo lo abre; al sacar el mouse del menú se esconde
+      var borde = document.getElementById("bordeMenu");
+      borde.addEventListener("mouseenter", function () { if (modoMenu() === "raton" && !esCelular()) abrirMenuFlotante(true); });
+      borde.addEventListener("click", function () { abrirMenuFlotante(false); });
+      document.getElementById("menuLateral").addEventListener("mouseleave", function () {
+        if (document.body.classList.contains("menu-por-mouse")) cerrarMenuCelular();
+      });
+      // Botones de Parámetros › Menú lateral
+      document.querySelectorAll("#botonesMenu button").forEach(function (b) {
+        b.onclick = function () { cambiarModoMenu(b.dataset.modo); };
+      });
+      marcarModoMenu();
       // Parámetros ocupa toda la pantalla (junto al menú): mientras está abierto se esconde el embudo
       // y en el menú se marca «Parámetros». Se vigila la clase "abierto" porque varias partes lo cierran.
       var fondoPar = document.getElementById("fondoPanel");
