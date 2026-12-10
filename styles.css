@@ -1069,3 +1069,143 @@ kbd {
   .filtros-titulo { width: 100%; }
   .filtro, .filtro-ancho { flex: 1 1 100%; }
 }
+
+/* ===================================================================
+   Menú lateral izquierdo (aquí se irán agregando más opciones)
+   =================================================================== */
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.boton-menu {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 10px;
+  background: rgba(255,255,255,.06); color: #fff; cursor: pointer;
+}
+.boton-menu:hover { background: rgba(255,255,255,.14); }
+.boton-menu:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.boton-menu svg { width: 22px; height: 22px; }
+/* El encabezado ocupa todo el ancho; el botón ☰ queda pegado a la izquierda */
+.encabezado { padding-left: 16px; }
+.encabezado-fila { max-width: none; }
+
+.cuerpo { display: flex; align-items: flex-start; }
+.contenido { flex: 1; min-width: 0; }
+
+.menu-lateral {
+  position: sticky; top: 0;
+  flex: none;
+  width: 220px; height: 100vh;
+  overflow-y: auto; overflow-x: hidden;
+  background: var(--tarjeta);
+  border-right: 1px solid var(--borde);
+  padding: 16px 10px;
+  transition: width .2s ease, transform .25s ease;
+  z-index: 20;
+}
+.menu-titulo {
+  font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--texto-suave); padding: 0 10px 10px; white-space: nowrap;
+}
+.menu-opciones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.menu-opcion {
+  width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border: none; border-radius: 10px;
+  background: transparent; color: var(--texto);
+  font-family: inherit; font-size: 14.5px; font-weight: 500; text-align: left;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.menu-opcion svg { width: 20px; height: 20px; flex: none; }
+.menu-opcion:hover { background: var(--tarjeta-suave); }
+.menu-opcion:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.menu-opcion.activa { background: var(--activo-fondo); color: var(--activo-texto); }
+
+/* Menú encogido (solo íconos), en computadora */
+body.menu-encogido .menu-lateral { width: 64px; }
+body.menu-encogido .menu-titulo { visibility: hidden; }
+body.menu-encogido .menu-opcion span { display: none; }
+body.menu-encogido .menu-opcion { justify-content: center; padding: 10px 0; }
+
+.fondo-menu { display: none; }
+
+/* En celular y tableta: el menú se esconde a la izquierda y se abre encima con ☰ */
+@media (max-width: 900px) {
+  .menu-lateral {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px; max-width: 82vw;
+    transform: translateX(-100%);
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  body.menu-encogido .menu-lateral { width: 260px; }
+  body.menu-encogido .menu-titulo { visibility: visible; }
+  body.menu-encogido .menu-opcion span { display: inline; }
+  body.menu-encogido .menu-opcion { justify-content: flex-start; padding: 10px 12px; }
+  body.menu-abierto .menu-lateral { transform: none; }
+  body.menu-abierto .fondo-menu {
+    display: block; position: fixed; inset: 0; z-index: 15;
+    background: rgba(5, 10, 20, .55);
+  }
+}
+@media (max-width: 700px) {
+  .encabezado .marca { width: auto; }
+}
+
+/* ===================================================================
+   Botón «Ver por fichas / Ver por carriles»
+   =================================================================== */
+.boton-vista {
+  margin-left: auto; align-self: flex-end;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--activo-fondo); border-radius: 10px;
+  background: var(--activo-fondo); color: var(--activo-texto);
+  padding: 9px 14px;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.boton-vista:hover { filter: brightness(1.12); }
+.boton-vista:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.boton-vista svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 700px) {
+  .boton-vista { margin-left: 0; width: 100%; justify-content: center; }
+}
+
+/* ===================================================================
+   Vista por FICHAS: los mismos proyectos, pero como tarjetas en cuadrícula
+   =================================================================== */
+/* El grupo ya no es una caja de color: solo un título con su franja */
+.listas.vista-fichas .carril {
+  background: transparent; border: none; border-radius: 0;
+  padding: 0;
+}
+.listas.vista-fichas .carril-cabeza {
+  border-left: 6px solid var(--color);
+  padding: 2px 0 2px 10px;
+}
+.listas.vista-fichas .fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+.listas.vista-fichas .ficha-encabezado { display: none; }
+.listas.vista-fichas .subgrupo-cabeza { grid-column: 1 / -1; }
+.listas.vista-fichas .tarjeta {
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  row-gap: 10px;
+  padding: 14px 14px 12px 20px;
+}
+.listas.vista-fichas .celda-proyecto { grid-column: 1 / -1; padding-right: 72px; }
+.listas.vista-fichas .celda-semaforo,
+.listas.vista-fichas .celda-avance,
+.listas.vista-fichas .tarjeta .texto-notas { grid-column: 1 / -1; }
+.listas.vista-fichas .celda[data-etiqueta]:not(.celda-semaforo)::before {
+  content: attr(data-etiqueta); display: block;
+  font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave);
+}
+/* Íconos de editar y eliminar arriba a la derecha de cada ficha */
+.listas.vista-fichas .celda-iconos { position: absolute; top: 10px; right: 10px; }
+.listas.vista-fichas .celda-notas { grid-column: 1 / -1; text-align: left; }
+.listas.vista-fichas .celda-notas:empty { display: none; }
+.listas.vista-fichas .avance-barra { max-width: none; }

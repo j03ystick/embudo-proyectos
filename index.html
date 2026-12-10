@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-02d">
+  <link rel="stylesheet" href="styles.css?v=2026-12-10a">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -22,6 +22,11 @@
   <!-- Encabezado con el logo de Consultiva (mismo estilo que el Tablero Ejecutivo de Proyectos) -->
   <header class="encabezado">
     <div class="encabezado-fila">
+      <!-- Botón del menú lateral (☰): en computadora lo encoge o lo agranda; en celular lo abre y lo cierra -->
+      <button type="button" class="boton-menu" id="botonMenu" aria-controls="menuLateral" aria-expanded="false" title="Mostrar u ocultar el menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="solo-lectores">Menú</span>
+      </button>
       <div class="marca"><img src="logos/consultiva-blanco.png" alt="Consultiva"></div>
       <div class="textos">
         <h1 id="titulo">Embudo de Proyectos</h1>
@@ -31,6 +36,23 @@
     </div>
   </header>
 
+  <!-- Cuerpo de la página: menú lateral a la izquierda y el contenido a la derecha -->
+  <div class="cuerpo">
+  <!-- ===== Menú lateral (aquí se irán agregando más opciones) ===== -->
+  <nav class="menu-lateral" id="menuLateral" aria-label="Menú principal">
+    <div class="menu-titulo">Menú</div>
+    <ul class="menu-opciones">
+      <li><button type="button" class="menu-opcion activa" id="menuEmbudo" title="Embudo de proyectos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></svg>
+        <span>Embudo</span></button></li>
+      <li><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        <span>Parámetros</span></button></li>
+    </ul>
+  </nav>
+  <div class="fondo-menu" id="fondoMenu"></div>
+
+  <main class="contenido">
   <div class="contenedor" id="principal">
 
     <!-- Indicadores rápidos -->
@@ -55,7 +77,6 @@
         </div>
       </div>
       <button class="boton-parametros boton-nuevo" id="nuevoProyecto" title="Dar de alta un proyecto nuevo">＋ Nuevo proyecto</button>
-      <button class="boton-parametros" id="abrirParametros">⚙ Parámetros</button>
     </div>
 
     <!-- Aquí se dibuja el embudo 3D -->
@@ -90,9 +111,11 @@
         <select id="filtroCiudad"></select></label>
       <button type="button" class="filtro-limpiar" id="filtroLimpiar" hidden>✕ Quitar filtros</button>
       <span class="filtro-cuenta" id="filtroCuenta" aria-live="polite"></span>
+      <!-- Un solo botón para cambiar entre carriles (filas) y fichas (cuadrícula) -->
+      <button type="button" class="boton-vista" id="botonVista"></button>
     </div>
 
-    <!-- Aquí se dibujan los carriles de proyectos -->
+    <!-- Aquí se dibujan los proyectos (por carriles o por fichas) -->
     <div class="listas" id="listas"></div>
   </div>
 
@@ -165,7 +188,10 @@
     </section>
   </div>
 
-  <!-- ===== Panel de Parámetros (se abre con el botón ⚙) ===== -->
+  </main>
+  </div><!-- fin del cuerpo -->
+
+  <!-- ===== Panel de Parámetros (se abre desde el menú lateral) ===== -->
   <div class="fondo-panel" id="fondoPanel">
     <div class="panel">
       <h2>Parámetros</h2>
@@ -477,11 +503,14 @@
       document.getElementById("volver").onclick = salirDeFoco;
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && detalleAbierto()) { cerrarDetalle(); return; }
+        if (e.key === "Escape" && document.body.classList.contains("menu-abierto")) { cerrarMenuCelular(); return; }
         if (hojaAbierta()) return;   // en la hoja de detalle, Esc no hace nada (para no perder cambios)
         var panelAbierto = document.getElementById("fondoPanel").classList.contains("abierto");
         if (e.key === "Escape" && estado.seleccionado && !panelAbierto) salirDeFoco();
       });
       prepararPanel();
+      prepararMenu();
+      prepararVista();
       prepararDetalle();
       prepararHoja();
       prepararFiltros();
@@ -1527,6 +1556,67 @@
       cel.appendChild(barra);
       cel.title = "Avance total del proyecto (como lo calcula Project)";
       return cel;
+    }
+
+    // ===== Menú lateral =====
+    // En computadora el menú siempre está a la izquierda; con ☰ se encoge (solo íconos) o se agranda, y se recuerda.
+    // En celular está escondido; con ☰ se abre encima de la página y se cierra al elegir una opción o tocar afuera.
+    var CLAVE_MENU = "embudo_menu_encogido";
+    function esCelular() { return window.matchMedia("(max-width: 900px)").matches; }
+    function cerrarMenuCelular() {
+      document.body.classList.remove("menu-abierto");
+      document.getElementById("botonMenu").setAttribute("aria-expanded", "false");
+    }
+    function prepararMenu() {
+      var boton = document.getElementById("botonMenu");
+      var encogido = false;
+      try { encogido = localStorage.getItem(CLAVE_MENU) === "1"; } catch (e) {}
+      document.body.classList.toggle("menu-encogido", encogido);
+      boton.onclick = function () {
+        if (esCelular()) {
+          var abrir = !document.body.classList.contains("menu-abierto");
+          document.body.classList.toggle("menu-abierto", abrir);
+          boton.setAttribute("aria-expanded", String(abrir));
+        } else {
+          encogido = !document.body.classList.contains("menu-encogido");
+          document.body.classList.toggle("menu-encogido", encogido);
+          try { localStorage.setItem(CLAVE_MENU, encogido ? "1" : "0"); } catch (e) {}
+        }
+      };
+      document.getElementById("fondoMenu").onclick = cerrarMenuCelular;
+      // Al elegir cualquier opción del menú en el celular, el menú se cierra solo
+      document.querySelectorAll(".menu-opcion").forEach(function (b) {
+        b.addEventListener("click", function () { if (esCelular()) cerrarMenuCelular(); });
+      });
+      // «Embudo»: regresa a la vista principal (desde la hoja de detalle, con el mismo cuidado que «← Volver»)
+      document.getElementById("menuEmbudo").onclick = function () {
+        if (hojaAbierta()) volverDeHoja();
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    }
+
+    // ===== Vista de proyectos: por carriles (filas) o por fichas (cuadrícula) =====
+    var CLAVE_VISTA = "embudo_vista";
+    function prepararVista() {
+      var boton = document.getElementById("botonVista");
+      var vista = "carriles";
+      try { vista = localStorage.getItem(CLAVE_VISTA) === "fichas" ? "fichas" : "carriles"; } catch (e) {}
+      function aplicar(animar) {
+        var listas = document.getElementById("listas");
+        listas.classList.toggle("vista-fichas", vista === "fichas");
+        // El botón dice a qué vista se va a cambiar
+        boton.innerHTML = vista === "fichas"
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Ver por carriles'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Ver por fichas';
+        boton.title = vista === "fichas" ? "Mostrar los proyectos en filas, por carriles" : "Mostrar los proyectos como fichas en cuadrícula";
+        if (animar) dibujarListas(gruposListas);
+      }
+      boton.onclick = function () {
+        vista = vista === "fichas" ? "carriles" : "fichas";
+        try { localStorage.setItem(CLAVE_VISTA, vista); } catch (e) {}
+        aplicar(true);
+      };
+      aplicar(false);
     }
 
     // ===== 5) Panel de Parámetros =====
