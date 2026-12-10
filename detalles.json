@@ -21,7 +21,7 @@
       },
       {
         "fecha": "2026-12-10",
-        "pct": 0
+        "pct": 10
       }
     ],
     "plan": {
@@ -36,7 +36,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-14T08:00",
           "horas": 16,
-          "pct": 0,
+          "pct": 73,
           "resumen": true,
           "hito": false
         },
@@ -47,7 +47,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-11T08:00",
           "horas": 0,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": true
         },
@@ -58,7 +58,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-11T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
