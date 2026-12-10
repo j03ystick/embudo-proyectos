@@ -94,5 +94,9 @@
         "Ubicaciones atendidas mediante partners"
       ]
     }
-  ]
+  ],
+  "semaforo": {
+    "activo": true,
+    "diasAviso": 1
+  }
 }
