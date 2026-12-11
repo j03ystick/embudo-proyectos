@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-10f">
+  <link rel="stylesheet" href="styles.css?v=2026-12-11a">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -117,6 +117,8 @@
         <select id="filtroCiudad"></select></label>
       <button type="button" class="filtro-limpiar" id="filtroLimpiar" hidden>✕ Quitar filtros</button>
       <span class="filtro-cuenta" id="filtroCuenta" aria-live="polite"></span>
+      <!-- Ver los grupos uno por uno (como páginas, con flechas ← →) o todos completos -->
+      <button type="button" class="boton-vista boton-bloques" id="botonBloques" aria-pressed="false"></button>
       <!-- Un solo botón para cambiar entre carriles (filas) y fichas (cuadrícula) -->
       <button type="button" class="boton-vista" id="botonVista"><span class="solo-lectores"></span></button>
     </div>
@@ -434,7 +436,8 @@
     var PALETA = ["#5B8DEF", "#7A6FE0", "#E0A030", "#E07040", "#3BA272", "#D45087", "#2CA6B0", "#8C6D46", "#6B7A8F", "#B85FC2"];
     var COLOR_SIN_DATO = "#9CA3AF";
 
-    var estado = { agruparPor: "etapa", orden: "mayor", seleccionado: null, dividirPor: null };
+    var estado = { agruparPor: "etapa", orden: "mayor", seleccionado: null, dividirPor: null,
+                  porBloques: false, bloque: null };   // porBloques: ver un carril a la vez (con flechas ← →)
     var proyectos = [];
     var parametros = { etapas: [], coordinadores: [] };   // lo que se ve (puede tener cambios sin guardar)
     var parametrosGuardados = null;                       // lo último guardado
@@ -662,7 +665,7 @@
       sel.innerHTML = "";
       opciones.forEach(function (op) { sel.appendChild(new Option(op.titulo, op.campo)); });
       sel.value = estado.agruparPor;
-      sel.onchange = function () { estado.agruparPor = sel.value; estado.seleccionado = null; dibujarTodo(); };
+      sel.onchange = function () { estado.agruparPor = sel.value; estado.seleccionado = null; estado.bloque = null; dibujarTodo(); };
     }
 
     // Escribe el Estatus y el Responsable de cada proyecto tal como están en Parámetros,
@@ -1093,7 +1096,7 @@
     // Al hacer clic en un anillo: sube al centro y gira hasta verse desde arriba
     function enfocar(nombre, seg) {
       if (animando) return;
-      if (sinMovimiento) { estado.seleccionado = nombre; dibujarTodo(); return; }
+      if (sinMovimiento) { estado.seleccionado = nombre; estado.bloque = nombre; dibujarTodo(); return; }
       animando = true;
       // 1) El anillo elegido "salta" y los demás se desvanecen
       document.querySelectorAll("#embudo .segmento").forEach(function (s) {
@@ -1104,6 +1107,7 @@
         var desde = seg.getBoundingClientRect();
         // 2) Se dibuja la vista enfocada y el anillo vuela y gira hasta su lugar
         estado.seleccionado = nombre;
+        estado.bloque = nombre;   // al regresar, la vista por bloques queda en este grupo
         dibujarTodo();
         var esc = document.getElementById("escenario");
         var antes = window.scrollY;
@@ -1370,18 +1374,33 @@
         } else {
           listas.appendChild(rejillaTarjetas(lista, elegido.color));
         }
+        marcarBloqueEnEmbudo(null);
         mostrarCuentaFiltro(filtrando, coinciden, total);
         return;
       }
 
       // Vista general: un carril (fila horizontal) por cada grupo, en el mismo orden que el embudo.
       // Con filtros, los carriles sin coincidencias se esconden.
-      grupos.forEach(function (g, gi) {
-        var lista = filtrar(g.proyectos);
-        if (filtrando && !lista.length) return;
+      // Vista POR BLOQUES: solo se ve un carril (el bloque actual) y se pasa al siguiente con las flechas ← →.
+      var conLista = grupos.map(function (g) { return { g: g, lista: filtrar(g.proyectos) }; })
+        .filter(function (x) { return !filtrando || x.lista.length; });
+      var visibles = conLista;
+      var actual = -1;
+      if (estado.porBloques && conLista.length) {
+        actual = conLista.map(function (x) { return x.g.nombre; }).indexOf(estado.bloque);
+        if (actual === -1) actual = 0;
+        estado.bloque = conLista[actual].g.nombre;
+        visibles = [conLista[actual]];
+        listas.appendChild(paginador(conLista, actual));
+      }
+      marcarBloqueEnEmbudo(actual === -1 ? null : estado.bloque);
+      visibles.forEach(function (x, gi) {
+        var g = x.g, lista = x.lista;
+        if (actual !== -1) gi = 0;
         var carril = nuevo("section", "carril");
         carril.style.setProperty("--color", g.color);
         carril.style.setProperty("--i", gi);
+        if (direccionBloque) carril.classList.add(direccionBloque > 0 ? "entra-derecha" : "entra-izquierda");
         var cabeza = nuevo("header", "carril-cabeza");
         cabeza.appendChild(nuevo("h2", "", g.nombre));
         cabeza.appendChild(nuevo("span", "num", textoNum(lista, g.proyectos.length) + " · " + porcentaje(g) + "%"));
@@ -1392,6 +1411,65 @@
       });
       if (filtrando && !coinciden) listas.innerHTML = '<div class="sin-proyectos">Ningún proyecto coincide con los filtros. Prueba con otra palabra o quita los filtros.</div>';
       mostrarCuentaFiltro(filtrando, coinciden, total);
+    }
+
+    // ===== Vista POR BLOQUES: barra con flechas ← → para pasar de un grupo al siguiente =====
+    var direccionBloque = 0;   // -1 = vino de la flecha izquierda, 1 = de la derecha (para la animación)
+    function irABloque(nombre, dir) {
+      if (!nombre || nombre === estado.bloque) return;
+      estado.bloque = nombre;
+      direccionBloque = dir || 0;
+      var listas = document.getElementById("listas");
+      listas.classList.add("sin-animacion");
+      dibujarListas(gruposListas);
+      direccionBloque = 0;
+    }
+    function pasarBloque(paso) {
+      var nombres = Array.prototype.map.call(document.querySelectorAll("#listas .paginador .punto-bloque"),
+        function (b) { return b.dataset.nombre; });
+      if (nombres.length < 2) return;
+      var i = nombres.indexOf(estado.bloque);
+      irABloque(nombres[(i + paso + nombres.length) % nombres.length], paso);
+    }
+    function paginador(conLista, actual) {
+      var total = conLista.length, g = conLista[actual].g;
+      var barra = nuevo("nav", "paginador");
+      barra.setAttribute("aria-label", "Pasar de un grupo a otro");
+      barra.style.setProperty("--color", g.color);
+      var ant = nuevo("button", "flecha-bloque", "←");
+      ant.type = "button"; ant.title = "Grupo anterior (tecla ←)"; ant.setAttribute("aria-label", "Grupo anterior");
+      ant.disabled = total < 2;
+      ant.onclick = function () { pasarBloque(-1); };
+      var sig = nuevo("button", "flecha-bloque", "→");
+      sig.type = "button"; sig.title = "Grupo siguiente (tecla →)"; sig.setAttribute("aria-label", "Grupo siguiente");
+      sig.disabled = total < 2;
+      sig.onclick = function () { pasarBloque(1); };
+      var centro = nuevo("div", "paginador-centro");
+      var nombreCampoAgrupar = (AGRUPAR_POR.filter(function (o) { return o.campo === estado.agruparPor; })[0] || {}).titulo || "";
+      centro.appendChild(nuevo("span", "paginador-texto", nombreCampoAgrupar + " " + (actual + 1) + " de " + total));
+      var puntos = nuevo("div", "puntos-bloque");
+      conLista.forEach(function (x, i) {
+        var b = nuevo("button", "punto-bloque" + (i === actual ? " actual" : ""));
+        b.type = "button";
+        b.dataset.nombre = x.g.nombre;
+        b.style.setProperty("--color", x.g.color);
+        b.title = x.g.nombre + " · " + x.lista.length + " proyecto" + (x.lista.length === 1 ? "" : "s");
+        b.setAttribute("aria-label", b.title);
+        if (i === actual) b.setAttribute("aria-current", "true");
+        b.onclick = function () { irABloque(x.g.nombre, i > actual ? 1 : -1); };
+        puntos.appendChild(b);
+      });
+      centro.appendChild(puntos);
+      barra.appendChild(ant); barra.appendChild(centro); barra.appendChild(sig);
+      return barra;
+    }
+    // En el embudo se resalta el anillo del bloque que se está viendo abajo (y los demás se atenúan)
+    function marcarBloqueEnEmbudo(nombre) {
+      var emb = document.getElementById("embudo");
+      emb.classList.toggle("con-bloque", !!nombre);
+      emb.querySelectorAll(".segmento").forEach(function (s) {
+        s.classList.toggle("bloque-actual", !!nombre && s.getAttribute("data-nombre") === nombre);
+      });
     }
 
     // Si una fila de fichas no cabe a lo ancho de su carril, sus fichas se acomodan en dos renglones
@@ -1771,6 +1849,7 @@
 
     // ===== Vista de proyectos: por carriles (filas) o por fichas (cuadrícula) =====
     var CLAVE_VISTA = "embudo_vista";
+    var CLAVE_BLOQUES = "embudo_por_bloques";
     function prepararVista() {
       var boton = document.getElementById("botonVista");
       var vista = "carriles";
@@ -1787,6 +1866,32 @@
         boton.setAttribute("aria-label", boton.title);
         if (animar) dibujarListas(gruposListas);
       }
+      // Botón «por bloques / ver todo» (se recuerda en este navegador)
+      var bBloques = document.getElementById("botonBloques");
+      try { estado.porBloques = localStorage.getItem(CLAVE_BLOQUES) === "si"; } catch (e) {}
+      function pintarBotonBloques() {
+        bBloques.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="12" height="14" rx="2"/><path d="M3 9l-1.5 3L3 15M21 9l1.5 3L21 15"/></svg>';
+        bBloques.title = estado.porBloques ? "Viendo por bloques (uno a la vez). Clic para ver todo completo" : "Ver por bloques: un grupo a la vez, con flechas ← →";
+        bBloques.setAttribute("aria-label", bBloques.title);
+        bBloques.setAttribute("aria-pressed", estado.porBloques ? "true" : "false");
+      }
+      bBloques.onclick = function () {
+        estado.porBloques = !estado.porBloques;
+        try { localStorage.setItem(CLAVE_BLOQUES, estado.porBloques ? "si" : "no"); } catch (e) {}
+        pintarBotonBloques();
+        dibujarListas(gruposListas);
+      };
+      pintarBotonBloques();
+      // Flechas del teclado ← → para pasar de bloque (si no se está escribiendo en un campo)
+      document.addEventListener("keydown", function (e) {
+        if (!estado.porBloques || estado.seleccionado || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || hojaAbierta() || detalleAbierto()) return;
+        if (document.getElementById("fondoPanel").classList.contains("abierto")) return;
+        var a = document.activeElement;
+        if (a && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable || (a.closest && a.closest("#embudo")))) return;
+        e.preventDefault();
+        pasarBloque(e.key === "ArrowRight" ? 1 : -1);
+      });
       boton.onclick = function () {
         vista = vista === "fichas" ? "carriles" : "fichas";
         try { localStorage.setItem(CLAVE_VISTA, vista); } catch (e) {}
