@@ -1471,3 +1471,18 @@ body.viendo-avance #fondoPanel { display: none !important; }
   height: calc(100dvh - var(--alto-encabezado, 80px));
   background: var(--fondo);
 }
+/* Aviso «¿Salir sin guardar el reporte?» */
+.aviso-salir {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10, 16, 28, .5);
+}
+.aviso-salir[hidden] { display: none; }
+.aviso-salir .caja {
+  background: var(--tarjeta); color: var(--texto);
+  border-radius: 14px; padding: 22px 24px; max-width: 440px; width: 100%;
+  box-shadow: 0 20px 50px rgba(0,0,0,.3);
+}
+.aviso-salir h3 { margin: 0 0 8px; font-size: 18px; }
+.aviso-salir p { margin: 0 0 18px; color: var(--texto-suave); line-height: 1.45; }
+.aviso-salir .acciones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
