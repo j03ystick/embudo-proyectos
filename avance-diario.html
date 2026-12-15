@@ -134,6 +134,14 @@ html.embebido header.top .brand{display:none}
 html.embebido nav.tabs{margin-top:0}
 .tag.comp{background:var(--ok-bg);color:var(--ok)} .tag.pend{background:var(--warn-bg);color:var(--warn)}
 .clave{display:grid;gap:6px;margin-bottom:12px}
+/* buscador de proyecto (escribir folio o nombre) */
+.combo{position:relative}
+.combo-l{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--card);border:2px solid var(--line);border-radius:8px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.combo-i{padding:8px 12px;cursor:pointer;display:grid;gap:2px;border-top:1px solid var(--line)}
+.combo-i:first-child{border-top:0}
+.combo-i b{font-weight:700} .combo-i span{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.combo-i.on,.combo-i:hover{background:var(--sel)}
+.combo-v{padding:10px 12px;color:var(--muted)}
 </style>
 <script>
 // Cuando se abre desde el menú «Avance diario» del embudo, toma su tema (claro/oscuro) y lo sigue
@@ -161,8 +169,8 @@ html.embebido nav.tabs{margin-top:0}
   <section class="card" id="r-head">
     <h2>1. Proyecto</h2>
     <div class="grid2">
-      <div><div class="label">Folio del proyecto</div><select id="r-folio"></select></div>
-      <div><div class="label">Nombre del proyecto</div><select id="r-nombre"></select></div>
+      <div><div class="label">Folio del proyecto</div><div class="combo"><input type="search" id="r-folio-q" placeholder="Escribe folio o nombre…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="r-folio-q-l" aria-label="Buscar proyecto por folio o nombre"><div class="combo-l" id="r-folio-q-l" role="listbox" hidden></div></div><select id="r-folio" hidden></select></div>
+      <div><div class="label">Nombre del proyecto</div><div class="combo"><input type="search" id="r-nombre-q" placeholder="Escribe nombre o folio…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="r-nombre-q-l" aria-label="Buscar proyecto por nombre o folio"><div class="combo-l" id="r-nombre-q-l" role="listbox" hidden></div></div><select id="r-nombre" hidden></select></div>
       <div><div class="label">Cliente</div><div class="ro" id="r-cliente">—</div></div>
       <div><div class="label">Ubicación</div><div class="ro" id="r-ubic">—</div></div>
     </div>
@@ -211,7 +219,7 @@ html.embebido nav.tabs{margin-top:0}
 <!-- ================= REPORTES GENERADOS ================= -->
 <main id="v-reportes" hidden>
   <section class="card">
-    <div class="row"><div style="flex:1 1 220px"><div class="label">Proyecto</div><select id="g-prj"></select></div>
+    <div class="row"><div style="flex:1 1 220px"><div class="label">Proyecto</div><div class="combo"><input type="search" id="g-prj-q" placeholder="Escribe folio o nombre…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="g-prj-q-l" aria-label="Buscar proyecto por folio o nombre"><div class="combo-l" id="g-prj-q-l" role="listbox" hidden></div></div><select id="g-prj" hidden></select></div>
       <div style="flex:1 1 160px"><div class="label">Fecha</div><select id="g-dia"></select></div></div>
   </section>
   <section class="card"><h2>Últimos reportes</h2><p class="note" id="g-estado" style="margin-top:0"></p><div id="g-list" style="display:grid;gap:10px"></div></section>
@@ -755,8 +763,8 @@ function renderReportar(){$("#r-clave").hidden=!!leerToken();
   if(none){$("#hdr-prj").textContent="";return}
   if(!prjById(F.pid)){F.pid=lsGet("ad-ultimo-prj");if(!prjById(F.pid))F.pid=PRJ[0].id}
   const sf=$("#r-folio"),sn=$("#r-nombre");sf.innerHTML="";sn.innerHTML="";
-  for(const p of PRJ){sf.append(el("option",{value:p.id,text:p.folio||"(sin folio)"}));sn.append(el("option",{value:p.id,text:p.nombre||"(sin nombre)"}))}
-  sf.value=sn.value=F.pid;const p=curPrj();
+  for(const p of PRJ){sf.append(el("option",{value:p.id,text:p.folio||"(sin folio)","data-s":p.nombre||""}));sn.append(el("option",{value:p.id,text:p.nombre||"(sin nombre)","data-s":p.folio||""}))}
+  sf.value=sn.value=F.pid;$("#r-folio-q").value=p_txt(sf);$("#r-nombre-q").value=p_txt(sn);const p=curPrj();
   $("#r-cliente").textContent=p.cliente||"—";$("#r-ubic").textContent=p.ubic||"—";
   const pc=$("#r-personal");pc.innerHTML="";(p.personal||[]).forEach(x=>pc.append(el("span",{text:x.n+(x.p?" · "+x.p:"")})));$("#r-pers-sum").textContent=(p.personal||[]).length?`${p.personal.length} persona(s) · ver listado`:"Sin cuadrilla (se arma en el embudo: hoja de detalle › Cuadrilla)";
   $("#hdr-prj").textContent=`${p.folio||""} · ${p.nombre||""}`;
@@ -857,11 +865,11 @@ function filtered(){const pid=$("#g-prj").value,dia=$("#g-dia").value;return REP
 function renderReportes(){
   const sp=$("#g-prj");const cur=sp.value;sp.innerHTML="";sp.append(el("option",{value:"",text:`Todos los proyectos (${REP.length} reportes)`}));
   const pids=[...new Set([...PRJ.map(p=>p.id),...REP.map(r=>r.pid)])];
-  for(const id of pids){const p=prjById(id)||REP.find(r=>r.pid===id);sp.append(el("option",{value:id,text:`${p.folio||""} · ${p.nombre||""}`}))}
+  for(const id of pids){const p=prjById(id)||REP.find(r=>r.pid===id);sp.append(el("option",{value:id,text:p.folio||"","data-s":p.nombre||""}))}
   sp.value=pids.includes(cur)?cur:(pids.includes(F.pid)&&REP.some(r=>r.pid===F.pid)?F.pid:"");
   const sd=$("#g-dia");const cd=sd.value;const dias=[...new Set(REP.filter(r=>!sp.value||r.pid===sp.value).map(r=>r.fecha))].sort().reverse();
   sd.innerHTML="";sd.append(el("option",{value:"",text:"Todas las fechas"}));dias.forEach(d=>sd.append(el("option",{value:d,text:fmt(d)})));sd.value=dias.includes(cd)?cd:"";
-  renderList();renderBackupInfo();
+  $("#g-prj-q").value=p_txt(sp);renderList();renderBackupInfo();
 }
 function renderList(){
   const box=$("#g-list");box.innerHTML="";const rs=filtered();
@@ -1090,6 +1098,31 @@ async function subirPendientes(btn,msg){const tok=leerToken();msg.innerHTML="";
   for(const r of pend){try{const loc=(await getAll("reportes")).find(x=>x.id===r.id)||r;await subirReporte(loc,tok);ok++}catch(e){err=e.message;break}}
   await loadAll();renderReportes();
   msg.append(el("div",{class:"msg "+(err?"bad":"ok"),text:err?`Se subieron ${ok} de ${pend.length}. Error: ${err}.`:`Se subieron ${ok} reporte(s). Los demás los verán en 1 o 2 minutos.`}))}
+
+// ================= buscador de proyecto =================
+// Reemplaza a la lista de folios: se escribe parte del folio o del nombre y se elige de la lista filtrada.
+// Debajo sigue la lista (oculta) de siempre, así lo demás funciona igual.
+const sinAc=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function p_txt(sel){const o=sel.options[sel.selectedIndex];return o?o.textContent:""}
+function combo(inp,list,sel){let act=-1,shown=[];
+  const items=()=>[...sel.options].map(o=>({v:o.value,t:o.textContent,s:o.dataset.s||""}));
+  const draw=()=>{const q=sinAc(inp.value.trim());shown=items().filter(i=>!q||sinAc(i.t+" "+i.s).includes(q)).slice(0,80);list.innerHTML="";
+    shown.forEach((i,k)=>list.append(el("div",{class:"combo-i"+(k===act?" on":""),role:"option","aria-selected":String(k===act),onmousedown:e=>{e.preventDefault();elegir(i)}},el("b",{text:i.t}),i.s?el("span",{text:i.s}):null)));
+    if(!shown.length)list.append(el("div",{class:"combo-v",text:"Ningún proyecto coincide con lo que escribiste."}));
+    list.hidden=false;inp.setAttribute("aria-expanded","true");const on=list.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})};
+  const cerrar=()=>{list.hidden=true;inp.setAttribute("aria-expanded","false");act=-1;inp.value=p_txt(sel)};
+  const elegir=i=>{list.hidden=true;act=-1;if(sel.value!==i.v){sel.value=i.v;sel.dispatchEvent(new Event("change"))}inp.value=p_txt(sel);inp.blur()};
+  inp.addEventListener("focus",()=>{inp.placeholder=p_txt(sel)||"Escribe para buscar…";inp.value="";act=-1;draw()});
+  inp.addEventListener("input",()=>{act=inp.value.trim()?0:-1;draw()});
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"){act=Math.min(act+1,shown.length-1);draw();e.preventDefault()}
+    else if(e.key==="ArrowUp"){act=Math.max(act-1,0);draw();e.preventDefault()}
+    else if(e.key==="Enter"){const i=shown[act<0?0:act];if(i)elegir(i);e.preventDefault()}
+    else if(e.key==="Escape"){cerrar();inp.blur()}});
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(!list.hidden)cerrar()},150))}
+combo($("#r-folio-q"),$("#r-folio-q-l"),$("#r-folio"));
+combo($("#r-nombre-q"),$("#r-nombre-q-l"),$("#r-nombre"));
+combo($("#g-prj-q"),$("#g-prj-q-l"),$("#g-prj"));
 
 // ================= arranque =================
 bindReportar();
