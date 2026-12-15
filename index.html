@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-11a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-15a">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -49,6 +49,9 @@
       <li><button type="button" class="menu-opcion activa" id="menuEmbudo" title="Embudo de proyectos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></svg>
         <span>Embudo</span></button></li>
+      <li><button type="button" class="menu-opcion" id="menuAvance" title="Avance diario de obra">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>
+        <span>Avance diario</span></button></li>
       <li><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
         <span>Parámetros</span></button></li>
@@ -195,6 +198,13 @@
       <input type="file" id="archivoPlan" accept=".xml" hidden>
     </section>
   </div>
+
+  <!-- ===== Avance diario de obra (opción del menú) =====
+       Es la página avance-diario.html dentro de un marco. Toma del embudo los folios, la cuadrilla y el plan de trabajo
+       (con la función datosAvanceDiario de abajo); se carga solo la primera vez que se abre. -->
+  <section class="vista-avance" id="vistaAvance" hidden>
+    <iframe id="marcoAvance" title="Avance diario de obra"></iframe>
+  </section>
 
   <!-- ===== Panel de Parámetros (pantalla completa; se abre desde el menú lateral) ===== -->
   <div class="fondo-panel" id="fondoPanel">
@@ -545,6 +555,7 @@
       });
       prepararPanel();
       prepararMenu();
+      prepararAvance();
       prepararVista();
       prepararDetalle();
       prepararHoja();
@@ -1832,7 +1843,7 @@
         var abierto = fondoPar.classList.contains("abierto");
         if (abierto === document.body.classList.contains("viendo-parametros")) return;
         document.body.classList.toggle("viendo-parametros", abierto);
-        document.getElementById("menuEmbudo").classList.toggle("activa", !abierto);
+        document.getElementById("menuEmbudo").classList.toggle("activa", !abierto && !avanceAbierto());
         document.getElementById("abrirParametros").classList.toggle("activa", abierto);
         if (abierto) { sincronizar.scroll = window.scrollY; window.scrollTo(0, 0); }
         else window.scrollTo(0, sincronizar.scroll || 0);
@@ -1841,11 +1852,78 @@
       document.getElementById("parametrosVolver").onclick = function () { fondoPar.classList.remove("abierto"); };
       // «Embudo»: regresa a la vista principal (desde la hoja de detalle, con el mismo cuidado que «← Volver»)
       document.getElementById("menuEmbudo").onclick = function () {
+        if (avanceAbierto()) { cerrarAvance(); return; }
         if (fondoPar.classList.contains("abierto")) { fondoPar.classList.remove("abierto"); return; }
         if (hojaAbierta()) volverDeHoja();
         else window.scrollTo({ top: 0, behavior: "smooth" });
       };
     }
+
+    // ===== Avance diario de obra (opción del menú) =====
+    // Se muestra la página avance-diario.html dentro de un marco, en lugar del embudo.
+    // Esa página ya no tiene su propia sección de Parámetros: le pide al embudo los proyectos con
+    // datosAvanceDiario() (folio, nombre, cliente, ciudad, cuadrilla y plan de trabajo de cada uno).
+    // Los reportes y sus fotos se guardan en el navegador de quien reporta, como en el HTML original.
+    var TEXTO_ENCABEZADO = "Estatus de los proyectos por etapa, coordinador y cliente";
+    function avanceAbierto() { return document.body.classList.contains("viendo-avance"); }
+    function ajustarMarcoAvance() {
+      var alto = document.querySelector(".encabezado").offsetHeight;
+      document.documentElement.style.setProperty("--alto-encabezado", alto + "px");
+    }
+    function prepararAvance() {
+      document.getElementById("menuAvance").onclick = abrirAvance;
+      window.addEventListener("resize", function () { if (avanceAbierto()) ajustarMarcoAvance(); });
+    }
+    function abrirAvance() {
+      if (hojaAbierta()) {
+        if (hoja.cambios) { volverDeHoja(); return; }   // primero hay que guardar o descartar la hoja
+        irAlEmbudo();
+      }
+      document.getElementById("fondoPanel").classList.remove("abierto");
+      document.body.classList.add("viendo-avance");
+      document.getElementById("vistaAvance").hidden = false;
+      document.getElementById("menuEmbudo").classList.remove("activa");
+      document.getElementById("abrirParametros").classList.remove("activa");
+      document.getElementById("menuAvance").classList.add("activa");
+      document.querySelector(".encabezado p").textContent = "Reporte de avance diario de obra";
+      ajustarMarcoAvance();
+      window.scrollTo(0, 0);
+      var marco = document.getElementById("marcoAvance");
+      if (!marco.getAttribute("src")) marco.setAttribute("src", "avance-diario.html?v=2026-12-15a");
+      else {   // ya estaba cargado: que tome los datos más recientes del embudo
+        try { marco.contentWindow.recargarDelEmbudo(); } catch (e) {}
+      }
+    }
+    function cerrarAvance() {
+      if (!avanceAbierto()) return;
+      document.body.classList.remove("viendo-avance");
+      document.getElementById("vistaAvance").hidden = true;
+      document.getElementById("menuAvance").classList.remove("activa");
+      document.getElementById("menuEmbudo").classList.add("activa");
+      document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
+    }
+    // Lo que el reporte de avance diario necesita de cada proyecto del embudo
+    window.datosAvanceDiario = function () {
+      function fecha(t) { return (t || "").slice(0, 10); }
+      return proyectos.map(function (p) {
+        var clave = claveDe(p), d = detalles[clave] || {};
+        var personal = (d.cuadrilla || []).map(function (nombre) {
+          var r = parametros.recursos[indiceRecurso(nombre)] || {};
+          return { n: nombre, p: r.puesto || "Cuadrilla" };
+        });
+        // El coordinador también puede reportar
+        if (p.coordinador && !personal.some(function (x) { return normalizar(x.n) === normalizar(p.coordinador); }))
+          personal.unshift({ n: p.coordinador, p: "Coordinador" });
+        var plan = d.plan && d.plan.tareas && d.plan.tareas.length ? {
+          archivo: d.plan.archivo || "Plan de trabajo", cargado: d.plan.cargado || "",
+          tareas: d.plan.tareas.map(function (t) {
+            return { id: t.uid, n: t.nombre, ini: fecha(t.inicio), fin: fecha(t.fin), nivel: t.nivel || 1, res: !!t.resumen, resp: "" };
+          })
+        } : null;
+        return { id: clave, folio: p.folio || clave, nombre: p.nombre || "", cliente: p.cliente || "",
+                 ubic: p.ciudad || "", personal: personal, plan: plan, ts: "" };
+      }).filter(function (x) { return x.id; }).sort(function (a, b) { return a.folio.localeCompare(b.folio); });
+    };
 
     // ===== Vista de proyectos: por carriles (filas) o por fichas (cuadrícula) =====
     var CLAVE_VISTA = "embudo_vista";
@@ -1942,6 +2020,7 @@
       prepararRecursos();
 
       document.getElementById("abrirParametros").onclick = function () {
+        cerrarAvance();
         mensaje("");
         mostrarZonaToken();
         dibujarAvisoImportado();
@@ -3084,6 +3163,7 @@
         hoja.adjuntos = {};
         hoja.pestana = "plan";
       }
+      cerrarAvance();
       document.getElementById("principal").hidden = true;
       document.getElementById("hoja").hidden = false;
       document.querySelector(".encabezado p").textContent = "Hoja de detalle del proyecto";
@@ -3096,7 +3176,7 @@
       hoja.p = null; hoja.clave = null; hoja.cambios = false;
       document.getElementById("hoja").hidden = true;
       document.getElementById("principal").hidden = false;
-      document.querySelector(".encabezado p").textContent = "Estatus de los proyectos por etapa, coordinador y cliente";
+      document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
       dibujarTodo();
       window.scrollTo(0, hoja.scroll);
     }

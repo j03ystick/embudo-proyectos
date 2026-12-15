@@ -1458,3 +1458,16 @@ label.control { cursor: pointer; }
 .embudo.con-bloque .segmento:not(.bloque-actual) { opacity: .55; filter: grayscale(.85); }
 .embudo.con-bloque .segmento:not(.bloque-actual):hover { opacity: .9; filter: none; }
 .embudo .segmento.bloque-actual .cuerpo { stroke: var(--texto); stroke-width: 2.5; }
+
+/* ===================================================================
+   Avance diario de obra (opción del menú): ocupa el lugar del embudo
+   =================================================================== */
+body.viendo-avance #principal,
+body.viendo-avance #hoja,
+body.viendo-avance #fondoPanel { display: none !important; }
+.vista-avance iframe {
+  display: block; width: 100%; border: 0;
+  height: calc(100vh - var(--alto-encabezado, 80px));
+  height: calc(100dvh - var(--alto-encabezado, 80px));
+  background: var(--fondo);
+}
