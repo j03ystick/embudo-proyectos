@@ -1,0 +1,281 @@
+[
+ {
+  "id": "mxpchmioq4rh5n",
+  "pid": "C02142",
+  "folio": "C02142",
+  "nombre": "Nodo nueva area de Garrafon",
+  "cliente": "EUM",
+  "ubic": "Apizaco",
+  "personal": [
+   {
+    "n": "Joseph Huesca",
+    "p": "Coordinador"
+   },
+   {
+    "n": "Marcos Urbano",
+    "p": "Cuadrilla"
+   },
+   {
+    "n": "Marco Leon",
+    "p": "Cuadrilla"
+   },
+   {
+    "n": "Juan Daniel Salas Moreno",
+    "p": "Cuadrilla"
+   },
+   {
+    "n": "Marco Maximo",
+    "p": "Cuadrilla"
+   }
+  ],
+  "fecha": "2026-12-15",
+  "reporta": "Joseph Huesca",
+  "tareas": [
+   "2",
+   "3",
+   "4",
+   "5",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20"
+  ],
+  "sinPlan": false,
+  "tsnap": {
+   "2": {
+    "n": "Expediente de accesos aprobado por planta (INE, DC-3, SUA, IMSS, examen médico y antidoping)",
+    "ini": "2026-12-11",
+    "fin": "2026-12-11",
+    "resp": "",
+    "est": "fuera"
+   },
+   "3": {
+    "n": "Prefabricado en taller: corte y roscado de tubería horizontal 1\" (T3) y 3/4\" (T4–T7) según cédula de tramos; corte de unicanal y prearmado de soportes (espárragos sin cortar)",
+    "ini": "2026-12-11",
+    "fin": "2026-12-11",
+    "resp": "",
+    "est": "fuera"
+   },
+   "4": {
+    "n": "Carga de unidad, kits por tramo etiquetados, revisión de herramienta, roscadora y equipo certificador",
+    "ini": "2026-12-12",
+    "fin": "2026-12-12",
+    "resp": "",
+    "est": "fuera"
+   },
+   "5": {
+    "n": "Plataforma JLG E400AJPn entregada en planta",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "7": {
+    "n": "Ingreso a planta: registro, revisión documental e inducción de seguridad",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "8": {
+    "n": "Recepción e inspección pre-uso de la plataforma con seguridad de planta",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "9": {
+    "n": "Reunión de arranque con Ing. Rodrigo Garrido e Ing. Isaac González: ruta, ventanas de producción, resguardo",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "10": {
+    "n": "Descarga de material y kits, resguardo y delimitación del área de trabajo",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "11": {
+    "n": "Replanteo en canastilla: medición de alturas reales (charola, estructura, bajadas, IDF) y marcado de soportes",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "12": {
+    "n": "Frente piso: corte de espárragos con la altura medida y terminado de soportes de charola",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "13": {
+    "n": "Cierre diario: orden, resguardo, plataforma a carga, reporte fotográfico",
+    "ini": "2026-12-14",
+    "fin": "2026-12-14",
+    "resp": "",
+    "est": "fuera"
+   },
+   "15": {
+    "n": "Arranque seguro: plática, permiso de trabajo en alturas, inspección de plataforma y EPP",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   },
+   "16": {
+    "n": "Frente alturas: soportería de la charola nueva T2 (18.65 m) e inicio de montaje de Charofil",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   },
+   "17": {
+    "n": "Frente piso: soportes de tubería (espárragos a medida) y kits por tramo T3–T7",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   },
+   "18": {
+    "n": "Frente alturas: montaje de las 7 piezas de Charofil 66/100, uniones y derivación de la charola existente",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   },
+   "19": {
+    "n": "Frente piso: cajas FS/condulets y face plates en el punto de cada nodo (5)",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   },
+   "20": {
+    "n": "Cierre diario",
+    "ini": "2026-12-15",
+    "fin": "2026-12-15",
+    "resp": "",
+    "est": ""
+   }
+  },
+  "avance": {
+   "2": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "3": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "4": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "5": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "7": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "8": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "9": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "10": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "11": {
+    "av": 100,
+    "fin": true,
+    "com": ""
+   },
+   "12": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "13": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "15": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "16": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "17": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "18": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "19": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   },
+   "20": {
+    "av": "",
+    "fin": false,
+    "com": ""
+   }
+  },
+  "desc": "",
+  "fotos": [
+   {
+    "id": "mxpcgz86y2a687",
+    "ruta": "reportes/fotos/C02142/mxpchmioq4rh5n-mxpcgz86y2a687.jpg",
+    "task": "",
+    "nota": "",
+    "ts": "2026-12-15T23:40:29.142Z"
+   },
+   {
+    "id": "mxpcgz9khqyie6",
+    "ruta": "reportes/fotos/C02142/mxpchmioq4rh5n-mxpcgz9khqyie6.jpg",
+    "task": "",
+    "nota": "",
+    "ts": "2026-12-15T23:40:29.192Z"
+   }
+  ],
+  "creado": "2026-12-15T23:40:59.329Z",
+  "ts": "2026-12-15T23:40:59.329Z"
+ }
+]
