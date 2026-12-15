@@ -5,7 +5,8 @@
     "Por Confirmar",
     "Concluido",
     "Cerrado",
-    "En Proceso"
+    "En Proceso",
+    "En Suministro"
   ],
   "coordinadores": [
     "Angeles Sanchez",
@@ -13,7 +14,8 @@
     "Gabriela Cabezas",
     "Joseph Huesca",
     "POR ASIGNAR",
-    "Arturo Fernandez"
+    "Arturo Fernandez",
+    "Zabdiel Ramirez"
   ],
   "recursos": [
     {
@@ -77,7 +79,8 @@
         "CDMX",
         "Toluca",
         "Zona Metropolitana",
-        "Varios"
+        "Varios",
+        "Cuautla"
       ]
     },
     {
