@@ -132,6 +132,10 @@ html.embebido[data-theme="dark"] header.top{background:#121a2b}
 html.embebido header.top{padding-top:6px}
 html.embebido header.top .brand{display:none}
 html.embebido nav.tabs{margin-top:0}
+.volver-fila{display:none;max-width:900px;margin:0 auto 6px}
+html.embebido .volver-fila{display:block}
+.volver-fila button{font:600 .9rem var(--f-body);color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.volver-fila button:hover{background:rgba(255,255,255,.22)}
 .tag.comp{background:var(--ok-bg);color:var(--ok)} .tag.pend{background:var(--warn-bg);color:var(--warn)}
 .clave{display:grid;gap:6px;margin-bottom:12px}
 /* buscador de proyecto (escribir folio o nombre) */
@@ -152,6 +156,7 @@ html.embebido nav.tabs{margin-top:0}
 </head>
 <body>
 <header class="top">
+  <div class="volver-fila"><button type="button" id="volverEmbudo">← Volver al embudo</button></div>
   <div class="brand"><h1>Avance diario de obra</h1><small id="hdr-prj"></small></div>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-view="reportar">Reportar</button>
@@ -727,8 +732,8 @@ function baseIds(){const ts=tasksOf(curPrj()).filter(t=>!t.res);const hasDates=t
 function selIds(){const out=[];for(const id of [...baseIds(),...F.extra])if(!F.quit.includes(id)&&!out.includes(id))out.push(id);
   const order=tasksOf(curPrj()).map(t=>t.id);return out.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
 function valOf(id){if(!F.vals[id]){const s=ST[id];F.vals[id]={av:s&&s.av!=null?s.av:"",fin:false,com:""}}return F.vals[id]}
-function quitar(ids){for(const id of ids){if(!F.quit.includes(id))F.quit.push(id);F.extra=F.extra.filter(x=>x!==id);F.fotos.forEach(f=>{if(f.task===id)f.task=""})}refreshActs()}
-function agregar(id){F.quit=F.quit.filter(x=>x!==id);if(!F.extra.includes(id))F.extra.push(id);refreshActs()}
+function quitar(ids){SUCIO=true;for(const id of ids){if(!F.quit.includes(id))F.quit.push(id);F.extra=F.extra.filter(x=>x!==id);F.fotos.forEach(f=>{if(f.task===id)f.task=""})}refreshActs()}
+function agregar(id){SUCIO=true;F.quit=F.quit.filter(x=>x!==id);if(!F.extra.includes(id))F.extra.push(id);refreshActs()}
 function refreshActs(){ST=statusOf(F.pid,F.fecha,F.editId);renderTList();renderSel();renderFotos();renderAdd()}
 function metaTxt(t,s){return [t.ini?`Plan: ${fmtS(t.ini)}${t.fin&&t.fin!==t.ini?" – "+fmtS(t.fin):""}`:"",t.resp||"",s&&s.k?`Último avance reportado: ${s.av!=null?s.av+"%":"sin %"} (${fmtS(s.ult)})`:""].filter(Boolean).join(" · ")}
 function renderPlanMode(){
@@ -813,7 +818,7 @@ function renderFotos(){
     const tx_=el("input",{type:"text",maxlength:"120",placeholder:"Qué se ve (opcional)"});tx_.value=f.nota||"";tx_.addEventListener("input",()=>{f.nota=tx_.value});
     box.append(el("div",{class:"foto"},el("img",{src:fotoSrc(f),alt:"Foto "+(i+1)}),el("div",{class:"fx"},sel,tx_,el("button",{type:"button",class:"lnk",text:"Quitar foto",onclick:()=>{F.fotos.splice(i,1);renderFotos()}}))))});
 }
-function resetForm(keep=true){const pid=F.pid,fecha=F.fecha,rep=F.reporta;Object.assign(F,{extra:[],quit:[],vals:{},desc:"",fotos:[],editId:null,filtro:"fecha",addOpen:false,addQ:""});if(keep){F.pid=pid;F.fecha=fecha;F.reporta=rep}$("#r-add-q").value=""}
+function resetForm(keep=true){SUCIO=false;const pid=F.pid,fecha=F.fecha,rep=F.reporta;Object.assign(F,{extra:[],quit:[],vals:{},desc:"",fotos:[],editId:null,filtro:"fecha",addOpen:false,addQ:""});if(keep){F.pid=pid;F.fecha=fecha;F.reporta=rep}$("#r-add-q").value=""}
 function bindReportar(){
   const pick=id=>{F.pid=id;lsSet("ad-ultimo-prj",id);F.reporta="";resetForm();F.pid=id;F.reporta="";renderReportar()};
   $("#r-folio").addEventListener("change",e=>pick(e.target.value));$("#r-nombre").addEventListener("change",e=>pick(e.target.value));
@@ -1123,6 +1128,15 @@ function combo(inp,list,sel){let act=-1,shown=[];
 combo($("#r-folio-q"),$("#r-folio-q-l"),$("#r-folio"));
 combo($("#r-nombre-q"),$("#r-nombre-q-l"),$("#r-nombre"));
 combo($("#g-prj-q"),$("#g-prj-q-l"),$("#g-prj"));
+
+// ================= salir sin guardar =================
+// Si ya se empezó a llenar un reporte, el embudo pregunta antes de salir de esta opción.
+let SUCIO=false;
+const NO_CUENTAN=["r-folio-q","r-nombre-q","r-folio","r-nombre","r-fecha","r-add-q","r-token"];
+for(const ev of ["input","change"])$("#v-reportar").addEventListener(ev,e=>{if(e.isTrusted&&!NO_CUENTAN.includes(e.target.id))SUCIO=true});
+window.hayCambiosSinGuardar=()=>SUCIO;
+window.descartarReporte=()=>{resetForm();$("#r-msg").innerHTML="";if(idb)renderReportar()};
+$("#volverEmbudo").addEventListener("click",()=>{const w=embudo();if(w&&w.volverDesdeAvance)w.volverDesdeAvance()});
 
 // ================= arranque =================
 bindReportar();

@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-15a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-15b">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -205,6 +205,17 @@
   <section class="vista-avance" id="vistaAvance" hidden>
     <iframe id="marcoAvance" title="Avance diario de obra"></iframe>
   </section>
+  <!-- Aviso al salir de Avance diario con un reporte empezado y sin guardar -->
+  <div class="aviso-salir" id="avisoSalirAvance" hidden role="alertdialog" aria-modal="true" aria-labelledby="avisoSalirTitulo">
+    <div class="caja">
+      <h3 id="avisoSalirTitulo">¿Salir sin guardar el reporte?</h3>
+      <p>Ya empezaste a llenar un reporte de avance y no lo has guardado. Si sales ahora, se pierde lo que capturaste.</p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="avisoSeguir">Seguir en el reporte</button>
+        <button type="button" class="peligro" id="avisoSalir">Salir sin guardar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== Panel de Parámetros (pantalla completa; se abre desde el menú lateral) ===== -->
   <div class="fondo-panel" id="fondoPanel">
@@ -1852,7 +1863,7 @@
       document.getElementById("parametrosVolver").onclick = function () { fondoPar.classList.remove("abierto"); };
       // «Embudo»: regresa a la vista principal (desde la hoja de detalle, con el mismo cuidado que «← Volver»)
       document.getElementById("menuEmbudo").onclick = function () {
-        if (avanceAbierto()) { cerrarAvance(); return; }
+        if (avanceAbierto()) { salirDeAvance(function () {}); return; }
         if (fondoPar.classList.contains("abierto")) { fondoPar.classList.remove("abierto"); return; }
         if (hojaAbierta()) volverDeHoja();
         else window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1870,8 +1881,38 @@
       var alto = document.querySelector(".encabezado").offsetHeight;
       document.documentElement.style.setProperty("--alto-encabezado", alto + "px");
     }
+    // ¿Hay un reporte empezado y sin guardar dentro de Avance diario?
+    function avanceConCambios() {
+      try {
+        var w = document.getElementById("marcoAvance").contentWindow;
+        return !!(w && w.hayCambiosSinGuardar && w.hayCambiosSinGuardar());
+      } catch (e) { return false; }
+    }
+    // Sale de Avance diario; si hay un reporte sin guardar, primero pregunta. «despues» se hace al salir.
+    var despuesDeSalir = null;
+    function salirDeAvance(despues) {
+      if (!avanceAbierto()) { despues(); return; }
+      if (!avanceConCambios()) { cerrarAvance(); window.scrollTo(0, 0); despues(); return; }
+      despuesDeSalir = despues;
+      document.getElementById("avisoSalirAvance").hidden = false;
+      document.getElementById("avisoSeguir").focus();
+    }
+    function cerrarAvisoSalir() { document.getElementById("avisoSalirAvance").hidden = true; despuesDeSalir = null; }
+    window.volverDesdeAvance = function () { salirDeAvance(function () {}); };   // botón «← Volver al embudo» del reporte
     function prepararAvance() {
       document.getElementById("menuAvance").onclick = abrirAvance;
+      document.getElementById("avisoSeguir").onclick = cerrarAvisoSalir;
+      document.getElementById("avisoSalir").onclick = function () {
+        var despues = despuesDeSalir;
+        cerrarAvisoSalir();
+        try { document.getElementById("marcoAvance").contentWindow.descartarReporte(); } catch (e) {}
+        cerrarAvance();
+        window.scrollTo(0, 0);
+        if (despues) despues();
+      };
+      document.getElementById("avisoSalirAvance").addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarAvisoSalir(); });
+      // Cerrar o recargar la pestaña con un reporte sin guardar: el navegador también pregunta
+      window.addEventListener("beforeunload", function (e) { if (avanceAbierto() && avanceConCambios()) { e.preventDefault(); e.returnValue = ""; } });
       window.addEventListener("resize", function () { if (avanceAbierto()) ajustarMarcoAvance(); });
     }
     function abrirAvance() {
@@ -1889,7 +1930,7 @@
       ajustarMarcoAvance();
       window.scrollTo(0, 0);
       var marco = document.getElementById("marcoAvance");
-      if (!marco.getAttribute("src")) marco.setAttribute("src", "avance-diario.html?v=2026-12-15c");
+      if (!marco.getAttribute("src")) marco.setAttribute("src", "avance-diario.html?v=2026-12-15d");
       else {   // ya estaba cargado: que tome los datos más recientes del embudo
         try { marco.contentWindow.recargarDelEmbudo(); } catch (e) {}
       }
@@ -2020,6 +2061,10 @@
       prepararRecursos();
 
       document.getElementById("abrirParametros").onclick = function () {
+        if (avanceAbierto() && avanceConCambios()) {
+          salirDeAvance(function () { document.getElementById("abrirParametros").click(); });
+          return;
+        }
         cerrarAvance();
         mensaje("");
         mostrarZonaToken();
