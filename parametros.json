@@ -51,7 +51,8 @@
         "Lagos de Moreno",
         "Colima",
         "Guaymas",
-        "Tlajomulco"
+        "Tlajomulco",
+        "Mazatlan"
       ]
     },
     {
@@ -65,13 +66,14 @@
         "Sahagun",
         "Veracruz",
         "Tezontepec",
-        "Queretaro"
+        "Queretaro",
+        "Apan",
+        "Pachuca"
       ]
     },
     {
       "nombre": "R3 - Metropolitana - Centro",
       "ciudades": [
-        "Cuatitlan",
         "Corporativo",
         "Ecatepec",
         "Morelos",
@@ -80,7 +82,9 @@
         "Toluca",
         "Zona Metropolitana",
         "Varios",
-        "Cuautla"
+        "Cuautla",
+        "Cuautitlan",
+        "Tepotzotlan"
       ]
     },
     {
@@ -93,7 +97,8 @@
         "Saltillo",
         "Matamoros",
         "Chihuahua",
-        "Altamira"
+        "Altamira",
+        "Guadalupe"
       ]
     },
     {
