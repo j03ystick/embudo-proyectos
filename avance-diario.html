@@ -132,6 +132,8 @@ html.embebido[data-theme="dark"] header.top{background:#121a2b}
 html.embebido header.top{padding-top:6px}
 html.embebido header.top .brand{display:none}
 html.embebido nav.tabs{margin-top:0}
+.tag.comp{background:var(--ok-bg);color:var(--ok)} .tag.pend{background:var(--warn-bg);color:var(--warn)}
+.clave{display:grid;gap:6px;margin-bottom:12px}
 </style>
 <script>
 // Cuando se abre desde el menú «Avance diario» del embudo, toma su tema (claro/oscuro) y lo sigue
@@ -197,6 +199,11 @@ html.embebido nav.tabs{margin-top:0}
     <label class="foto-add"><input type="file" id="r-foto" accept="image/*" multiple>📷 Agregar foto</label>
     <div class="fotos" id="r-fotos"></div>
   </section>
+  <section class="card clave" id="r-clave" hidden>
+    <div class="label" style="margin:0">Clave de GitHub para compartir el reporte</div>
+    <input type="password" id="r-token" placeholder="Pega aquí la clave (la misma de Parámetros del embudo)" autocomplete="off">
+    <p class="note" style="margin:0">Se pide una sola vez en este equipo. Sin la clave, el reporte se guarda solo aquí y se puede subir después.</p>
+  </section>
   <div id="r-msg" role="status"></div>
   <button class="save" id="r-save" type="button">Guardar reporte</button>
 </main>
@@ -207,7 +214,7 @@ html.embebido nav.tabs{margin-top:0}
     <div class="row"><div style="flex:1 1 220px"><div class="label">Proyecto</div><select id="g-prj"></select></div>
       <div style="flex:1 1 160px"><div class="label">Fecha</div><select id="g-dia"></select></div></div>
   </section>
-  <section class="card"><h2>Últimos reportes</h2><div id="g-list" style="display:grid;gap:10px"></div></section>
+  <section class="card"><h2>Últimos reportes</h2><p class="note" id="g-estado" style="margin-top:0"></p><div id="g-list" style="display:grid;gap:10px"></div></section>
   <section class="card"><h2>Reporte en PDF con fotos</h2>
     <p class="note" style="margin-top:0">Genera un PDF con los datos del proyecto y cada reporte con sus actividades, descripción y fotos. Usa el proyecto y la fecha elegidos arriba.</p>
     <button type="button" class="btn2 pri" id="g-pdf">Descargar PDF</button>
@@ -217,7 +224,8 @@ html.embebido nav.tabs{margin-top:0}
     <button type="button" class="btn2 pri" id="g-xls">Descargar Excel</button>
     <div id="g-xls-msg" role="status" style="margin-top:10px"></div></section>
   <section class="card"><h2>Juntar y respaldar reportes</h2>
-    <p class="local">Los reportes, proyectos y fotos se guardan <b>solo en este equipo y este navegador</b>. Para juntar lo de varios equipos, cada uno toca <b>Exportar archivo para juntar</b> y lo manda; quien concentra toca <b>Importar</b>. Ese archivo no es para verse: para ver usa el PDF.</p>
+    <p class="local">Los reportes y sus fotos se <b>comparten solos</b> al guardarlos (se suben al repositorio del embudo y los ven todos en 1 o 2 minutos). Si no hay internet o falta la clave, quedan en este equipo como <b>pendientes</b> y se suben después con el botón <b>Subir</b>. Este archivo .json sirve de respaldo o para pasar reportes de un equipo sin internet.</p>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn2 pri" id="b-subir" hidden>Subir pendientes</button></div>
     <div class="row" style="margin-top:12px">
       <button type="button" class="btn2" id="b-exp">Exportar archivo para juntar (.json)</button>
       <label class="btn2">Importar archivo(s)<input type="file" id="b-imp" accept=".json,application/json" multiple></label>
@@ -675,7 +683,7 @@ function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transactio
 const getAll=st=>tx(st,"readonly",s=>s.getAll());
 const put=(st,o)=>tx(st,"readwrite",s=>s.put(o));
 const del=(st,id)=>tx(st,"readwrite",s=>s.delete(id));
-async function loadAll(){PRJ=proyectosDelEmbudo();REP=((await getAll("reportes"))||[]).map(enlazarRep)}
+async function loadAll(){PRJ=proyectosDelEmbudo();const loc=(await getAll("reportes"))||[];const sh=await leerCompartidos();REP=mezclar(loc,sh.reps,sh.ok).map(enlazarRep)}
 // El embudo llama esto cada vez que se abre la opción del menú, para tomar sus datos más recientes
 let VISTA="reportar";window.recargarDelEmbudo=async()=>{if(!idb)return;await loadAll();show(VISTA)};
 const prjById=id=>PRJ.find(p=>p.id===id);
@@ -689,7 +697,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 // ================= REPORTAR =================
 const MAX_FOTOS=20;
 const F={pid:null,fecha:todayIso(),reporta:"",extra:[],quit:[],vals:{},desc:"",fotos:[],editId:null,filtro:"fecha",addOpen:false,addQ:""};
-function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(fr.error);fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("img"));im.onload=()=>{const M=1600;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);res(c.toDataURL("image/jpeg",0.72))};im.src=fr.result};fr.readAsDataURL(file)})}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(fr.error);fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("img"));im.onload=()=>{const M=1280;let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);res(c.toDataURL("image/jpeg",0.72))};im.src=fr.result};fr.readAsDataURL(file)})}
 function curPrj(){return prjById(F.pid)}
 function tasksOf(p){return (p&&p.plan&&p.plan.tareas)||[]}
 function taskById(p,id){return tasksOf(p).find(t=>t.id===id)}
@@ -742,7 +750,7 @@ function renderAdd(){
   if(!shown)box.append(el("div",{class:"tl-h",text:q?"Ninguna actividad coincide con la búsqueda.":"Ya están en el formulario todas las actividades del plan."}));
   else if(shown>MAX)box.append(el("div",{class:"tl-h",text:`Se muestran ${MAX} de ${shown}. Escribe en el buscador para encontrar otras.`}));
 }
-function renderReportar(){
+function renderReportar(){$("#r-clave").hidden=!!leerToken();
   const none=!PRJ.length;$("#r-noprj").hidden=!none;for(const s of ["#r-head","#r-acts"])$(s).hidden=none;$("#r-save").hidden=none;
   if(none){$("#hdr-prj").textContent="";return}
   if(!prjById(F.pid)){F.pid=lsGet("ad-ultimo-prj");if(!prjById(F.pid))F.pid=PRJ[0].id}
@@ -795,7 +803,7 @@ function renderFotos(){
     for(const id of selIds()){const t=taskById(p,id);sel.append(el("option",{value:id,text:t?`${t.id} · ${t.n}`.slice(0,90):id}))}
     sel.value=selIds().includes(f.task)?f.task:"";sel.addEventListener("change",()=>{f.task=sel.value});
     const tx_=el("input",{type:"text",maxlength:"120",placeholder:"Qué se ve (opcional)"});tx_.value=f.nota||"";tx_.addEventListener("input",()=>{f.nota=tx_.value});
-    box.append(el("div",{class:"foto"},el("img",{src:f.data,alt:"Foto "+(i+1)}),el("div",{class:"fx"},sel,tx_,el("button",{type:"button",class:"lnk",text:"Quitar foto",onclick:()=>{F.fotos.splice(i,1);renderFotos()}}))))});
+    box.append(el("div",{class:"foto"},el("img",{src:fotoSrc(f),alt:"Foto "+(i+1)}),el("div",{class:"fx"},sel,tx_,el("button",{type:"button",class:"lnk",text:"Quitar foto",onclick:()=>{F.fotos.splice(i,1);renderFotos()}}))))});
 }
 function resetForm(keep=true){const pid=F.pid,fecha=F.fecha,rep=F.reporta;Object.assign(F,{extra:[],quit:[],vals:{},desc:"",fotos:[],editId:null,filtro:"fecha",addOpen:false,addQ:""});if(keep){F.pid=pid;F.fecha=fecha;F.reporta=rep}$("#r-add-q").value=""}
 function bindReportar(){
@@ -829,8 +837,13 @@ async function saveReport(){
     const old=F.editId?REP.find(r=>r.id===F.editId):null;
     const snap={};for(const id of tareas){const t=taskById(p,id);if(t)snap[id]={n:t.n,ini:t.ini||"",fin:t.fin||"",resp:t.resp||"",est:estPlan(t,F.fecha)};else if(old&&old.tsnap&&old.tsnap[id])snap[id]={...old.tsnap[id]}}
     const r={id:F.editId||uid(),pid:p.id,folio:p.folio||"",nombre:p.nombre||"",cliente:p.cliente||"",ubic:p.ubic||"",personal:(p.personal||[]).map(x=>({...x})),fecha:F.fecha,reporta:F.reporta,tareas,sinPlan:!tareas.length,tsnap:snap,avance:Object.fromEntries(tareas.map(id=>{const v=valOf(id);return [id,{av:v.fin?100:(v.av===""?"":+v.av),fin:!!v.fin,com:(v.com||"").trim()}]})),desc:F.desc.trim(),fotos:F.fotos.map(f=>({...f})),creado:old?old.creado:new Date().toISOString(),ts:new Date().toISOString()};
-    await put("reportes",r);await loadAll();
-    msg.append(el("div",{class:"msg ok",text:`Reporte guardado: ${fmt(r.fecha)} · ${r.tareas.length?r.tareas.length+" actividad(es)":"sin actividades del plan"} · ${r.fotos.length} foto(s). Lo encuentras en Reportes generados.`}));
+    await put("reportes",r);
+    const tk=$("#r-token").value.trim();if(tk){lsSet(CLAVE_TOKEN,tk);$("#r-token").value=""}
+    let sub="";btn.textContent="Compartiendo…";
+    if(!leerToken())sub="Quedó solo en este equipo porque falta la clave de GitHub. Pégala arriba y toca Subir en Reportes generados.";
+    else{try{await subirReporte(r,leerToken())}catch(e){sub=`Quedó en este equipo pero no se pudo compartir (${e.message}). Súbelo después desde Reportes generados.`}}
+    await loadAll();
+    msg.append(el("div",{class:"msg "+(sub?"warn":"ok"),text:`Reporte guardado: ${fmt(r.fecha)} · ${r.tareas.length?r.tareas.length+" actividad(es)":"sin actividades del plan"} · ${r.fotos.length} foto(s). `+(sub||"Ya está compartido: los demás lo verán en Reportes generados en 1 o 2 minutos.")}));
     resetForm();renderReportar();
   }catch(e){msg.append(el("div",{class:"msg bad",text:`No se guardó (${(e&&e.name)||"error"}). Si el equipo está lleno, libera espacio o exporta y borra reportes viejos.`}))}
   btn.disabled=false;btn.textContent="Guardar reporte";
@@ -855,14 +868,17 @@ function renderList(){
   if(!rs.length){box.append(el("p",{class:"note",style:"margin:0",text:REP.length?"No hay reportes con este filtro.":"Aún no hay reportes. Se agregan aquí al tocar Guardar reporte en la pestaña Reportar."}));return}
   for(const r of rs.slice(0,30)){
     const acts=el("ul",{class:"acts"});(r.tareas||[]).slice(0,6).forEach(id=>{const t=(r.tsnap||{})[id]||{n:id};const e=t.est||"",a=(r.avance||{})[id]||{};acts.append(el("li",{text:`${id} · ${t.n}${e?" ("+EST_TXT[e].toLowerCase()+")":""}${a.fin?" · concluida":a.av!==undefined&&a.av!==""?" · "+a.av+"%":""}${a.com?" · "+a.com:""}`}))});if((r.tareas||[]).length>6)acts.append(el("li",{text:`y ${r.tareas.length-6} más…`}));
-    const th=el("div",{class:"thumbs"});(r.fotos||[]).forEach(f=>{const t=(r.tsnap||{})[f.task];const cap=`${fmt(r.fecha)} · ${t?t.n:"General"}${f.nota?" · "+f.nota:""}`;th.append(el("img",{src:f.data,alt:cap,onclick:()=>{$("#lb-img").src=f.data;$("#lb-cap").textContent=cap;const d=$("#lb");d.showModal?d.showModal():d.setAttribute("open","")}}))});
+    const th=el("div",{class:"thumbs"});(r.fotos||[]).forEach(f=>{const t=(r.tsnap||{})[f.task];const cap=`${fmt(r.fecha)} · ${t?t.n:"General"}${f.nota?" · "+f.nota:""}`;th.append(el("img",{src:fotoSrc(f),alt:cap,loading:"lazy",onclick:()=>{$("#lb-img").src=fotoSrc(f);$("#lb-cap").textContent=cap;const d=$("#lb");d.showModal?d.showModal():d.setAttribute("open","")}}))});
     const delB=el("button",{type:"button",class:"btn2 sm del",text:"Eliminar"});
-    delB.addEventListener("click",async()=>{if(delB.dataset.c!=="1"){delB.dataset.c="1";delB.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{delB.dataset.c="";delB.textContent="Eliminar"},4000);return}await del("reportes",r.id);await loadAll();renderReportes()});
+    delB.addEventListener("click",async()=>{if(delB.dataset.c!=="1"){delB.dataset.c="1";delB.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{delB.dataset.c="";delB.textContent="Eliminar"},4000);return}
+      if(r.compartido){const tok=leerToken();if(!tok){delB.textContent="Falta la clave de GitHub";return}
+        delB.disabled=true;delB.textContent="Eliminando…";try{await borrarCompartido(r,tok)}catch(e){delB.disabled=false;delB.textContent="No se pudo: "+e.message;return}}
+      await del("reportes",r.id);await loadAll();renderReportes()});
     box.append(el("div",{class:"rep"},
-      el("div",{class:"t",text:`${fmt(r.fecha)} · ${r.folio} · ${r.nombre}`}),
+      el("div",{class:"t"},`${fmt(r.fecha)} · ${r.folio} · ${r.nombre}`,r.pendiente?el("span",{class:"tag pend",text:"Pendiente de subir"}):r.compartido?el("span",{class:"tag comp",text:"Compartido"}):null),
       el("div",{class:"m",text:`Reportó: ${r.reporta||"—"} · ${(r.tareas||[]).length?(r.tareas||[]).length+" actividad(es)":"sin actividades del plan"} · ${(r.fotos||[]).length} foto(s) · guardado ${new Date(r.ts).toLocaleString("es-MX")}`}),
       (r.tareas||[]).length?acts:null, r.desc?el("div",{style:"font-size:.9rem;white-space:pre-wrap",text:r.desc}):null, (r.fotos||[]).length?th:null,
-      el("div",{class:"row"},el("button",{type:"button",class:"btn2 sm",text:"Abrir / editar",onclick:()=>editReport(r)}),el("button",{type:"button",class:"btn2 sm",text:"PDF de este reporte",onclick:()=>makePdf([r],$("#g-pdf-msg"))}),delB)))
+      el("div",{class:"row"},el("button",{type:"button",class:"btn2 sm",text:"Abrir / editar",onclick:()=>editReport(r)}),el("button",{type:"button",class:"btn2 sm",text:"PDF de este reporte",onclick:()=>makePdf([r],$("#g-pdf-msg"))}),r.pendiente?el("button",{type:"button",class:"btn2 sm pri",text:"Subir",onclick:e=>subirPendientes(e.target,$("#b-msg"))}):null,delB)))
   }
   if(rs.length>30)box.append(el("p",{class:"note",text:`Se muestran 30 de ${rs.length}. Filtra por fecha para ver otros.`}));
 }
@@ -878,6 +894,7 @@ async function makePdf(reps,msg){
   if(!reps.length){msg.append(el("div",{class:"msg bad",text:"No hay reportes para poner en el PDF."}));return}
   const btn=$("#g-pdf");btn.disabled=true;btn.textContent="Generando…";
   try{
+  reps=await conDatos(reps);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"letter"});const PW=215.9,PH=279.4,M=14,CW=PW-2*M;
   const NAVY=[31,56,100],INK=[29,42,51],MUT=[94,107,116],LINE=[213,218,216],SOFT=[238,241,240];
   let y=M;const need=h=>{if(y+h>PH-14){doc.addPage();y=M}};
@@ -953,7 +970,10 @@ $("#g-xls").addEventListener("click",()=>{
   msg.append(el("div",{class:"msg ok",text:`Excel descargado con ${rs.length} reporte(s).`}))});
 
 // ---------- respaldo
-function renderBackupInfo(){const f=REP.reduce((a,r)=>a+(r.fotos||[]).length,0);const le=lsGet("ad-ultimo-export");$("#b-info").textContent=`En este equipo: ${PRJ.length} proyecto(s), ${REP.length} reporte(s) y ${f} foto(s).`+(le?` Última exportación: ${new Date(le).toLocaleString("es-MX")}.`:" Aún no se ha exportado.")}
+function renderBackupInfo(){const np=REP.filter(r=>r.pendiente).length;$("#b-subir").hidden=!np;$("#b-subir").disabled=false;$("#b-subir").textContent=`Subir pendientes (${np})`;
+  $("#g-estado").textContent=(COMP.ok?`Reportes compartidos: ${REP.filter(r=>r.compartido).length}.`:"No se pudieron leer los reportes compartidos (¿sin internet?). Se muestran los de este equipo.")+(np?` Pendientes de subir en este equipo: ${np}.`:"");
+  const f=REP.reduce((a,r)=>a+(r.fotos||[]).length,0);const le=lsGet("ad-ultimo-export");$("#b-info").textContent=`En este equipo: ${PRJ.length} proyecto(s), ${REP.length} reporte(s) y ${f} foto(s).`+(le?` Última exportación: ${new Date(le).toLocaleString("es-MX")}.`:" Aún no se ha exportado.")}
+$("#b-subir").addEventListener("click",e=>subirPendientes(e.target,$("#b-msg")));
 $("#b-exp").addEventListener("click",()=>{
   const msg=$("#b-msg");msg.innerHTML="";const pid=$("#g-prj").value;
   const reps=REP.filter(r=>!pid||r.pid===pid);const prjs=PRJ.filter(p=>!pid||p.id===pid);
@@ -975,10 +995,101 @@ $("#b-imp").addEventListener("change",async e=>{
 const S_=(v,n)=>String(v==null?"":v).slice(0,n);
 function cleanTask(t){return {id:S_(t.id,30),n:S_(t.n,300),ini:/^\d{4}-\d{2}-\d{2}$/.test(t.ini)?t.ini:"",fin:/^\d{4}-\d{2}-\d{2}$/.test(t.fin)?t.fin:"",nivel:+t.nivel||1,res:!!t.res,resp:S_(t.resp,80)}}
 function cleanPrj(p){return {id:S_(p.id,40),folio:S_(p.folio,40),nombre:S_(p.nombre,120),cliente:S_(p.cliente,120),ubic:S_(p.ubic,160),personal:(Array.isArray(p.personal)?p.personal:[]).slice(0,200).map(x=>({n:S_(x&&x.n,60),p:S_(x&&x.p,60)})).filter(x=>x.n),plan:p.plan&&Array.isArray(p.plan.tareas)?{archivo:S_(p.plan.archivo,120),cargado:S_(p.plan.cargado,40),tareas:p.plan.tareas.slice(0,5000).map(cleanTask)}:null,ts:S_(p.ts,40)}}
-function cleanRep(r){const snap={};for(const [k,v] of Object.entries(r.tsnap||{}))snap[S_(k,30)]={n:S_(v&&v.n,300),ini:S_(v&&v.ini,10),fin:S_(v&&v.fin,10),resp:S_(v&&v.resp,80)};
+function cleanRep(r){const snap={};for(const [k,v] of Object.entries(r.tsnap||{}))snap[S_(k,30)]={n:S_(v&&v.n,300),ini:S_(v&&v.ini,10),fin:S_(v&&v.fin,10),resp:S_(v&&v.resp,80),est:["adel","fuera"].includes(v&&v.est)?v.est:""};
+  const avance={};for(const [k,a] of Object.entries(r.avance||{}))avance[S_(k,30)]={av:a&&a.av!==""&&a.av!=null&&!isNaN(+a.av)?Math.max(0,Math.min(100,+a.av)):"",fin:!!(a&&a.fin),com:S_(a&&a.com,300)};
   return {id:S_(r.id,40),pid:S_(r.pid,40),folio:S_(r.folio,40),nombre:S_(r.nombre,120),cliente:S_(r.cliente,120),ubic:S_(r.ubic,160),personal:(Array.isArray(r.personal)?r.personal:[]).map(x=>({n:S_(x&&x.n,60),p:S_(x&&x.p,60)})),
-    fecha:/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)?r.fecha:todayIso(),reporta:S_(r.reporta,60),tareas:(Array.isArray(r.tareas)?r.tareas:[]).map(x=>S_(x,30)),tsnap:snap,desc:S_(r.desc,2000),
-    fotos:(Array.isArray(r.fotos)?r.fotos:[]).filter(f=>f&&typeof f.data==="string"&&f.data.startsWith("data:image/")).slice(0,MAX_FOTOS).map(f=>({id:S_(f.id,40)||uid(),data:f.data,task:S_(f.task,30),nota:S_(f.nota,120),ts:S_(f.ts,40)})),creado:S_(r.creado,40),ts:S_(r.ts,40)}}
+    fecha:/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)?r.fecha:todayIso(),reporta:S_(r.reporta,60),tareas:(Array.isArray(r.tareas)?r.tareas:[]).map(x=>S_(x,30)),tsnap:snap,avance,sinPlan:!!r.sinPlan,desc:S_(r.desc,2000),
+    fotos:(Array.isArray(r.fotos)?r.fotos:[]).filter(f=>f&&((typeof f.data==="string"&&f.data.startsWith("data:image/"))||(typeof f.ruta==="string"&&/^reportes\/fotos\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.jpg$/.test(f.ruta)))).slice(0,MAX_FOTOS).map(f=>{const o={id:S_(f.id,40)||uid(),task:S_(f.task,30),nota:S_(f.nota,120),ts:S_(f.ts,40)};if(typeof f.data==="string"&&f.data.startsWith("data:image/"))o.data=f.data;if(typeof f.ruta==="string"&&/^reportes\/fotos\//.test(f.ruta))o.ruta=f.ruta;return o}),creado:S_(r.creado,40),ts:S_(r.ts,40)}}
+
+// ================= REPORTES COMPARTIDOS (repositorio de GitHub del embudo) =================
+// reportes/indice.json            -> { "<folio>": { folio, n, ultimo } }
+// reportes/<folio>.json           -> [ reportes de ese folio, con las fotos como rutas ]
+// reportes/fotos/<folio>/<id>.jpg -> cada foto
+// Se leen de la página publicada (sin clave). Para guardar se usa la clave de GitHub del embudo,
+// y cada reporte se sube en un solo cambio (reporte + fotos + índice).
+const REPO_API="https://api.github.com/repos/j03ystick/embudo-proyectos",RAMA="main",CLAVE_TOKEN="embudo_token_github";
+const fk=f=>String(f||"sin-folio").trim().replace(/[^A-Za-z0-9_-]+/g,"_").slice(0,60)||"sin-folio";
+const leerToken=()=>lsGet(CLAVE_TOKEN)||"";
+const fotoSrc=f=>f.data||f.ruta||"";
+let COMP={ok:false,n:0};
+async function leerCompartidos(){const out=[],ok=new Set();COMP={ok:false,n:0};
+  try{const r=await fetch("reportes/indice.json?v="+Date.now(),{cache:"no-store"});
+    if(r.status===404){COMP.ok=true;return {reps:out,ok}}if(!r.ok)throw new Error(r.status);
+    const ind=await r.json();
+    await Promise.all(Object.keys(ind||{}).map(async k=>{try{const q=await fetch(`reportes/${fk(k)}.json?v=${Date.now()}`,{cache:"no-store"});if(!q.ok)return;const a=await q.json();if(Array.isArray(a)){a.forEach(x=>{if(x&&typeof x.id==="string")out.push(cleanRep(x))});ok.add(fk(k))}}catch(e){}}));
+    COMP={ok:true,n:out.length}}catch(e){}
+  return {reps:out,ok}}
+// Junta lo compartido con lo guardado en este equipo (lo más nuevo gana)
+function mezclar(loc,sh,okFolios){const m=new Map();for(const r of sh)m.set(r.id,{...r,compartido:true});
+  for(const l of loc){const s=m.get(l.id);const pend=l.subido!==l.ts;
+    if(s){if(String(l.ts)>String(s.ts))m.set(l.id,{...l,compartido:true,pendiente:pend});
+      else if(l.ts===s.ts)m.set(l.id,{...s,fotos:(s.fotos||[]).map(f=>{const lf=(l.fotos||[]).find(x=>x.id===f.id);return lf&&lf.data?{...f,data:lf.data}:f})});
+      continue}
+    // ya se había subido y alguien lo eliminó del repositorio: se quita de este equipo también
+    if(!pend&&okFolios.has(fk(l.folio))&&Date.now()-Date.parse(l.subidoEn||0)>30*60e3){del("reportes",l.id).catch(()=>{});continue}
+    m.set(l.id,{...l,pendiente:pend})}
+  return [...m.values()]}
+async function gh(tok,ruta,opt={}){const r=await fetch(REPO_API+ruta,{method:opt.method||"GET",body:opt.body?JSON.stringify(opt.body):undefined,cache:"no-store",
+    headers:{"Authorization":"Bearer "+tok,"Accept":opt.accept||"application/vnd.github+json"}});
+  if(r.status===401)throw new Error("la clave de GitHub no es válida");
+  if(r.status===403)throw new Error("la clave no tiene permiso para guardar en el repositorio");
+  return r}
+async function leerDelRepo(tok,ruta,def){const r=await gh(tok,`/contents/${ruta}?ref=${RAMA}`,{accept:"application/vnd.github.raw"});
+  if(r.status===404)return def;if(!r.ok)throw new Error("no se pudo leer "+ruta+" ("+r.status+")");return JSON.parse(await r.text())}
+// Hace UN cambio (commit) en el repositorio. armar() devuelve {archivos:{ruta:texto}, fotos:{ruta:base64}, borrar:[rutas]}.
+// Si otra persona guardó al mismo tiempo, se vuelve a leer y se intenta otra vez.
+async function cambiarRepo(tok,mensaje,armar){const blobs={};
+  for(let i=0;i<4;i++){
+    const ref=await gh(tok,`/git/ref/heads/${RAMA}`);if(!ref.ok)throw new Error("no se pudo leer el repositorio ("+ref.status+")");const base=(await ref.json()).object.sha;
+    const com=await (await gh(tok,`/git/commits/${base}`)).json();
+    const c=await armar();const tree=[];
+    for(const [ruta,b64] of Object.entries(c.fotos||{})){if(!blobs[ruta]){const b=await gh(tok,"/git/blobs",{method:"POST",body:{content:b64,encoding:"base64"}});if(!b.ok)throw new Error("no se pudo subir una foto ("+b.status+")");blobs[ruta]=(await b.json()).sha}
+      tree.push({path:ruta,mode:"100644",type:"blob",sha:blobs[ruta]})}
+    for(const [ruta,txt] of Object.entries(c.archivos||{}))tree.push({path:ruta,mode:"100644",type:"blob",content:txt});
+    for(const ruta of c.borrar||[])tree.push({path:ruta,mode:"100644",type:"blob",sha:null});
+    const t=await gh(tok,"/git/trees",{method:"POST",body:{base_tree:com.tree.sha,tree}});if(!t.ok)throw new Error("no se pudo preparar el cambio ("+t.status+")");
+    const n=await gh(tok,"/git/commits",{method:"POST",body:{message:mensaje,tree:(await t.json()).sha,parents:[base]}});if(!n.ok)throw new Error("no se pudo guardar ("+n.status+")");
+    const u=await gh(tok,`/git/refs/heads/${RAMA}`,{method:"PATCH",body:{sha:(await n.json()).sha}});
+    if(u.ok)return;if(u.status!==422)throw new Error("no se pudo guardar ("+u.status+")")}
+  throw new Error("otra persona estaba guardando al mismo tiempo; intenta de nuevo")}
+const SIN_LOCAL=["data","compartido","pendiente","subido","subidoEn"];
+// Sube (o actualiza) un reporte con sus fotos
+async function subirReporte(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;let limpio;
+  await cambiarRepo(tok,`Reporte de avance ${r.folio} ${r.fecha} desde la página`,async()=>{
+    const lista=await leerDelRepo(tok,archivo,[]),ind=await leerDelRepo(tok,"reportes/indice.json",{});
+    const prev=lista.find(x=>x.id===r.id),antes=new Set(((prev&&prev.fotos)||[]).map(f=>f.ruta));const fotos={};
+    limpio={...r};for(const x of SIN_LOCAL)delete limpio[x];
+    limpio.fotos=(r.fotos||[]).map(f=>{const ruta=f.ruta||`reportes/fotos/${k}/${fk(r.id)}-${fk(f.id)}.jpg`;
+      if(!antes.has(ruta)){if(!f.data)throw new Error("falta una foto en este equipo");fotos[ruta]=f.data.split(",")[1]}
+      return {id:f.id,ruta,task:f.task||"",nota:f.nota||"",ts:f.ts||""}});
+    const usadas=new Set(limpio.fotos.map(f=>f.ruta));
+    const borrar=[...antes].filter(x=>x&&!usadas.has(x)&&x.startsWith("reportes/fotos/"));
+    const nueva=lista.filter(x=>x.id!==r.id).concat([limpio]).sort((a,b)=>(a.fecha+a.ts).localeCompare(b.fecha+b.ts));
+    ind[k]={folio:r.folio,n:nueva.length,ultimo:nueva[nueva.length-1].fecha};
+    return {archivos:{[archivo]:JSON.stringify(nueva,null,1),"reportes/indice.json":JSON.stringify(ind,null,1)},fotos,borrar}});
+  // en este equipo queda marcado como subido (con las rutas de sus fotos)
+  const loc={...r,fotos:(r.fotos||[]).map((f,i)=>({...f,ruta:limpio.fotos[i].ruta})),subido:r.ts,subidoEn:new Date().toISOString()};
+  for(const x of ["compartido","pendiente"])delete loc[x];await put("reportes",loc)}
+// Quita un reporte (y sus fotos) del repositorio
+async function borrarCompartido(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;
+  await cambiarRepo(tok,`Eliminar reporte de avance ${r.folio} ${r.fecha} desde la página`,async()=>{
+    const lista=await leerDelRepo(tok,archivo,[]),ind=await leerDelRepo(tok,"reportes/indice.json",{});
+    const prev=lista.find(x=>x.id===r.id);if(!prev)return {};
+    const borrar=(prev.fotos||[]).map(f=>f.ruta).filter(x=>x&&x.startsWith("reportes/fotos/"));
+    const nueva=lista.filter(x=>x.id!==r.id);const archivos={};
+    if(nueva.length){archivos[archivo]=JSON.stringify(nueva,null,1);ind[k]={folio:r.folio,n:nueva.length,ultimo:nueva[nueva.length-1].fecha}}
+    else{borrar.push(archivo);delete ind[k]}
+    archivos["reportes/indice.json"]=JSON.stringify(ind,null,1);
+    return {archivos,borrar}})}
+// Para el PDF: las fotos compartidas se descargan para meterlas al documento
+const aDatos=url=>fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}));
+async function conDatos(reps){return Promise.all(reps.map(async r=>({...r,fotos:(await Promise.all((r.fotos||[]).map(async f=>{if(f.data)return f;try{return {...f,data:await aDatos(f.ruta)}}catch(e){return null}}))).filter(Boolean)})))}
+async function subirPendientes(btn,msg){const tok=leerToken();msg.innerHTML="";
+  if(!tok){msg.append(el("div",{class:"msg bad",text:"Falta la clave de GitHub: pégala en la pestaña Reportar (abajo, junto a Guardar reporte)."}));return}
+  const pend=REP.filter(r=>r.pendiente);let ok=0,err="";if(btn){btn.disabled=true;btn.textContent="Subiendo…"}
+  for(const r of pend){try{const loc=(await getAll("reportes")).find(x=>x.id===r.id)||r;await subirReporte(loc,tok);ok++}catch(e){err=e.message;break}}
+  await loadAll();renderReportes();
+  msg.append(el("div",{class:"msg "+(err?"bad":"ok"),text:err?`Se subieron ${ok} de ${pend.length}. Error: ${err}.`:`Se subieron ${ok} reporte(s). Los demás los verán en 1 o 2 minutos.`}))}
 
 // ================= arranque =================
 bindReportar();
