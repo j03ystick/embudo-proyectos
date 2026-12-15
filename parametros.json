@@ -49,7 +49,8 @@
         "Lagos de Moreno",
         "Colima",
         "Guaymas",
-        "Tlajomulco"
+        "Tlajomulco",
+        "Mazatlan"
       ]
     },
     {
@@ -63,7 +64,9 @@
         "Sahagun",
         "Veracruz",
         "Tezontepec",
-        "Queretaro"
+        "Queretaro",
+        "Apan",
+        "Pachuca"
       ]
     },
     {
@@ -76,7 +79,10 @@
         "Tizayuca",
         "CDMX",
         "Toluca",
-        "Zona Metropolitana"
+        "Zona Metropolitana",
+        "Cuatla",
+        "Tepotzotlan",
+        "Varios"
       ]
     },
     {
@@ -89,7 +95,8 @@
         "Saltillo",
         "Matamoros",
         "Chihuahua",
-        "Altamira"
+        "Altamira",
+        "Guadalupe"
       ]
     },
     {
