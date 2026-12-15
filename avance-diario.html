@@ -170,7 +170,7 @@ html.embebido nav.tabs{margin-top:0}
     <h2>1. Proyecto</h2>
     <div class="grid2">
       <div><div class="label">Folio del proyecto</div><div class="combo"><input type="search" id="r-folio-q" placeholder="Escribe folio o nombre…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="r-folio-q-l" aria-label="Buscar proyecto por folio o nombre"><div class="combo-l" id="r-folio-q-l" role="listbox" hidden></div></div><select id="r-folio" hidden></select></div>
-      <div><div class="label">Nombre del proyecto</div><select id="r-nombre"></select></div>
+      <div><div class="label">Nombre del proyecto</div><div class="combo"><input type="search" id="r-nombre-q" placeholder="Escribe nombre o folio…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="r-nombre-q-l" aria-label="Buscar proyecto por nombre o folio"><div class="combo-l" id="r-nombre-q-l" role="listbox" hidden></div></div><select id="r-nombre" hidden></select></div>
       <div><div class="label">Cliente</div><div class="ro" id="r-cliente">—</div></div>
       <div><div class="label">Ubicación</div><div class="ro" id="r-ubic">—</div></div>
     </div>
@@ -763,8 +763,8 @@ function renderReportar(){$("#r-clave").hidden=!!leerToken();
   if(none){$("#hdr-prj").textContent="";return}
   if(!prjById(F.pid)){F.pid=lsGet("ad-ultimo-prj");if(!prjById(F.pid))F.pid=PRJ[0].id}
   const sf=$("#r-folio"),sn=$("#r-nombre");sf.innerHTML="";sn.innerHTML="";
-  for(const p of PRJ){sf.append(el("option",{value:p.id,text:p.folio||"(sin folio)","data-s":p.nombre||""}));sn.append(el("option",{value:p.id,text:p.nombre||"(sin nombre)"}))}
-  sf.value=sn.value=F.pid;$("#r-folio-q").value=p_txt(sf);const p=curPrj();
+  for(const p of PRJ){sf.append(el("option",{value:p.id,text:p.folio||"(sin folio)","data-s":p.nombre||""}));sn.append(el("option",{value:p.id,text:p.nombre||"(sin nombre)","data-s":p.folio||""}))}
+  sf.value=sn.value=F.pid;$("#r-folio-q").value=p_txt(sf);$("#r-nombre-q").value=p_txt(sn);const p=curPrj();
   $("#r-cliente").textContent=p.cliente||"—";$("#r-ubic").textContent=p.ubic||"—";
   const pc=$("#r-personal");pc.innerHTML="";(p.personal||[]).forEach(x=>pc.append(el("span",{text:x.n+(x.p?" · "+x.p:"")})));$("#r-pers-sum").textContent=(p.personal||[]).length?`${p.personal.length} persona(s) · ver listado`:"Sin cuadrilla (se arma en el embudo: hoja de detalle › Cuadrilla)";
   $("#hdr-prj").textContent=`${p.folio||""} · ${p.nombre||""}`;
@@ -1112,7 +1112,7 @@ function combo(inp,list,sel){let act=-1,shown=[];
     list.hidden=false;inp.setAttribute("aria-expanded","true");const on=list.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})};
   const cerrar=()=>{list.hidden=true;inp.setAttribute("aria-expanded","false");act=-1;inp.value=p_txt(sel)};
   const elegir=i=>{list.hidden=true;act=-1;if(sel.value!==i.v){sel.value=i.v;sel.dispatchEvent(new Event("change"))}inp.value=p_txt(sel);inp.blur()};
-  inp.addEventListener("focus",()=>{inp.placeholder=p_txt(sel)||"Escribe folio o nombre…";inp.value="";act=-1;draw()});
+  inp.addEventListener("focus",()=>{inp.placeholder=p_txt(sel)||"Escribe para buscar…";inp.value="";act=-1;draw()});
   inp.addEventListener("input",()=>{act=inp.value.trim()?0:-1;draw()});
   inp.addEventListener("keydown",e=>{
     if(e.key==="ArrowDown"){act=Math.min(act+1,shown.length-1);draw();e.preventDefault()}
@@ -1121,6 +1121,7 @@ function combo(inp,list,sel){let act=-1,shown=[];
     else if(e.key==="Escape"){cerrar();inp.blur()}});
   inp.addEventListener("blur",()=>setTimeout(()=>{if(!list.hidden)cerrar()},150))}
 combo($("#r-folio-q"),$("#r-folio-q-l"),$("#r-folio"));
+combo($("#r-nombre-q"),$("#r-nombre-q-l"),$("#r-nombre"));
 combo($("#g-prj-q"),$("#g-prj-q-l"),$("#g-prj"));
 
 // ================= arranque =================
