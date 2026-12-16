@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-15b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-16r">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -52,6 +52,12 @@
       <li><button type="button" class="menu-opcion" id="menuAvance" title="Avance diario de obra">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>
         <span>Avance diario</span></button></li>
+      <!-- Reportes: tiene su propia lista de reportes (submenú). La lista sale del arreglo REPORTES del código. -->
+      <li class="menu-grupo" id="grupoReportes"><button type="button" class="menu-opcion" id="menuReportes" title="Reportes" aria-expanded="false" data-submenu>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>Reportes</span>
+        <svg class="flecha-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <ul class="submenu" id="submenuReportes" hidden></ul></li>
       <li><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
         <span>Parámetros</span></button></li>
@@ -207,6 +213,24 @@
        (con la función datosAvanceDiario de abajo); se carga solo la primera vez que se abre. -->
   <section class="vista-avance" id="vistaAvance" hidden>
     <iframe id="marcoAvance" title="Avance diario de obra"></iframe>
+  </section>
+  <!-- ===== Reportes (opción del menú) =====
+       Muestra el reporte elegido en el submenú (por ahora, el aviso «En construcción») -->
+  <section class="vista-reportes" id="vistaReportes" hidden>
+    <div class="reporte-construccion" id="reporteConstruccion">
+      <button type="button" class="hoja-boton" id="reporteVolver">← Volver al embudo</button>
+      <div class="construccion-caja">
+        <svg class="construccion-icono" viewBox="0 0 120 120" aria-hidden="true">
+          <rect x="8" y="98" width="104" height="8" rx="3" fill="#5b6475"/>
+          <path d="M60 14 34 98h52Z" fill="#f28c28"/>
+          <path d="M51.5 42h17l4.3 14h-25.6ZM44 66h32l4.6 15H39.4Z" fill="#fff"/>
+          <rect x="54" y="8" width="12" height="9" rx="3" fill="#f28c28"/>
+        </svg>
+        <div class="construccion-cinta">EN CONSTRUCCIÓN</div>
+        <h2 id="reporteNombre"></h2>
+        <p>Este reporte todavía se está construyendo. Muy pronto podrás verlo aquí.</p>
+      </div>
+    </div>
   </section>
   <!-- Aviso al salir de Avance diario con un reporte empezado y sin guardar -->
   <div class="aviso-salir" id="avisoSalirAvance" hidden role="alertdialog" aria-modal="true" aria-labelledby="avisoSalirTitulo">
@@ -570,6 +594,7 @@
       prepararPanel();
       prepararMenu();
       prepararAvance();
+      prepararReportes();
       prepararVista();
       prepararDetalle();
       prepararHoja();
@@ -1841,7 +1866,7 @@
       document.getElementById("fondoMenu").onclick = cerrarMenuCelular;
       // Al elegir cualquier opción del menú (cuando flota encima de la página), el menú se cierra solo
       document.querySelectorAll(".menu-opcion").forEach(function (b) {
-        b.addEventListener("click", function () { if (menuFlotante()) cerrarMenuCelular(); });
+        b.addEventListener("click", function () { if (menuFlotante() && !b.hasAttribute("data-submenu")) cerrarMenuCelular(); });
       });
       // Modo «Con el mouse»: la franja del borde izquierdo lo abre; al sacar el mouse del menú se esconde
       var borde = document.getElementById("bordeMenu");
@@ -1862,7 +1887,8 @@
         var abierto = fondoPar.classList.contains("abierto");
         if (abierto === document.body.classList.contains("viendo-parametros")) return;
         document.body.classList.toggle("viendo-parametros", abierto);
-        document.getElementById("menuEmbudo").classList.toggle("activa", !abierto && !avanceAbierto());
+        if (abierto) cerrarReportes();
+        document.getElementById("menuEmbudo").classList.toggle("activa", !abierto && !avanceAbierto() && !reportesAbierto());
         document.getElementById("abrirParametros").classList.toggle("activa", abierto);
         if (abierto) { sincronizar.scroll = window.scrollY; window.scrollTo(0, 0); }
         else window.scrollTo(0, sincronizar.scroll || 0);
@@ -1871,6 +1897,7 @@
       document.getElementById("parametrosVolver").onclick = function () { fondoPar.classList.remove("abierto"); };
       // «Embudo»: regresa a la vista principal (desde la hoja de detalle, con el mismo cuidado que «← Volver»)
       document.getElementById("menuEmbudo").onclick = function () {
+        if (reportesAbierto()) { cerrarReportes(); window.scrollTo(0, 0); return; }
         if (avanceAbierto()) { salirDeAvance(function () {}); return; }
         if (fondoPar.classList.contains("abierto")) { fondoPar.classList.remove("abierto"); return; }
         if (hojaAbierta()) volverDeHoja();
@@ -1929,6 +1956,7 @@
         irAlEmbudo();
       }
       document.getElementById("fondoPanel").classList.remove("abierto");
+      cerrarReportes();
       document.body.classList.add("viendo-avance");
       document.getElementById("vistaAvance").hidden = false;
       document.getElementById("menuEmbudo").classList.remove("activa");
@@ -1951,6 +1979,83 @@
       document.getElementById("menuEmbudo").classList.add("activa");
       document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
     }
+    // ===== Reportes (opción del menú con su propia lista de reportes) =====
+    // Para agregar un reporte nuevo basta con sumar una línea aquí; aparece solo en el menú y en la pantalla de Reportes.
+    // Mientras un reporte no esté construido, al elegirlo se muestra el aviso «En construcción».
+    var REPORTES = [
+      { id: "tabla", nombre: "Ver Embudo en Tabla", descripcion: "Todos los proyectos del embudo en una tabla, con sus datos principales.",
+        icono: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>' },
+      { id: "fases", nombre: "Track de tiempo entre fases", descripcion: "Cuánto tiempo tarda cada proyecto en pasar de una etapa a la siguiente.",
+        icono: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>' },
+      { id: "agenda", nombre: "Agenda de la semana", descripcion: "Lo que toca esta semana: inicios, entregas y fechas de fin.",
+        icono: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>' }
+    ];
+    var reporteActual = null;
+    function reportesAbierto() { return document.body.classList.contains("viendo-reportes"); }
+    function iconoReporte(r) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + r.icono + '</svg>';
+    }
+    // Arma la lista de reportes dentro del menú; al tocar «Reportes» se despliega o se recoge
+    function prepararReportes() {
+      var sub = document.getElementById("submenuReportes");
+      REPORTES.forEach(function (r) {
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "menu-subopcion"; b.dataset.reporte = r.id; b.title = r.nombre;
+        b.innerHTML = iconoReporte(r) + "<span></span>";
+        b.querySelector("span").textContent = r.nombre;
+        b.onclick = function () { if (menuFlotante()) cerrarMenuCelular(); abrirReporte(r.id); };
+        li.appendChild(b); sub.appendChild(li);
+      });
+      var boton = document.getElementById("menuReportes");
+      boton.onclick = function () {
+        var abrir = sub.hidden;
+        sub.hidden = !abrir;
+        boton.setAttribute("aria-expanded", String(abrir));
+        document.getElementById("grupoReportes").classList.toggle("desplegado", abrir);
+      };
+      document.getElementById("reporteVolver").onclick = function () { cerrarReportes(); window.scrollTo(0, 0); };
+    }
+    // Abre el reporte elegido en lugar del embudo
+    function abrirReporte(id) {
+      if (avanceAbierto() && avanceConCambios()) { salirDeAvance(function () { abrirReporte(id); }); return; }
+      if (hojaAbierta()) {
+        if (hoja.cambios) { volverDeHoja(); return; }   // primero hay que guardar o descartar la hoja
+        irAlEmbudo();
+      }
+      cerrarAvance();
+      document.getElementById("fondoPanel").classList.remove("abierto");
+      var r = REPORTES.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      reporteActual = r.id;
+      document.body.classList.add("viendo-reportes");
+      document.getElementById("vistaReportes").hidden = false;
+      document.getElementById("reporteNombre").textContent = r.nombre;
+      marcarMenuReportes();
+      document.querySelector(".encabezado p").textContent = "Reporte: " + r.nombre;
+      window.scrollTo(0, 0);
+    }
+    function cerrarReportes() {
+      if (!reportesAbierto()) return;
+      reporteActual = null;
+      document.body.classList.remove("viendo-reportes");
+      document.getElementById("vistaReportes").hidden = true;
+      marcarMenuReportes();
+      document.getElementById("menuEmbudo").classList.toggle("activa", !avanceAbierto());
+      document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
+    }
+    // Marca en el menú «Reportes» y el reporte que se está viendo
+    function marcarMenuReportes() {
+      var abierto = reportesAbierto();
+      document.getElementById("menuReportes").classList.toggle("activa", abierto);
+      if (abierto) {
+        ["menuEmbudo", "menuAvance", "abrirParametros"].forEach(function (id) { document.getElementById(id).classList.remove("activa"); });
+      }
+      document.querySelectorAll(".menu-subopcion").forEach(function (b) {
+        b.classList.toggle("activa", abierto && b.dataset.reporte === reporteActual);
+      });
+    }
+
     // Lo que el reporte de avance diario necesita de cada proyecto del embudo
     window.datosAvanceDiario = function () {
       function fecha(t) { return (t || "").slice(0, 10); }
@@ -3217,6 +3322,7 @@
         hoja.pestana = "plan";
       }
       cerrarAvance();
+      cerrarReportes();
       document.getElementById("principal").hidden = true;
       document.getElementById("hoja").hidden = false;
       document.querySelector(".encabezado p").textContent = "Hoja de detalle del proyecto";

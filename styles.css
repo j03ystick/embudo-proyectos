@@ -1504,3 +1504,56 @@ body.viendo-avance #fondoPanel { display: none !important; }
 .aviso-salir h3 { margin: 0 0 8px; font-size: 18px; }
 .aviso-salir p { margin: 0 0 18px; color: var(--texto-suave); line-height: 1.45; }
 .aviso-salir .acciones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ===================================================================
+   Reportes (opción del menú con su lista de reportes)
+   =================================================================== */
+.menu-opcion .flecha-sub { width: 16px; height: 16px; margin-left: auto; opacity: .7; transition: transform .2s; }
+.menu-grupo.desplegado > .menu-opcion .flecha-sub { transform: rotate(90deg); }
+body.menu-encogido .menu-opcion .flecha-sub { display: none; }
+
+/* Lista de reportes dentro del menú, con sangría y una línea guía a la izquierda */
+.submenu { list-style: none; margin: 4px 0 4px 21px; padding: 0 0 0 10px; border-left: 2px solid var(--borde); display: flex; flex-direction: column; gap: 2px; }
+.submenu[hidden] { display: none; }
+.menu-subopcion {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border: none; border-radius: 8px;
+  background: transparent; color: var(--texto-suave);
+  font-family: inherit; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+  white-space: normal; line-height: 1.25;
+  transition: background .15s, color .15s;
+}
+.menu-subopcion svg { width: 17px; height: 17px; flex: none; }
+.menu-subopcion:hover { background: var(--tarjeta-suave); color: var(--texto); }
+.menu-subopcion:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.menu-subopcion.activa { color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); font-weight: 600; }
+/* Con el menú encogido (solo íconos) la lista queda en íconos, centrados */
+body.menu-encogido .submenu { margin-left: 0; padding-left: 0; border-left: none; border-top: 1px solid var(--borde); padding-top: 4px; }
+body.menu-encogido .menu-subopcion span { display: none; }
+body.menu-encogido .menu-subopcion { justify-content: center; padding: 8px 0; }
+:root[data-menu="oculto"] body.menu-encogido .menu-subopcion span,
+:root[data-menu="raton"] body.menu-encogido .menu-subopcion span { display: inline; }
+@media (max-width: 900px) { body.menu-encogido .menu-subopcion span { display: inline; } body.menu-encogido .menu-subopcion { justify-content: flex-start; padding: 8px 10px; } }
+
+/* Pantalla de Reportes (ocupa el lugar del embudo) */
+body.viendo-reportes #principal,
+body.viendo-reportes #hoja,
+body.viendo-reportes #fondoPanel,
+body.viendo-reportes #vistaAvance { display: none !important; }
+.vista-reportes { padding: 24px; max-width: 1100px; margin: 0 auto; }
+/* Aviso «En construcción» */
+.construccion-caja {
+  margin: 28px auto 0; max-width: 520px; text-align: center;
+  padding: 36px 24px 32px; border-radius: 18px;
+  background: var(--tarjeta); border: 2px dashed color-mix(in srgb, #f28c28 55%, var(--borde));
+}
+.construccion-icono { width: 110px; height: 110px; }
+.construccion-cinta {
+  display: inline-block; margin: 14px 0 10px; padding: 7px 18px;
+  font-weight: 800; letter-spacing: .12em; font-size: 15px; color: #1d1d1d;
+  background: repeating-linear-gradient(-45deg, #f6c32f 0 14px, #ffd95e 14px 28px);
+  border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.15);
+}
+.construccion-caja h2 { margin: 6px 0 8px; font-size: 20px; }
+.construccion-caja p { margin: 0; color: var(--texto-suave); }
+@media (max-width: 700px) { .vista-reportes { padding: 16px 12px; } .construccion-caja { margin-top: 18px; } }
