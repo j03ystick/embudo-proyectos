@@ -596,5 +596,13 @@
   "C02145": {
     "cuadrilla": [],
     "historial": []
+  },
+  "C02402": {
+    "cuadrilla": [
+      "Alejandro Flores",
+      "Juan Daniel Salas Moreno",
+      "Jose Luis Montoya"
+    ],
+    "historial": []
   }
 }
