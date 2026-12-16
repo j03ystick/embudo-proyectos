@@ -3,8 +3,7 @@
     "cuadrilla": [
       "Marcos Urbano",
       "Marco Leon",
-      "Juan Daniel Salas Moreno",
-      "Marco Maximo"
+      "Juan Daniel Salas Moreno"
     ],
     "historial": [
       {
@@ -25,12 +24,12 @@
       },
       {
         "fecha": "2026-12-16",
-        "pct": 28
+        "pct": 10
       }
     ],
     "plan": {
       "archivo": "C02142_Apizaco_Plan_P2_Final.xml",
-      "cargado": "2026-12-16",
+      "cargado": "2026-12-10",
       "titulo": "C02142 EUM Apizaco · Nodos área de Garrafón · Plan de trabajo P2 final",
       "tareas": [
         {
@@ -40,7 +39,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-14T08:00",
           "horas": 16,
-          "pct": 100,
+          "pct": 73,
           "resumen": true,
           "hito": false
         },
@@ -73,7 +72,7 @@
           "inicio": "2026-12-12T08:00",
           "fin": "2026-12-12T11:00",
           "horas": 3,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -84,7 +83,7 @@
           "inicio": "2026-12-14T08:00",
           "fin": "2026-12-14T08:00",
           "horas": 0,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": true
         },
@@ -95,7 +94,7 @@
           "inicio": "2026-12-14T08:00",
           "fin": "2026-12-14T17:00",
           "horas": 8,
-          "pct": 100,
+          "pct": 0,
           "resumen": true,
           "hito": false
         },
@@ -106,7 +105,7 @@
           "inicio": "2026-12-14T08:00",
           "fin": "2026-12-14T12:30",
           "horas": 4.5,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -117,7 +116,7 @@
           "inicio": "2026-12-14T12:30",
           "fin": "2026-12-14T13:00",
           "horas": 0.5,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -128,7 +127,7 @@
           "inicio": "2026-12-14T14:00",
           "fin": "2026-12-14T15:00",
           "horas": 1,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -139,7 +138,7 @@
           "inicio": "2026-12-14T14:00",
           "fin": "2026-12-14T15:00",
           "horas": 1,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -150,7 +149,7 @@
           "inicio": "2026-12-14T15:00",
           "fin": "2026-12-14T16:30",
           "horas": 1.5,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -161,7 +160,7 @@
           "inicio": "2026-12-14T15:00",
           "fin": "2026-12-14T16:30",
           "horas": 1.5,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
@@ -172,7 +171,7 @@
           "inicio": "2026-12-14T16:30",
           "fin": "2026-12-14T17:00",
           "horas": 0.5,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
