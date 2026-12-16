@@ -249,7 +249,16 @@
         <button type="button" data-modo="varios"><b>Varios</b><span>Marca los que quieras</span></button>
         <button type="button" data-modo="uno"><b>Uno</b><span>Un solo proyecto</span></button>
       </div>
-      <input type="search" class="elegir-buscar" id="elegirBuscar" placeholder="Buscar por folio, nombre o cliente…">
+      <!-- Filtro por folio: uno o varios folios separados por coma; Enter los marca -->
+      <div class="elegir-filtro" id="elegirFiltro">
+        <label for="elegirBuscar">Filtrar por folio</label>
+        <div class="elegir-filtro-fila">
+          <input type="search" class="elegir-buscar" id="elegirBuscar" autocomplete="off">
+          <button type="button" class="elegir-marcar" id="elegirMarcar"></button>
+        </div>
+        <div class="elegir-ayuda" id="elegirAyuda"></div>
+      </div>
+      <div class="elegir-elegidos" id="elegirElegidos"></div>
       <div class="elegir-lista" id="elegirLista"></div>
       <div class="elegir-pie">
         <span id="elegirResumen"></span>
@@ -2190,9 +2199,19 @@
             fases.marcados = {}; if (uno) fases.marcados[uno] = true;
           }
           dibujarElegirFolios();
+          if (fases.modo !== "todos") document.getElementById("elegirBuscar").focus();
         };
       });
-      document.getElementById("elegirBuscar").oninput = function () { fases.busqueda = this.value; dibujarElegirFolios(); };
+      var buscar = document.getElementById("elegirBuscar");
+      buscar.oninput = function () {
+        fases.busqueda = this.value;
+        // en «Uno», si el filtro deja un solo proyecto, queda elegido
+        var f = filtradosElegir();
+        if (fases.modo === "uno" && f.length === 1) { fases.marcados = {}; fases.marcados[claveDe(f[0])] = true; }
+        dibujarElegirFolios();
+      };
+      buscar.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); marcarFiltrados(); } };
+      document.getElementById("elegirMarcar").onclick = marcarFiltrados;
       document.getElementById("elegirGenerar").onclick = function () {
         var elegidos = foliosElegidos();
         if (!elegidos.length) return;
@@ -2209,15 +2228,73 @@
       if (fases.modo === "todos") return proyectos.map(claveDe);
       return proyectos.map(claveDe).filter(function (k) { return fases.marcados[k]; });
     }
+    // Proyectos que deja el filtro. Con varios folios (separados por coma o espacio) se muestran solo esos;
+    // con un solo texto se busca en el folio (también solo el número, p. ej. 1544) y en el nombre o cliente.
+    function filtradosElegir() {
+      var texto = (fases.busqueda || "").trim();
+      if (!texto) return proyectos.slice();
+      var partes = texto.split(/[\s,;]+/).filter(Boolean).map(normalizar);
+      var varios = partes.length > 1 && partes.every(function (x) { return /\d/.test(x); });
+      var q = normalizar(texto);
+      var lista = proyectos.filter(function (p) {
+        var fo = normalizar(p.folio || "");
+        if (varios) return partes.some(function (x) { return fo.indexOf(x) !== -1; });
+        return fo.indexOf(q) !== -1 || normalizar([p.nombre, p.cliente].join(" ")).indexOf(q) !== -1;
+      });
+      // primero los que coinciden con el folio exacto o empiezan con lo escrito
+      function peso(p) { var fo = normalizar(p.folio || ""); return partes.indexOf(fo) !== -1 ? 0 : partes.some(function (x) { return fo.indexOf(x) === 0; }) ? 1 : 2; }
+      return lista.sort(function (a, b) { return peso(a) - peso(b); });
+    }
+    // Enter o el botón: en «Varios» marca todos los que dejó el filtro; en «Uno» elige el primero
+    function marcarFiltrados() {
+      if (fases.modo === "todos" || !(fases.busqueda || "").trim()) return;
+      var f = filtradosElegir();
+      if (!f.length) return;
+      if (fases.modo === "uno") { fases.marcados = {}; fases.marcados[claveDe(f[0])] = true; }
+      else f.forEach(function (p) { fases.marcados[claveDe(p)] = true; });
+      fases.busqueda = ""; document.getElementById("elegirBuscar").value = "";
+      dibujarElegirFolios();
+      document.getElementById("elegirBuscar").focus();
+    }
     function dibujarElegirFolios() {
       document.querySelectorAll("#elegirModos button").forEach(function (b) { b.classList.toggle("activo", b.dataset.modo === fases.modo); });
       document.getElementById("elegirCuantosTodos").textContent = proyectos.length + " proyectos";
-      var lista = document.getElementById("elegirLista"), q = normalizar(fases.busqueda || "");
+      var lista = document.getElementById("elegirLista"), hayTexto = !!(fases.busqueda || "").trim();
+      var filtrados = filtradosElegir();
       lista.innerHTML = "";
+      // filtro por folio (no aplica en «Todos»)
+      var uno = fases.modo === "uno";
+      document.getElementById("elegirFiltro").hidden = fases.modo === "todos";
+      document.getElementById("elegirBuscar").placeholder = uno ? "Escribe el folio, p. ej. C01544 o 1544" : "Escribe uno o varios folios: C01544, C02105, C02399";
+      document.getElementById("elegirAyuda").textContent = uno
+        ? "Escribe el folio y presiona Enter para elegirlo. También busca por nombre o cliente."
+        : "Separa los folios con coma y presiona Enter para marcarlos todos de una vez. También busca por nombre o cliente.";
+      var bm = document.getElementById("elegirMarcar");
+      bm.hidden = !hayTexto || !filtrados.length;
+      bm.textContent = uno ? "Elegir " + (filtrados[0] ? filtrados[0].folio || "" : "") : (filtrados.length === 1 ? "Marcar 1" : "Marcar los " + filtrados.length);
+      // los elegidos, como etiquetas con × para quitarlos
+      var caja = document.getElementById("elegirElegidos");
+      caja.innerHTML = "";
+      var elegidos = fases.modo === "todos" ? [] : proyectos.filter(function (p) { return fases.marcados[claveDe(p)]; });
+      caja.hidden = !elegidos.length;
+      if (elegidos.length) {
+        caja.appendChild(nuevo("span", "elegir-elegidos-titulo", uno ? "Elegido:" : "Elegidos (" + elegidos.length + "):"));
+        elegidos.forEach(function (p) {
+          var ch = nuevo("span", "elegir-etiqueta");
+          ch.appendChild(nuevo("b", "", p.folio || p.nombre));
+          var x = nuevo("button", "", "×"); x.type = "button"; x.title = "Quitar " + (p.folio || p.nombre);
+          x.onclick = function () { delete fases.marcados[claveDe(p)]; dibujarElegirFolios(); };
+          ch.appendChild(x); caja.appendChild(ch);
+        });
+        if (!uno && elegidos.length > 1) {
+          var todos = nuevo("button", "elegir-limpiar", "Quitar todos"); todos.type = "button";
+          todos.onclick = function () { fases.marcados = {}; dibujarElegirFolios(); };
+          caja.appendChild(todos);
+        }
+      }
       lista.classList.toggle("todos", fases.modo === "todos");
-      proyectos.forEach(function (p) {
+      (fases.modo === "todos" ? proyectos : filtrados).forEach(function (p) {
         var k = claveDe(p);
-        if (q && normalizar([p.folio, p.nombre, p.cliente].join(" ")).indexOf(q) === -1) return;
         var fila = nuevo("label", "elegir-fila");
         var c = document.createElement("input");
         c.type = fases.modo === "uno" ? "radio" : "checkbox";
@@ -2227,7 +2304,8 @@
         c.onchange = function () {
           if (fases.modo === "uno") fases.marcados = {};
           fases.marcados[k] = c.checked;
-          resumenElegir();
+          if (!c.checked) delete fases.marcados[k];
+          dibujarElegirFolios();
         };
         fila.appendChild(c);
         var punto = nuevo("i", "elegir-punto"); punto.style.background = colorEtapa(p.etapa);
@@ -2238,7 +2316,7 @@
         if (!bitacoraDe(p).length) fila.appendChild(nuevo("span", "elegir-sin", "sin historial"));
         lista.appendChild(fila);
       });
-      if (!lista.children.length) lista.appendChild(nuevo("div", "elegir-vacio", "Ningún proyecto coincide con la búsqueda."));
+      if (!lista.children.length) lista.appendChild(nuevo("div", "elegir-vacio", hayTexto ? "Ningún folio coincide con «" + fases.busqueda.trim() + "»." : "No hay proyectos."));
       resumenElegir();
     }
     function resumenElegir() {
