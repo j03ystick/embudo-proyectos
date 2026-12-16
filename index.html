@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-16-fases">
+  <link rel="stylesheet" href="styles.css?v=2026-12-16-agenda">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -235,6 +235,8 @@
     <div class="reporte-fases" id="reporteFases" hidden></div>
     <!-- Reporte «Ver Embudo en Tabla»: solo consulta; se arma en el código (dibujarTabla) -->
     <div class="reporte-tabla" id="reporteTabla" hidden></div>
+    <!-- Reporte «Agenda de la semana»: qué proyecto tiene cada persona de Recursos; se arma en el código (dibujarAgenda) -->
+    <div class="reporte-agenda" id="reporteAgenda" hidden></div>
   </section>
   <!-- Antes de abrir el Track de tiempo entre fases se pregunta de qué folios se quiere ver -->
   <div class="fondo-elegir" id="fondoElegirFolios">
@@ -2025,7 +2027,7 @@
         icono: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>' },
       { id: "fases", nombre: "Track de tiempo entre fases", descripcion: "Cuánto tiempo tarda cada proyecto en pasar de una etapa a la siguiente.",
         icono: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>' },
-      { id: "agenda", nombre: "Agenda de la semana", descripcion: "Lo que toca esta semana: inicios, entregas y fechas de fin.",
+      { id: "agenda", nombre: "Agenda de la semana", descripcion: "A qué proyecto está asignada cada persona de las cuadrillas, día por día o por semana.",
         icono: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>' }
     ];
     var reporteActual = null;
@@ -2070,11 +2072,13 @@
       document.getElementById("vistaReportes").hidden = false;
       document.getElementById("reporteNombre").textContent = r.nombre;
       // Los reportes ya construidos se muestran en lugar del aviso «En construcción»
-      var esFases = r.id === "fases", esTabla = r.id === "tabla";
-      document.getElementById("reporteConstruccion").hidden = esFases || esTabla;
+      var esFases = r.id === "fases", esTabla = r.id === "tabla", esAgenda = r.id === "agenda";
+      document.getElementById("reporteConstruccion").hidden = esFases || esTabla || esAgenda;
       document.getElementById("reporteFases").hidden = !esFases;
       document.getElementById("reporteTabla").hidden = !esTabla;
+      document.getElementById("reporteAgenda").hidden = !esAgenda;
       if (esTabla) dibujarTabla();
+      if (esAgenda) dibujarAgenda();
       if (esFases) { if (fases.folios) dibujarFases(); else document.getElementById("reporteFases").innerHTML = ""; abrirElegirFolios(); }
       marcarMenuReportes();
       document.querySelector(".encabezado p").textContent = "Reporte: " + r.nombre;
@@ -2101,6 +2105,329 @@
       document.querySelectorAll(".menu-subopcion").forEach(function (b) {
         b.classList.toggle("activa", abierto && b.dataset.reporte === reporteActual);
       });
+    }
+
+    // ===== Agenda de la semana (reporte de cuadrillas) =====
+    // Qué proyecto tiene cada persona de ⚙ Parámetros › Recursos, día por día (vista «Semana») o por semana (vista «Varias semanas»).
+    // Una persona está ocupada un día si está en la cuadrilla de un proyecto (hoja de detalle) y ese día cae entre la
+    // Fecha de Inicio y la Fecha de Fin del Excel. Concluidos y Cerrados no ocupan a nadie; un proyecto sin fechas ocupa siempre
+    // (las mismas reglas que se usan al armar la cuadrilla). Quien no tiene proyecto sale como «SIN PROYECTO | DISPONIBLE».
+    var agenda = { modo: "semana", lunes: null, puesto: "", buscar: "" };
+    var AGENDA_SEMANAS = 6, DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], TEXTO_DISPONIBLE = "SIN PROYECTO | DISPONIBLE";
+    function lunesDe(ms) {   // lunes (00:00 UTC) de la semana del día dado
+      var d = new Date(ms), dia = (d.getUTCDay() + 6) % 7;
+      return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dia * DIA;
+    }
+    function semanaDelAnio(ms) {   // número de semana ISO
+      var d = new Date(ms + 3 * DIA), enero = Date.UTC(d.getUTCFullYear(), 0, 4);
+      return 1 + Math.round((lunesDe(+d) - lunesDe(enero)) / (7 * DIA));
+    }
+    function proyectosDelDia(nombre, dia) {   // proyectos de la persona que ocupan ese día
+      return asignacionesDe(nombre).filter(function (p) {
+        var i = intervaloDe(p);
+        return i.ini <= dia + DIA - 1 && i.fin >= dia;
+      });
+    }
+    function personasAgenda() {
+      var lista = parametros.recursos.slice();
+      if (agenda.puesto) lista = lista.filter(function (r) { return (r.puesto || "Sin puesto") === agenda.puesto; });
+      return lista;
+    }
+    function puestosAgenda() {   // en el orden en que aparecen en Recursos; «Sin puesto» al final
+      var l = [];
+      parametros.recursos.forEach(function (r) { if (r.puesto && l.indexOf(r.puesto) === -1) l.push(r.puesto); });
+      if (parametros.recursos.some(function (r) { return !r.puesto; })) l.push("Sin puesto");
+      return l;
+    }
+    // Arma los datos del periodo: por persona, los proyectos de cada día
+    function datosAgenda() {
+      var dias = [], n = agenda.modo === "semana" ? 7 : 7 * AGENDA_SEMANAS;
+      for (var k = 0; k < n; k++) dias.push(agenda.lunes + k * DIA);
+      var colores = {}, orden = [];
+      var filas = personasAgenda().map(function (r) {
+        var porDia = dias.map(function (d) { return proyectosDelDia(r.nombre, d); });
+        porDia.forEach(function (ps) { ps.forEach(function (p) { var c = claveDe(p); if (!(c in colores)) { colores[c] = null; orden.push(p); } }); });
+        return { r: r, porDia: porDia };
+      });
+      orden.sort(function (a, b) { return claveDe(a).localeCompare(claveDe(b)); });
+      var pal = paletaActual().anillos;
+      orden.forEach(function (p, i) { colores[claveDe(p)] = pal[i % pal.length]; });
+      var b = normalizar(agenda.buscar);
+      if (b) filas = filas.filter(function (f) {
+        return normalizar(f.r.nombre).indexOf(b) !== -1 || f.porDia.some(function (ps) {
+          return ps.some(function (p) { return normalizar(claveDe(p) + " " + (p.nombre || "") + " " + (p.ciudad || "")).indexOf(b) !== -1; });
+        });
+      });
+      return { dias: dias, filas: filas, colores: colores, proyectos: orden };
+    }
+    function textoProyecto(p) { return claveDe(p) + (p.ciudad ? " · " + p.ciudad : ""); }
+    function titulosProyecto(p) {
+      return claveDe(p) + " · " + (p.nombre || "") + (p.ciudad ? "\n" + p.ciudad : "") + (p.coordinador ? "\nCoordinador: " + p.coordinador : "") +
+        "\n" + (intervaloDe(p).sinFechas ? "Sin fechas completas en el Excel (" + textoFechas(p) + "): cuenta como ocupado" : textoFechas(p)) +
+        "\nClic para abrir la hoja del proyecto";
+    }
+    // Barra de color de un proyecto (clic = abrir su hoja)
+    function barraAgenda(p, color, chico) {
+      var b = nuevo("button", "ag-barra" + (intervaloDe(p).sinFechas ? " sin-fechas" : ""));
+      b.type = "button"; b.style.setProperty("--color", color); b.title = titulosProyecto(p);
+      b.appendChild(nuevo("b", "", chico ? claveDe(p) : textoProyecto(p)));
+      b.appendChild(nuevo("span", "", chico ? (p.ciudad || "") : (p.nombre || "") + (intervaloDe(p).sinFechas ? " · sin fechas completas" : "")));
+      b.onclick = function () { abrirHoja(p); };
+      return b;
+    }
+    function libreAgenda(texto) { return nuevo("div", "ag-libre", texto || TEXTO_DISPONIBLE); }
+    function mismaLista(a, b) { return a.length === b.length && a.every(function (p, i) { return p === b[i]; }); }
+
+    function dibujarAgenda() {
+      if (agenda.lunes === null) agenda.lunes = lunesDe(hoyMs());
+      var caja = document.getElementById("reporteAgenda");
+      caja.innerHTML = "";
+      var dat = datosAgenda(), semana = agenda.modo === "semana";
+      var ultimo = dat.dias[dat.dias.length - 1];
+
+      // Encabezado
+      var hero = nuevo("div", "fases-hero ag-hero");
+      var izq = nuevo("div", "fases-hero-texto");
+      izq.appendChild(nuevo("div", "fases-hero-chico", "Reporte de cuadrillas"));
+      izq.appendChild(nuevo("h2", "", "Agenda de la semana"));
+      izq.appendChild(nuevo("p", "", "Qué proyecto tiene cada persona de Recursos. Quien no tiene proyecto sale como «" + TEXTO_DISPONIBLE + "»."));
+      hero.appendChild(izq);
+      var bot = nuevo("div", "fases-hero-botones");
+      function boton(texto, fn) { var b = nuevo("button", "fases-boton", texto); b.type = "button"; b.onclick = fn; bot.appendChild(b); return b; }
+      boton("← Volver al embudo", function () { cerrarReportes(); window.scrollTo(0, 0); });
+      boton("Exportar a Excel", function () { exportarAgenda(dat); });
+      boton("Imprimir / PDF", imprimirTabla);
+      hero.appendChild(bot);
+      caja.appendChild(hero);
+
+      // Barra: vista, semana, puesto y búsqueda
+      var barra = nuevo("div", "ag-barra-control");
+      var modos = nuevo("div", "ag-modos");
+      [["semana", "Semana (día por día)"], ["semanas", "Varias semanas"]].forEach(function (m) {
+        var b = nuevo("button", agenda.modo === m[0] ? "activo" : "", m[1]); b.type = "button";
+        b.setAttribute("aria-pressed", String(agenda.modo === m[0]));
+        b.onclick = function () { agenda.modo = m[0]; dibujarAgenda(); };
+        modos.appendChild(b);
+      });
+      barra.appendChild(modos);
+      var nav = nuevo("div", "ag-nav");
+      var ant = nuevo("button", "ag-flecha", "‹"); ant.type = "button"; ant.title = "Semana anterior"; ant.setAttribute("aria-label", "Semana anterior");
+      ant.onclick = function () { agenda.lunes -= 7 * DIA; dibujarAgenda(); };
+      var sig = nuevo("button", "ag-flecha", "›"); sig.type = "button"; sig.title = "Semana siguiente"; sig.setAttribute("aria-label", "Semana siguiente");
+      sig.onclick = function () { agenda.lunes += 7 * DIA; dibujarAgenda(); };
+      var hoyB = nuevo("button", "ag-hoy", "Hoy"); hoyB.type = "button";
+      hoyB.onclick = function () { agenda.lunes = lunesDe(hoyMs()); dibujarAgenda(); };
+      var rango = fechaCorta(agenda.lunes, new Date(agenda.lunes).getUTCFullYear() !== new Date(ultimo).getUTCFullYear()) + " – " + fechaCorta(ultimo, true);
+      var etq = nuevo("span", "ag-rango", (semana ? "Semana " + semanaDelAnio(agenda.lunes) + " · " : AGENDA_SEMANAS + " semanas · ") + rango);
+      nav.appendChild(ant); nav.appendChild(etq); nav.appendChild(sig); nav.appendChild(hoyB);
+      barra.appendChild(nav);
+      var sel = nuevo("select", "ag-select"); sel.setAttribute("aria-label", "Puesto");
+      sel.appendChild(new Option("Puesto: todos", ""));
+      puestosAgenda().forEach(function (pu) { sel.appendChild(new Option(pu, pu)); });
+      sel.value = agenda.puesto;
+      sel.onchange = function () { agenda.puesto = sel.value; dibujarAgenda(); };
+      barra.appendChild(sel);
+      var bus = nuevo("input", "ag-buscar"); bus.type = "search"; bus.placeholder = "Buscar persona o folio"; bus.value = agenda.buscar;
+      bus.setAttribute("aria-label", "Buscar persona o folio");
+      bus.oninput = function () {
+        agenda.buscar = bus.value; dibujarAgenda();
+        var nuevoB = document.querySelector("#reporteAgenda .ag-buscar"); nuevoB.focus(); nuevoB.setSelectionRange(nuevoB.value.length, nuevoB.value.length);
+      };
+      barra.appendChild(bus);
+      caja.appendChild(barra);
+
+      if (!parametros.recursos.length) {
+        caja.appendChild(nuevo("div", "hoja-vacio ag-vacio", "Todavía no hay personas en ⚙ Parámetros › Recursos para cuadrillas. Agrégalas ahí y asígnalas a los proyectos desde la hoja de detalle (pestaña Cuadrilla)."));
+        return;
+      }
+
+      // Indicadores
+      var ocupadas = dat.filas.filter(function (f) { return f.porDia.some(function (ps) { return ps.length; }); }).length;
+      var choques = dat.filas.filter(function (f) { return f.porDia.some(function (ps) { return ps.length > 1; }); }).length;
+      var kpis = nuevo("div", "fases-kpis ag-kpis");
+      function kpi(valor, etiqueta, nota, color, alerta) {
+        var k = nuevo("div", "fases-kpi" + (alerta ? " alerta" : ""));
+        if (color) k.style.setProperty("--color", color);
+        k.appendChild(nuevo("div", "fases-kpi-valor", valor));
+        k.appendChild(nuevo("div", "fases-kpi-etiqueta", etiqueta));
+        if (nota) k.appendChild(nuevo("div", "fases-kpi-nota", nota));
+        kpis.appendChild(k);
+      }
+      var periodo = semana ? "esta semana" : "en las " + AGENDA_SEMANAS + " semanas";
+      kpi(String(dat.filas.length), dat.filas.length === 1 ? "Persona" : "Personas", agenda.puesto || agenda.buscar ? "Con los filtros elegidos" : "En Recursos");
+      kpi(String(ocupadas), "Con proyecto", "Al menos un día " + periodo, "#5B8DEF");
+      kpi(String(dat.filas.length - ocupadas), "Sin proyecto | Disponibles", "Libres todo el periodo", "#3BA272");
+      if (choques) kpi(String(choques), choques === 1 ? "Persona con choque" : "Personas con choque", "En dos proyectos el mismo día", "#D9534F", true);
+      else kpi(String(dat.proyectos.length), "Proyectos con cuadrilla", "Activos " + periodo, "#7A6FE0");
+      caja.appendChild(kpis);
+
+      if (!dat.filas.length) { caja.appendChild(nuevo("div", "hoja-vacio ag-vacio", "Nadie coincide con la búsqueda.")); return; }
+      if (semana) dibujarAgendaSemana(caja, dat); else dibujarAgendaSemanas(caja, dat);
+
+      var ley = nuevo("div", "ag-leyenda");
+      ley.appendChild(nuevo("span", "", "Cada color es un proyecto (folio · ciudad). Clic en la barra para abrir su hoja."));
+      var l1 = nuevo("span", ""); l1.appendChild(nuevo("i", "ag-muestra rayas")); l1.appendChild(document.createTextNode("Proyecto sin fechas completas en el Excel: cuenta como ocupado")); ley.appendChild(l1);
+      var l2 = nuevo("span", ""); l2.appendChild(nuevo("i", "ag-muestra libre")); l2.appendChild(document.createTextNode("Sin proyecto | Disponible")); ley.appendChild(l2);
+      var l3 = nuevo("span", ""); l3.appendChild(nuevo("i", "ag-muestra choque")); l3.appendChild(document.createTextNode("Choque: dos proyectos el mismo día")); ley.appendChild(l3);
+      ley.appendChild(nuevo("span", "", "Concluidos y Cerrados no ocupan a nadie."));
+      caja.appendChild(ley);
+    }
+
+    // Vista «Semana»: persona × día (lunes a domingo), agrupada por puesto
+    function dibujarAgendaSemana(caja, dat) {
+      var marco = nuevo("div", "ag-marco");
+      var t = nuevo("table", "ag-tabla");
+      var hoy = lunesDe(hoyMs()) + ((new Date(hoyMs()).getUTCDay() + 6) % 7) * DIA;
+      var trh = nuevo("tr");
+      trh.appendChild(nuevo("th", "ag-th-persona", "Persona"));
+      dat.dias.forEach(function (d, k) {
+        var th = nuevo("th", "ag-th-dia" + (d === hoy ? " hoy" : "") + (k >= 5 ? " finde" : ""), DIAS_SEMANA[k]);
+        th.appendChild(nuevo("small", "", String(new Date(d).getUTCDate())));
+        trh.appendChild(th);
+      });
+      var thead = nuevo("thead"); thead.appendChild(trh); t.appendChild(thead);
+      var tb = nuevo("tbody");
+      puestosAgenda().forEach(function (pu) {
+        var del = dat.filas.filter(function (f) { return (f.r.puesto || "Sin puesto") === pu; });
+        if (!del.length) return;
+        var tg = nuevo("tr", "ag-grupo"); var tdg = nuevo("td", "", pu + " (" + del.length + ")"); tdg.colSpan = 8; tg.appendChild(tdg); tb.appendChild(tg);
+        del.forEach(function (f) {
+          var tr = nuevo("tr");
+          tr.appendChild(nuevo("td", "ag-persona", f.r.nombre));
+          var k = 0;
+          while (k < 7) {   // junta los días seguidos con los mismos proyectos en una sola barra
+            var j = k; while (j + 1 < 7 && mismaLista(f.porDia[j + 1], f.porDia[k])) j++;
+            var td = nuevo("td", "ag-dias"); td.colSpan = j - k + 1;
+            var ps = f.porDia[k];
+            if (!ps.length) td.appendChild(libreAgenda());
+            else {
+              if (ps.length > 1) { td.classList.add("ag-choque"); td.title = "Choque: " + ps.length + " proyectos el mismo día"; }
+              ps.forEach(function (p) { td.appendChild(barraAgenda(p, dat.colores[claveDe(p)], ps.length > 1)); });
+            }
+            tr.appendChild(td);
+            k = j + 1;
+          }
+          tb.appendChild(tr);
+        });
+      });
+      t.appendChild(tb); marco.appendChild(t); caja.appendChild(marco);
+
+      // En celular: una tarjeta por persona con sus 7 días
+      var movil = nuevo("div", "ag-movil");
+      dat.filas.forEach(function (f) {
+        var c = nuevo("div", "ag-movil-persona");
+        var h = nuevo("div", "ag-movil-nombre", f.r.nombre);
+        if (f.r.puesto) h.appendChild(nuevo("small", "", " " + f.r.puesto));
+        c.appendChild(h);
+        var fila = nuevo("div", "ag-movil-dias");
+        f.porDia.forEach(function (ps, k) {
+          var d = nuevo("div", "ag-movil-dia");
+          var cel;
+          if (!ps.length) cel = nuevo("div", "ag-movil-celda libre", "LIBRE");
+          else {
+            cel = nuevo("button", "ag-movil-celda" + (ps.length > 1 ? " choque" : ""), ps.length > 1 ? "⚠ " + ps.length : claveDe(ps[0]).slice(-4));
+            cel.type = "button"; cel.style.setProperty("--color", dat.colores[claveDe(ps[0])]);
+            cel.title = ps.map(titulosProyecto).join("\n\n");
+            cel.onclick = function () { abrirHoja(ps[0]); };
+          }
+          d.appendChild(cel); d.appendChild(nuevo("span", "", DIAS_SEMANA[k]));
+          fila.appendChild(d);
+        });
+        c.appendChild(fila);
+        var usados = []; f.porDia.forEach(function (ps) { ps.forEach(function (p) { if (usados.indexOf(p) === -1) usados.push(p); }); });
+        usados.forEach(function (p) {
+          var l = nuevo("div", "ag-movil-proy"); l.style.setProperty("--color", dat.colores[claveDe(p)]);
+          l.textContent = textoProyecto(p) + " — " + (p.nombre || "");
+          c.appendChild(l);
+        });
+        movil.appendChild(c);
+      });
+      caja.appendChild(movil);
+    }
+
+    // Vista «Varias semanas»: persona × semana, con choques y % de ocupación
+    function dibujarAgendaSemanas(caja, dat) {
+      var marco = nuevo("div", "ag-marco ag-marco-semanas");
+      var t = nuevo("table", "ag-tabla ag-tabla-semanas");
+      var hoyL = lunesDe(hoyMs());
+      var trh = nuevo("tr");
+      trh.appendChild(nuevo("th", "ag-th-persona", "Persona"));
+      for (var s = 0; s < AGENDA_SEMANAS; s++) {
+        var l = agenda.lunes + s * 7 * DIA;
+        var th = nuevo("th", "ag-th-dia" + (l === hoyL ? " hoy" : ""), "Sem " + semanaDelAnio(l));
+        th.appendChild(nuevo("small", "", fechaCorta(l) + " – " + fechaCorta(l + 6 * DIA)));
+        trh.appendChild(th);
+      }
+      trh.appendChild(nuevo("th", "ag-th-ocupacion", "Ocupación"));
+      var thead = nuevo("thead"); thead.appendChild(trh); t.appendChild(thead);
+      var tb = nuevo("tbody");
+      var libresSemana = [];
+      for (s = 0; s < AGENDA_SEMANAS; s++) libresSemana.push(0);
+      dat.filas.forEach(function (f) {
+        var tr = nuevo("tr"), ocupadas = 0;
+        var tdp = nuevo("td", "ag-persona", f.r.nombre);
+        if (f.r.puesto) tdp.appendChild(nuevo("small", "", f.r.puesto));
+        tr.appendChild(tdp);
+        for (var s = 0; s < AGENDA_SEMANAS; s++) {
+          var dias = f.porDia.slice(s * 7, s * 7 + 7), ps = [];
+          dias.forEach(function (l) { l.forEach(function (p) { if (ps.indexOf(p) === -1) ps.push(p); }); });
+          var choque = dias.some(function (l) { return l.length > 1; });
+          var td = nuevo("td", "ag-semana");
+          if (!ps.length) { td.appendChild(libreAgenda()); libresSemana[s]++; }
+          else {
+            ocupadas++;
+            if (choque) {
+              var c = nuevo("div", "ag-celda-choque");
+              c.appendChild(nuevo("b", "", "⚠ " + ps.map(claveDe).join(" + ")));
+              c.appendChild(nuevo("span", "", "Dos proyectos el mismo día"));
+              c.title = ps.map(titulosProyecto).join("\n\n");
+              td.appendChild(c);
+            } else ps.forEach(function (p) { td.appendChild(barraAgenda(p, dat.colores[claveDe(p)], true)); });
+          }
+          tr.appendChild(td);
+        }
+        var pct = Math.round(ocupadas / AGENDA_SEMANAS * 100);
+        var tdo = nuevo("td", "ag-ocupacion");
+        tdo.appendChild(nuevo("b", "", pct + "%"));
+        var barra = nuevo("div", "ag-ocupacion-barra"); var relleno = nuevo("i"); relleno.style.width = pct + "%"; barra.appendChild(relleno);
+        tdo.appendChild(barra);
+        tdo.title = ocupadas + " de " + AGENDA_SEMANAS + " semanas con proyecto";
+        tr.appendChild(tdo);
+        tb.appendChild(tr);
+      });
+      var tot = nuevo("tr", "ag-total");
+      var tdt = nuevo("td", "ag-persona", "Disponibles"); tdt.appendChild(nuevo("small", "", "por semana")); tot.appendChild(tdt);
+      libresSemana.forEach(function (n) { tot.appendChild(nuevo("td", "", n + " / " + dat.filas.length)); });
+      tot.appendChild(nuevo("td", ""));
+      tb.appendChild(tot);
+      t.appendChild(tb); marco.appendChild(t); caja.appendChild(marco);
+    }
+
+    // Exportar lo que se ve a Excel (una columna por día o por semana)
+    function exportarAgenda(dat) {
+      var semana = agenda.modo === "semana", filas = [];
+      var cab = ["Persona", "Puesto"];
+      if (semana) dat.dias.forEach(function (d, k) { cab.push(DIAS_SEMANA[k] + " " + fechaCorta(d)); });
+      else for (var s = 0; s < AGENDA_SEMANAS; s++) cab.push("Semana " + fechaCorta(agenda.lunes + s * 7 * DIA) + " – " + fechaCorta(agenda.lunes + (s * 7 + 6) * DIA));
+      filas.push(cab);
+      dat.filas.forEach(function (f) {
+        var fila = [f.r.nombre, f.r.puesto || ""];
+        var grupos = semana ? f.porDia.map(function (ps) { return ps; }) : [];
+        if (!semana) for (var s = 0; s < AGENDA_SEMANAS; s++) {
+          var ps = []; f.porDia.slice(s * 7, s * 7 + 7).forEach(function (l) { l.forEach(function (p) { if (ps.indexOf(p) === -1) ps.push(p); }); });
+          grupos.push(ps);
+        }
+        grupos.forEach(function (ps) {
+          fila.push(ps.length ? ps.map(function (p) { return textoProyecto(p) + " — " + (p.nombre || ""); }).join(" + ") : TEXTO_DISPONIBLE);
+        });
+        filas.push(fila);
+      });
+      var hoja = XLSX.utils.aoa_to_sheet(filas);
+      hoja["!cols"] = cab.map(function (c, i) { return { wch: i === 0 ? 28 : i === 1 ? 18 : 34 }; });
+      var libro = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(libro, hoja, "Agenda");
+      var l = new Date(agenda.lunes);
+      XLSX.writeFile(libro, "agenda-cuadrillas-" + l.getUTCFullYear() + "-" + ("0" + (l.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + l.getUTCDate()).slice(-2) + ".xlsx");
     }
 
     // ===== Ver Embudo en Tabla (reporte) =====
@@ -2198,7 +2525,7 @@
     }
 
     // ¿El proyecto pasa los filtros? (se puede saltar una columna: así cada lista muestra lo que queda con los demás filtros)
-    function pasaFiltros(p, cols, salvo) {
+    function pasaFiltrosTabla(p, cols, salvo) {
       if (tabla.busqueda) {
         var q = normalizar(tabla.busqueda).replace(/_/g, " ");
         var todo = normalizar(cols.map(function (c) { return c.valor(p); }).join(" ")).replace(/_/g, " ");
@@ -2212,7 +2539,7 @@
       });
     }
     function filasTabla(cols) {
-      var filas = proyectos.filter(function (p) { return pasaFiltros(p, cols); });
+      var filas = proyectos.filter(function (p) { return pasaFiltrosTabla(p, cols); });
       var o = tabla.orden;
       var col = o && cols.filter(function (c) { return c.id === o.id; })[0];
       if (col) {
@@ -2264,7 +2591,7 @@
         if (nota) k.appendChild(nuevo("div", "fases-kpi-nota", nota));
         kpis.appendChild(k);
       }
-      kpi(String(filas.length), "de " + proyectos.length, "Proyectos en la tabla", hayFiltros() ? "Con los filtros elegidos" : "Sin filtros");
+      kpi(String(filas.length), "de " + proyectos.length, "Proyectos en la tabla", hayFiltrosTabla() ? "Con los filtros elegidos" : "Sin filtros");
       var clientes = {}; filas.forEach(function (p) { if (p.cliente) clientes[p.cliente] = 1; });
       kpi(String(Object.keys(clientes).length), "", "Clientes", "Distintos en la tabla", "#7A6FE0");
       if (semaforoActivo()) {
@@ -2342,7 +2669,7 @@
         var chipB = nuevo("span", "tt-chip"); chipB.appendChild(nuevo("b", "", "Búsqueda: ")); chipB.appendChild(nuevo("span", "", tabla.busqueda));
         chips.appendChild(chipB);
       }
-      if (hayFiltros()) {
+      if (hayFiltrosTabla()) {
         var limpiar = nuevo("button", "tt-limpiar", "Quitar todos los filtros"); limpiar.type = "button";
         limpiar.onclick = function () { tabla.filtros = {}; tabla.busqueda = ""; dibujarTabla(); };
         chips.appendChild(limpiar);
@@ -2402,7 +2729,7 @@
       caja.appendChild(nuevo("div", "tt-pie", "Mostrando " + filas.length + " de " + proyectos.length + " proyectos · " +
         visibles.length + " de " + cols.length + " columnas · Solo consulta: para cambiar un dato, abre la ficha del proyecto en el embudo."));
     }
-    function hayFiltros() { return !!tabla.busqueda || Object.keys(tabla.filtros).length > 0; }
+    function hayFiltrosTabla() { return !!tabla.busqueda || Object.keys(tabla.filtros).length > 0; }
 
     // Ventanita de filtro de una columna (como el filtro de Excel): ordenar, buscar y marcar los valores que se quieren ver
     function menuFiltro(ancla, c, cols) {
@@ -2434,7 +2761,7 @@
       // Valores posibles (con lo que dejan los demás filtros) y cuántos proyectos tiene cada uno
       var cuenta = {}, llaves = {};
       proyectos.forEach(function (p) {
-        if (!pasaFiltros(p, cols, c.id)) return;
+        if (!pasaFiltrosTabla(p, cols, c.id)) return;
         var v = c.valor(p);
         cuenta[v] = (cuenta[v] || 0) + 1;
         if (c.llave && !(v in llaves)) llaves[v] = c.llave(p);
