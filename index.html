@@ -19,10 +19,6 @@
       var menu = null;
       try { menu = localStorage.getItem("embudo_menu_modo"); } catch (e) {}
       document.documentElement.setAttribute("data-menu", menu === "oculto" || menu === "raton" ? menu : "fijo");
-      // PROPUESTA (temporal): cómo se ve el submenú de Reportes. ?reportes=a (dentro del menú),
-      // ?reportes=b (panel que sale a la derecha del menú) o ?reportes=c (pantalla de reportes a la derecha)
-      var v = (location.search.match(/[?&]reportes=([abc])/) || [])[1] || "a";
-      document.documentElement.setAttribute("data-reportes", v);
     })();
   </script>
 </head>
@@ -67,11 +63,6 @@
         <span>Parámetros</span></button></li>
     </ul>
   </nav>
-  <!-- Propuesta B: la lista de reportes sale en un panel a la derecha del menú -->
-  <div class="panel-reportes" id="panelReportes" hidden role="menu" aria-label="Reportes">
-    <div class="panel-reportes-titulo">Reportes</div>
-    <ul id="listaPanelReportes"></ul>
-  </div>
   <div class="fondo-menu" id="fondoMenu"></div>
   <!-- Franja delgada en el borde izquierdo: al pasar el mouse por aquí aparece el menú (modo «Con el mouse») -->
   <div class="borde-menu" id="bordeMenu" title="Pasa el mouse aquí para ver el menú"></div>
@@ -224,15 +215,10 @@
     <iframe id="marcoAvance" title="Avance diario de obra"></iframe>
   </section>
   <!-- ===== Reportes (opción del menú) =====
-       «listado» = tarjetas con todos los reportes (propuesta C); «construccion» = el reporte elegido (por ahora, En construcción) -->
+       Muestra el reporte elegido en el submenú (por ahora, el aviso «En construcción») -->
   <section class="vista-reportes" id="vistaReportes" hidden>
-    <div class="reportes-listado" id="reportesListado">
-      <h2>Reportes</h2>
-      <p class="reportes-ayuda">Elige el reporte que quieres generar.</p>
-      <div class="reportes-tarjetas" id="tarjetasReportes"></div>
-    </div>
-    <div class="reporte-construccion" id="reporteConstruccion" hidden>
-      <button type="button" class="hoja-boton" id="reporteVolver">← Volver</button>
+    <div class="reporte-construccion" id="reporteConstruccion">
+      <button type="button" class="hoja-boton" id="reporteVolver">← Volver al embudo</button>
       <div class="construccion-caja">
         <svg class="construccion-icono" viewBox="0 0 120 120" aria-hidden="true">
           <rect x="8" y="98" width="104" height="8" rx="3" fill="#5b6475"/>
@@ -2005,81 +1991,32 @@
         icono: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>' }
     ];
     var reporteActual = null;
-    function varianteReportes() { return document.documentElement.getAttribute("data-reportes") || "a"; }
     function reportesAbierto() { return document.body.classList.contains("viendo-reportes"); }
     function iconoReporte(r) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + r.icono + '</svg>';
     }
-    // Propuesta B en computadora con el menú fijo: panel a la derecha. En celular o con el menú flotante, se ve como la A.
-    function usarPanelReportes() { return varianteReportes() === "b" && !menuFlotante(); }
+    // Arma la lista de reportes dentro del menú; al tocar «Reportes» se despliega o se recoge
     function prepararReportes() {
       var sub = document.getElementById("submenuReportes");
-      var panel = document.getElementById("listaPanelReportes");
-      var tarjetas = document.getElementById("tarjetasReportes");
       REPORTES.forEach(function (r) {
-        [sub, panel].forEach(function (lista) {
-          var li = document.createElement("li");
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "menu-subopcion"; b.dataset.reporte = r.id; b.title = r.nombre;
-          b.innerHTML = iconoReporte(r) + "<span></span>";
-          b.querySelector("span").textContent = r.nombre;
-          b.onclick = function () { cerrarPanelReportes(); if (menuFlotante()) cerrarMenuCelular(); abrirReporte(r.id); };
-          li.appendChild(b); lista.appendChild(li);
-        });
-        var t = document.createElement("button");
-        t.type = "button"; t.className = "tarjeta-reporte"; t.dataset.reporte = r.id;
-        t.innerHTML = '<span class="tarjeta-reporte-icono">' + iconoReporte(r) + '</span><span class="tarjeta-reporte-nombre"></span><span class="tarjeta-reporte-desc"></span><span class="tarjeta-reporte-ir">Generar →</span>';
-        t.querySelector(".tarjeta-reporte-nombre").textContent = r.nombre;
-        t.querySelector(".tarjeta-reporte-desc").textContent = r.descripcion;
-        t.onclick = function () { abrirReporte(r.id); };
-        tarjetas.appendChild(t);
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "menu-subopcion"; b.dataset.reporte = r.id; b.title = r.nombre;
+        b.innerHTML = iconoReporte(r) + "<span></span>";
+        b.querySelector("span").textContent = r.nombre;
+        b.onclick = function () { if (menuFlotante()) cerrarMenuCelular(); abrirReporte(r.id); };
+        li.appendChild(b); sub.appendChild(li);
       });
       var boton = document.getElementById("menuReportes");
       boton.onclick = function () {
-        var v = varianteReportes();
-        if (v === "c") { if (menuFlotante()) cerrarMenuCelular(); abrirReporte(null); return; }
-        if (usarPanelReportes()) {
-          if (document.getElementById("panelReportes").hidden) abrirPanelReportes(); else cerrarPanelReportes();
-          return;
-        }
-        // A: la lista se despliega dentro del menú, debajo de «Reportes»
-        var abierto = sub.hidden;
-        sub.hidden = !abierto;
-        boton.setAttribute("aria-expanded", String(abierto));
-        document.getElementById("grupoReportes").classList.toggle("desplegado", abierto);
+        var abrir = sub.hidden;
+        sub.hidden = !abrir;
+        boton.setAttribute("aria-expanded", String(abrir));
+        document.getElementById("grupoReportes").classList.toggle("desplegado", abrir);
       };
-      document.getElementById("reporteVolver").onclick = function () {
-        if (varianteReportes() === "c") abrirReporte(null);
-        else { cerrarReportes(); window.scrollTo(0, 0); }
-      };
-      // El panel (B) se cierra al hacer clic fuera de él o con Esc
-      document.addEventListener("click", function (e) {
-        var panelEl = document.getElementById("panelReportes");
-        if (panelEl.hidden) return;
-        if (panelEl.contains(e.target) || boton.contains(e.target)) return;
-        cerrarPanelReportes();
-      });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarPanelReportes(); });
-      window.addEventListener("resize", cerrarPanelReportes);
+      document.getElementById("reporteVolver").onclick = function () { cerrarReportes(); window.scrollTo(0, 0); };
     }
-    function abrirPanelReportes() {
-      var panel = document.getElementById("panelReportes");
-      var menu = document.getElementById("menuLateral").getBoundingClientRect();
-      var op = document.getElementById("menuReportes").getBoundingClientRect();
-      panel.style.left = (menu.right + 8) + "px";
-      panel.style.top = Math.max(8, op.top - 10) + "px";
-      panel.hidden = false;
-      document.getElementById("menuReportes").setAttribute("aria-expanded", "true");
-      document.getElementById("grupoReportes").classList.add("desplegado");
-    }
-    function cerrarPanelReportes() {
-      var panel = document.getElementById("panelReportes");
-      if (panel.hidden) return;
-      panel.hidden = true;
-      document.getElementById("menuReportes").setAttribute("aria-expanded", "false");
-      document.getElementById("grupoReportes").classList.remove("desplegado");
-    }
-    // Abre la pantalla de Reportes: con id, el reporte elegido; sin id, la lista de tarjetas (propuesta C)
+    // Abre el reporte elegido en lugar del embudo
     function abrirReporte(id) {
       if (avanceAbierto() && avanceConCambios()) { salirDeAvance(function () { abrirReporte(id); }); return; }
       if (hojaAbierta()) {
@@ -2088,16 +2025,14 @@
       }
       cerrarAvance();
       document.getElementById("fondoPanel").classList.remove("abierto");
-      var r = REPORTES.filter(function (x) { return x.id === id; })[0] || null;
-      reporteActual = r ? r.id : null;
+      var r = REPORTES.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      reporteActual = r.id;
       document.body.classList.add("viendo-reportes");
       document.getElementById("vistaReportes").hidden = false;
-      document.getElementById("reportesListado").hidden = !!r;
-      document.getElementById("reporteConstruccion").hidden = !r;
-      document.getElementById("reporteVolver").textContent = varianteReportes() === "c" ? "← Ver todos los reportes" : "← Volver al embudo";
-      if (r) document.getElementById("reporteNombre").textContent = r.nombre;
+      document.getElementById("reporteNombre").textContent = r.nombre;
       marcarMenuReportes();
-      document.querySelector(".encabezado p").textContent = r ? "Reporte: " + r.nombre : "Reportes del embudo";
+      document.querySelector(".encabezado p").textContent = "Reporte: " + r.nombre;
       window.scrollTo(0, 0);
     }
     function cerrarReportes() {

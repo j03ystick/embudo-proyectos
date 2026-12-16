@@ -1507,15 +1507,12 @@ body.viendo-avance #fondoPanel { display: none !important; }
 
 /* ===================================================================
    Reportes (opción del menú con su lista de reportes)
-   Propuestas: data-reportes="a" (dentro del menú), "b" (panel a la derecha del menú), "c" (pantalla de reportes)
    =================================================================== */
 .menu-opcion .flecha-sub { width: 16px; height: 16px; margin-left: auto; opacity: .7; transition: transform .2s; }
 .menu-grupo.desplegado > .menu-opcion .flecha-sub { transform: rotate(90deg); }
-:root[data-reportes="b"] .menu-grupo.desplegado > .menu-opcion .flecha-sub { transform: none; }
-:root[data-reportes="c"] .menu-opcion .flecha-sub { display: none; }
 body.menu-encogido .menu-opcion .flecha-sub { display: none; }
 
-/* A: lista dentro del menú, con sangría y una línea guía a la izquierda */
+/* Lista de reportes dentro del menú, con sangría y una línea guía a la izquierda */
 .submenu { list-style: none; margin: 4px 0 4px 21px; padding: 0 0 0 10px; border-left: 2px solid var(--borde); display: flex; flex-direction: column; gap: 2px; }
 .submenu[hidden] { display: none; }
 .menu-subopcion {
@@ -1538,54 +1535,13 @@ body.menu-encogido .menu-subopcion { justify-content: center; padding: 8px 0; }
 :root[data-menu="raton"] body.menu-encogido .menu-subopcion span { display: inline; }
 @media (max-width: 900px) { body.menu-encogido .menu-subopcion span { display: inline; } body.menu-encogido .menu-subopcion { justify-content: flex-start; padding: 8px 10px; } }
 
-/* B: panel que sale a la derecha del menú */
-.panel-reportes {
-  position: fixed; z-index: 40; width: 290px;
-  background: var(--tarjeta); color: var(--texto);
-  border: 1px solid var(--borde); border-radius: 14px;
-  box-shadow: 0 18px 40px rgba(10, 20, 40, .22);
-  padding: 12px 10px;
-  animation: entraPanelReportes .16s ease-out;
-}
-.panel-reportes[hidden] { display: none; }
-.panel-reportes::before {   /* piquito que apunta a «Reportes» */
-  content: ""; position: absolute; left: -7px; top: 24px; width: 12px; height: 12px;
-  background: var(--tarjeta); border-left: 1px solid var(--borde); border-bottom: 1px solid var(--borde);
-  transform: rotate(45deg);
-}
-.panel-reportes-titulo { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); padding: 0 10px 8px; }
-.panel-reportes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.panel-reportes .menu-subopcion { font-size: 14px; color: var(--texto); padding: 10px; }
-.panel-reportes .menu-subopcion svg { width: 20px; height: 20px; color: var(--acento); }
-@keyframes entraPanelReportes { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-
 /* Pantalla de Reportes (ocupa el lugar del embudo) */
 body.viendo-reportes #principal,
 body.viendo-reportes #hoja,
 body.viendo-reportes #fondoPanel,
 body.viendo-reportes #vistaAvance { display: none !important; }
 .vista-reportes { padding: 24px; max-width: 1100px; margin: 0 auto; }
-.reportes-listado h2 { margin: 0 0 4px; font-size: 22px; }
-.reportes-ayuda { margin: 0 0 18px; color: var(--texto-suave); }
-/* C: tarjetas con cada reporte */
-.reportes-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-.tarjeta-reporte {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  padding: 18px; border-radius: 14px; border: 1px solid var(--borde);
-  background: var(--tarjeta); color: var(--texto); text-align: left;
-  font-family: inherit; cursor: pointer;
-  transition: transform .15s, box-shadow .15s, border-color .15s;
-}
-.tarjeta-reporte:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(10, 20, 40, .12); border-color: var(--acento); }
-.tarjeta-reporte:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-.tarjeta-reporte-icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--acento) 14%, transparent); color: var(--acento); }
-.tarjeta-reporte-icono svg { width: 24px; height: 24px; }
-.tarjeta-reporte-nombre { font-size: 16px; font-weight: 600; }
-.tarjeta-reporte-desc { font-size: 13.5px; color: var(--texto-suave); line-height: 1.4; flex: 1; }
-.tarjeta-reporte-ir { font-size: 13px; font-weight: 600; color: var(--acento); }
-
 /* Aviso «En construcción» */
-.reporte-construccion[hidden], .reportes-listado[hidden] { display: none; }
 .construccion-caja {
   margin: 28px auto 0; max-width: 520px; text-align: center;
   padding: 36px 24px 32px; border-radius: 18px;
