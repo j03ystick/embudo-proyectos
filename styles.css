@@ -1965,3 +1965,122 @@ body.viendo-reportes #vistaAvance { display: none !important; }
   body.viendo-reportes .tt-reparto, body.viendo-reportes .tt-kpis .fases-kpi { padding: 10px 14px; }
   body.viendo-reportes .reporte-tabla * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ===== Reporte «Agenda de la semana» (cuadrillas) ===== */
+.reporte-agenda[hidden] { display: none !important; }
+.vista-reportes:has(.reporte-agenda:not([hidden])) { max-width: 1500px; }
+.ag-hero::after { border-radius: 22px; width: 200px; height: 200px; right: -30px; top: -50px; transform: rotate(-10deg); }
+.ag-barra-control { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0; }
+.ag-modos { display: inline-flex; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 3px; }
+.ag-modos button {
+  border: 0; background: transparent; color: var(--texto-suave); font: inherit; font-size: 14px; font-weight: 600;
+  padding: 7px 14px; border-radius: 9px; cursor: pointer;
+}
+.ag-modos button.activo { background: var(--activo-fondo); color: var(--activo-texto); }
+.ag-nav { display: inline-flex; align-items: center; gap: 6px; }
+.ag-flecha, .ag-hoy, .ag-select, .ag-buscar {
+  border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font: inherit; font-size: 14px;
+  border-radius: 10px; padding: 7px 12px; cursor: pointer;
+}
+.ag-flecha { font-size: 18px; line-height: 1; padding: 6px 12px; font-weight: 700; }
+.ag-flecha:hover, .ag-hoy:hover { border-color: var(--acento); color: var(--acento); }
+.ag-rango { font-weight: 700; padding: 7px 12px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; white-space: nowrap; }
+.ag-select { cursor: pointer; }
+.ag-buscar { cursor: text; flex: 1 1 200px; min-width: 160px; max-width: 320px; margin-left: auto; }
+.ag-vacio { margin-top: 16px; }
+
+.ag-marco { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra); overflow-x: auto; }
+.ag-tabla { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 900px; table-layout: fixed; }
+.ag-tabla th, .ag-tabla td { border-bottom: 1px solid var(--borde); text-align: left; }
+.ag-tabla thead th {
+  position: sticky; top: 0; z-index: 2; background: var(--tarjeta-suave); color: var(--texto-suave);
+  font-size: 12px; font-weight: 700; padding: 9px 6px;
+}
+.ag-th-persona { width: 230px; padding-left: 14px !important; }
+.ag-th-dia { text-align: center !important; }
+.ag-th-dia small { display: block; font-size: 17px; color: var(--texto); font-weight: 700; margin-top: 1px; }
+.ag-tabla-semanas .ag-th-dia small { font-size: 12.5px; font-weight: 600; }
+.ag-th-dia.finde { background: color-mix(in srgb, var(--tarjeta-suave) 70%, var(--borde)); }
+.ag-th-dia.hoy, .ag-th-dia.hoy small { color: var(--acento); }
+.ag-th-ocupacion { width: 120px; }
+.ag-grupo td {
+  background: var(--tarjeta-suave); color: var(--texto-suave); font-size: 11px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; padding: 6px 14px;
+}
+.ag-persona { padding: 8px 14px; font-weight: 700; position: sticky; left: 0; background: var(--tarjeta); z-index: 1; }
+.ag-persona small { display: block; font-weight: 500; font-size: 12px; color: var(--texto-suave); }
+.ag-dias, .ag-semana { padding: 5px 3px; vertical-align: middle; }
+.ag-dias > * + *, .ag-semana > * + * { margin-top: 3px; }
+.ag-barra {
+  display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 38px; text-align: left;
+  border: 0; border-radius: 8px; padding: 4px 10px; color: #fff; background: var(--color); cursor: pointer; font-family: inherit;
+  overflow: hidden;
+}
+.ag-barra b, .ag-barra span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-barra b { font-size: 12.5px; }
+.ag-barra span { font-size: 11px; opacity: .92; }
+.ag-barra:hover { filter: brightness(1.08); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color) 35%, transparent); }
+.ag-barra.sin-fechas, .ag-muestra.rayas {
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px);
+}
+.ag-tabla-semanas .ag-barra { align-items: center; text-align: center; }
+.ag-libre {
+  min-height: 38px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 6px;
+  border: 1.5px dashed var(--concluido-borde); background: color-mix(in srgb, var(--concluido-fondo) 45%, var(--tarjeta));
+  color: var(--concluido-fuerte); border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: .02em; line-height: 1.15;
+}
+:root[data-tema="oscuro"] .ag-libre { color: #7fd8a3; background: color-mix(in srgb, var(--concluido-fondo) 55%, var(--tarjeta)); }
+.ag-choque { background: color-mix(in srgb, #D9534F 12%, var(--tarjeta)); box-shadow: inset 0 0 0 2px #D9534F; border-radius: 8px; }
+.ag-celda-choque {
+  min-height: 38px; border-radius: 8px; background: #D9534F; color: #fff; padding: 4px 8px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.ag-celda-choque b { font-size: 12px; } .ag-celda-choque span { font-size: 10.5px; opacity: .92; }
+.ag-ocupacion { padding: 6px 12px; }
+.ag-ocupacion b { font-size: 13px; }
+.ag-ocupacion-barra { height: 6px; border-radius: 3px; background: var(--borde); margin-top: 4px; overflow: hidden; }
+.ag-ocupacion-barra i { display: block; height: 100%; background: var(--acento); }
+.ag-total td { text-align: center; font-weight: 800; font-size: 16px; color: var(--concluido-fuerte); padding: 8px 4px; background: var(--tarjeta-suave); }
+:root[data-tema="oscuro"] .ag-total td { color: #7fd8a3; }
+.ag-total td.ag-persona { text-align: left; color: var(--texto); font-size: 14px; background: var(--tarjeta-suave); }
+.ag-leyenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 2px 4px; font-size: 12.5px; color: var(--texto-suave); align-items: center; }
+.ag-muestra { display: inline-block; width: 15px; height: 15px; border-radius: 4px; vertical-align: -3px; margin-right: 5px; }
+.ag-muestra.rayas { background-color: #6B7A8F; }
+.ag-muestra.libre { border: 1.5px dashed var(--concluido-borde); background: var(--concluido-fondo); }
+.ag-muestra.choque { background: #D9534F; }
+
+/* En celular: tarjetas por persona en lugar de la tabla de la semana */
+.ag-movil { display: none; }
+@media (max-width: 700px) {
+  .ag-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ag-buscar { max-width: none; margin-left: 0; flex-basis: 100%; }
+  .ag-modos { width: 100%; } .ag-modos button { flex: 1; }
+  .ag-nav { width: 100%; } .ag-rango { flex: 1; text-align: center; font-size: 13px; padding: 7px 6px; white-space: normal; }
+  .ag-select { flex: 1; }
+  .ag-marco:not(.ag-marco-semanas) { display: none; }
+  .ag-movil { display: block; }
+  .ag-movil-persona { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .ag-movil-nombre { font-weight: 700; } .ag-movil-nombre small { font-weight: 500; color: var(--texto-suave); }
+  .ag-movil-dias { display: flex; gap: 3px; margin-top: 7px; }
+  .ag-movil-dia { flex: 1; min-width: 0; text-align: center; font-size: 10px; color: var(--texto-suave); }
+  .ag-movil-celda {
+    height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; border: 0; width: 100%;
+    font: inherit; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--color); padding: 0; margin-bottom: 2px;
+  }
+  .ag-movil-celda.libre { background: color-mix(in srgb, var(--concluido-fondo) 45%, var(--tarjeta)); border: 1.5px dashed var(--concluido-borde); color: var(--concluido-fuerte); font-size: 9px; }
+  .ag-movil-celda.choque { background: #D9534F; }
+  .ag-movil-proy { font-size: 12px; margin-top: 5px; color: var(--texto-suave); padding-left: 14px; position: relative; }
+  .ag-movil-proy::before { content: ""; position: absolute; left: 0; top: 3px; width: 9px; height: 9px; border-radius: 3px; background: var(--color); }
+  .ag-th-persona { width: 150px; }
+  .ag-tabla-semanas { min-width: 760px; }
+}
+
+@media print {
+  body.viendo-reportes .ag-barra-control, body.viendo-reportes .ag-movil { display: none !important; }
+  body.viendo-reportes .ag-marco { display: block !important; max-height: none; overflow: visible; box-shadow: none; }
+  body.viendo-reportes .ag-tabla { min-width: 0; font-size: 10.5px; }
+  body.viendo-reportes .ag-tabla thead th, body.viendo-reportes .ag-persona { position: static; }
+  body.viendo-reportes .ag-tabla tr { break-inside: avoid; }
+  body.viendo-reportes .ag-hero { padding: 14px 18px; }
+  body.viendo-reportes .reporte-agenda * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
