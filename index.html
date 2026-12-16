@@ -233,6 +233,8 @@
     </div>
     <!-- Reporte «Track de tiempo entre fases»: se arma en el código (dibujarFases) con los folios elegidos -->
     <div class="reporte-fases" id="reporteFases" hidden></div>
+    <!-- Reporte «Ver Embudo en Tabla»: solo consulta; se arma en el código (dibujarTabla) -->
+    <div class="reporte-tabla" id="reporteTabla" hidden></div>
   </section>
   <!-- Antes de abrir el Track de tiempo entre fases se pregunta de qué folios se quiere ver -->
   <div class="fondo-elegir" id="fondoElegirFolios">
@@ -2068,9 +2070,11 @@
       document.getElementById("vistaReportes").hidden = false;
       document.getElementById("reporteNombre").textContent = r.nombre;
       // Los reportes ya construidos se muestran en lugar del aviso «En construcción»
-      var esFases = r.id === "fases";
-      document.getElementById("reporteConstruccion").hidden = esFases;
+      var esFases = r.id === "fases", esTabla = r.id === "tabla";
+      document.getElementById("reporteConstruccion").hidden = esFases || esTabla;
       document.getElementById("reporteFases").hidden = !esFases;
+      document.getElementById("reporteTabla").hidden = !esTabla;
+      if (esTabla) dibujarTabla();
       if (esFases) { if (fases.folios) dibujarFases(); else document.getElementById("reporteFases").innerHTML = ""; abrirElegirFolios(); }
       marcarMenuReportes();
       document.querySelector(".encabezado p").textContent = "Reporte: " + r.nombre;
@@ -2082,6 +2086,7 @@
       document.body.classList.remove("viendo-reportes");
       document.getElementById("vistaReportes").hidden = true;
       cerrarElegirFolios();
+      cerrarMenuTabla();
       marcarMenuReportes();
       document.getElementById("menuEmbudo").classList.toggle("activa", !avanceAbierto());
       document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
@@ -2096,6 +2101,482 @@
       document.querySelectorAll(".menu-subopcion").forEach(function (b) {
         b.classList.toggle("activa", abierto && b.dataset.reporte === reporteActual);
       });
+    }
+
+    // ===== Ver Embudo en Tabla (reporte) =====
+    // Solo consulta: muestra los proyectos del Excel en una tabla, con filtros por columna (como en Excel),
+    // búsqueda, orden por columna, columnas que se pueden esconder, exportar lo filtrado a Excel e imprimir / PDF.
+    var tabla = { filtros: {}, busqueda: "", orden: null, ocultas: {}, menu: null };
+
+    // Columnas de la tabla: las del Excel (sin el id interno) en el orden de la hoja de detalle, las notas al final,
+    // más la Zona (sale de la ciudad), el Semáforo y el Avance (si están prendidos en Parámetros).
+    function columnasTabla() {
+      var cs = Object.keys(NOMBRES_CAMPO).filter(function (c) { return c !== "id" && !(c === "semaforo" && semaforoActivo()); });
+      if (cs.indexOf("nombre") === -1) cs.unshift("nombre");
+      if (cs.indexOf("zona") === -1 && cs.indexOf("ciudad") !== -1) cs.push("zona");
+      cs.sort(function (a, b) {
+        var na = NOTAS.indexOf(a) !== -1, nb = NOTAS.indexOf(b) !== -1;
+        var pa = ORDEN_DETALLE.indexOf(a), pb = ORDEN_DETALLE.indexOf(b);
+        return (na - nb) || ((pa === -1 ? 50 : pa) - (pb === -1 ? 50 : pb)) || (cs.indexOf(a) - cs.indexOf(b));
+      });
+      var cols = cs.map(columnaTabla);
+      var iEtapa = cs.indexOf("etapa");
+      if (semaforoActivo()) cols.splice(iEtapa === -1 ? cols.length : iEtapa + 1, 0, columnaSemaforo());
+      if (mostrarAvance()) cols.splice(cols.length - cs.filter(function (c) { return NOTAS.indexOf(c) !== -1; }).length, 0, columnaAvance());
+      return cols;
+    }
+    // Cada columna sabe: su título, el valor por el que se filtra, la llave para ordenar y cómo se pinta su celda
+    function columnaTabla(c) {
+      var col = { id: c, titulo: nombreCampo(c), tipo: "texto" };
+      col.valor = function (p) { return (p[c] || "").toString().split("\n")[0]; };
+      if (NOTAS.indexOf(c) !== -1) { col.tipo = "largo"; col.valor = function (p) { return p[c] || ""; }; return col; }
+      var esFecha = c.indexOf("fecha") === 0 || proyectos.some(function (p) { return p._fechas && p._fechas[c]; });
+      if (esFecha) {
+        col.tipo = "fecha";
+        col.llave = function (p) { var f = leerFecha(p, c); return f ? +f : null; };
+        col.valor = function (p) { var f = leerFecha(p, c); return f ? fechaCorta(+f, true) : (p[c] || ""); };
+      }
+      if (c === "etapa") col.pinta = function (p, td) {
+        if (!p.etapa) return;
+        var e = nuevo("span", "tt-etapa", p.etapa); e.style.setProperty("--color", colorEtapa(p.etapa)); td.appendChild(e);
+      };
+      if (c === "coordinador") col.pinta = function (p, td) {
+        if (!p.coordinador) return;
+        var i = parametros.coordinadores.indexOf(p.coordinador);
+        var a = nuevo("span", "tt-avatar", iniciales(p.coordinador));
+        a.style.setProperty("--color", i === -1 ? COLOR_SIN_DATO : PALETA[i % PALETA.length]);
+        td.appendChild(a); td.appendChild(nuevo("span", "", p.coordinador));
+      };
+      if (c === "propia") {
+        col.titulo = "Cuadrilla";
+        col.valor = function (p) { var v = esPropia(p.propia); return v === true ? "Propia" : v === false ? "Partner" : (p.propia || ""); };
+        col.pinta = function (p, td) { var v = col.valor(p); if (v) td.appendChild(nuevo("span", "tt-insignia " + (v === "Propia" ? "propia" : "partner"), v)); };
+      }
+      if (c === "folio") col.pinta = function (p, td) { td.appendChild(nuevo("span", "tt-folio", p.folio || "")); };
+      if (c === "nombre") col.pinta = function (p, td) { td.appendChild(nuevo("strong", "tt-nombre", p.nombre || "")); };
+      if (c === "zona") col.pinta = function (p, td) { if (p.zona) td.appendChild(nuevo("span", "tt-zona", p.zona)); };
+      return col;
+    }
+    function iniciales(n) {
+      return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase(); }).join("");
+    }
+    var GRUPO_SEMAFORO = { rojo: "Vencido", amarillo: "Por vencer" , verde: "En tiempo" };
+    function columnaSemaforo() {
+      return {
+        id: "_semaforo", titulo: "Semáforo", tipo: "lista",
+        valor: function (p) { var s = semaforoDe(p); return GRUPO_SEMAFORO[s.color] || s.texto; },
+        llave: function (p) { var s = semaforoDe(p); return s.orden * 10000 + (s.dias || 0); },
+        orden: ["Vencido", "Por vencer", "En tiempo", "Terminado", "Sin fecha final"],
+        pinta: function (p, td) {
+          var s = semaforoDe(p);
+          var b = nuevo("span", "tt-semaforo " + s.color); b.appendChild(nuevo("i")); b.appendChild(nuevo("span", "", s.texto));
+          td.appendChild(b);
+        }
+      };
+    }
+    function avanceDeProyecto(p) {
+      var d = detalles[claveDe(p)];
+      return d && d.plan && d.plan.tareas && d.plan.tareas.length ? avanceTotal(d.plan.tareas) : null;
+    }
+    function columnaAvance() {
+      return {
+        id: "_avance", titulo: "Avance", tipo: "lista",
+        valor: function (p) {
+          var a = avanceDeProyecto(p);
+          return a === null ? "Sin plan" : a >= 100 ? "100%" : a > 75 ? "76% a 99%" : a > 50 ? "51% a 75%" : a > 25 ? "26% a 50%" : "0% a 25%";
+        },
+        llave: function (p) { var a = avanceDeProyecto(p); return a === null ? null : a; },
+        orden: ["0% a 25%", "26% a 50%", "51% a 75%", "76% a 99%", "100%", "Sin plan"],
+        pinta: function (p, td) {
+          var a = avanceDeProyecto(p);
+          if (a === null) { td.appendChild(nuevo("span", "tt-vacio", "Sin plan")); return; }
+          var c = nuevo("span", "tt-avance"); c.appendChild(nuevo("b", "", a + "%"));
+          var barra = nuevo("span", "tt-barra"), lleno = nuevo("i"); lleno.style.width = a + "%"; barra.appendChild(lleno);
+          c.appendChild(barra); td.appendChild(c);
+        }
+      };
+    }
+
+    // ¿El proyecto pasa los filtros? (se puede saltar una columna: así cada lista muestra lo que queda con los demás filtros)
+    function pasaFiltros(p, cols, salvo) {
+      if (tabla.busqueda) {
+        var q = normalizar(tabla.busqueda).replace(/_/g, " ");
+        var todo = normalizar(cols.map(function (c) { return c.valor(p); }).join(" ")).replace(/_/g, " ");
+        if (todo.indexOf(q) === -1) return false;
+      }
+      return cols.every(function (c) {
+        var f = tabla.filtros[c.id];
+        if (!f || c.id === salvo) return true;
+        if (c.tipo === "largo") return normalizar(c.valor(p)).replace(/_/g, " ").indexOf(normalizar(f).replace(/_/g, " ")) !== -1;
+        return f.indexOf(c.valor(p)) !== -1;
+      });
+    }
+    function filasTabla(cols) {
+      var filas = proyectos.filter(function (p) { return pasaFiltros(p, cols); });
+      var o = tabla.orden;
+      var col = o && cols.filter(function (c) { return c.id === o.id; })[0];
+      if (col) {
+        var llave = col.llave || function (p) { return normalizar(col.valor(p)); };
+        filas = filas.map(function (p, i) { return { p: p, k: llave(p), i: i }; }).sort(function (a, b) {
+          var va = a.k === null || a.k === "", vb = b.k === null || b.k === "";
+          if (va || vb) return (va - vb) || (a.i - b.i);   // los vacíos siempre al final
+          var r = typeof a.k === "number" ? a.k - b.k : a.k.localeCompare(b.k, "es", { numeric: true });
+          return (o.dir === "desc" ? -r : r) || (a.i - b.i);
+        }).map(function (x) { return x.p; });
+      }
+      return filas;
+    }
+
+    function dibujarTabla() {
+      cerrarMenuTabla();
+      var caja = document.getElementById("reporteTabla");
+      caja.innerHTML = "";
+      var cols = columnasTabla();
+      Object.keys(tabla.filtros).forEach(function (id) { if (!cols.some(function (c) { return c.id === id; })) delete tabla.filtros[id]; });
+      var visibles = cols.filter(function (c) { return !tabla.ocultas[c.id]; });
+      var filas = filasTabla(cols);
+
+      // Encabezado
+      var hero = nuevo("div", "fases-hero tt-hero");
+      var izq = nuevo("div", "fases-hero-texto");
+      izq.appendChild(nuevo("div", "fases-hero-chico", "Reporte de consulta"));
+      izq.appendChild(nuevo("h2", "", "Embudo en tabla"));
+      var h = new Date();
+      izq.appendChild(nuevo("p", "", "Datos generales de todos los proyectos · al " + h.getDate() + " " + MESES[h.getMonth()] + " " + h.getFullYear() ));
+      hero.appendChild(izq);
+      var bot = nuevo("div", "fases-hero-botones");
+      function boton(texto, fn) { var b = nuevo("button", "fases-boton", texto); b.type = "button"; b.onclick = fn; bot.appendChild(b); return b; }
+      boton("← Volver al embudo", function () { cerrarReportes(); window.scrollTo(0, 0); });
+      boton("Columnas", function (e) { e.stopPropagation(); menuColumnas(this, cols); });
+      boton("Exportar a Excel", function () { exportarTabla(visibles, filas); });
+      boton("Imprimir / PDF", imprimirTabla);
+      hero.appendChild(bot);
+      caja.appendChild(hero);
+
+      // Indicadores (de lo que queda con los filtros)
+      var kpis = nuevo("div", "fases-kpis tt-kpis");
+      function kpi(valor, unidad, etiqueta, nota, color) {
+        var k = nuevo("div", "fases-kpi");
+        if (color) k.style.setProperty("--color", color);
+        var v = nuevo("div", "fases-kpi-valor", valor);
+        if (unidad) v.appendChild(nuevo("small", "", " " + unidad));
+        k.appendChild(v); k.appendChild(nuevo("div", "fases-kpi-etiqueta", etiqueta));
+        if (nota) k.appendChild(nuevo("div", "fases-kpi-nota", nota));
+        kpis.appendChild(k);
+      }
+      kpi(String(filas.length), "de " + proyectos.length, "Proyectos en la tabla", hayFiltros() ? "Con los filtros elegidos" : "Sin filtros");
+      var clientes = {}; filas.forEach(function (p) { if (p.cliente) clientes[p.cliente] = 1; });
+      kpi(String(Object.keys(clientes).length), "", "Clientes", "Distintos en la tabla", "#7A6FE0");
+      if (semaforoActivo()) {
+        var venc = filas.filter(function (p) { return semaforoDe(p).color === "rojo"; }).length;
+        var porV = filas.filter(function (p) { return semaforoDe(p).color === "amarillo"; }).length;
+        kpi(String(venc), "", "Vencidos", porV + " por vencer (" + diasTexto(diasAviso()) + " o menos)", "#D9534F");
+      }
+      if (mostrarAvance()) {
+        var con = filas.map(avanceDeProyecto).filter(function (a) { return a !== null; });
+        kpi(con.length ? String(Math.round(promedio(con))) : "–", con.length ? "%" : "", "Avance promedio", con.length + " con plan de trabajo", "#3BA272");
+      }
+      kpis.style.gridTemplateColumns = "repeat(" + kpis.children.length + ", minmax(0, 1fr))";
+      caja.appendChild(kpis);
+
+      // Reparto por etapa (barra; un clic filtra esa etapa)
+      var colEtapa = cols.filter(function (c) { return c.id === "etapa"; })[0];
+      if (colEtapa && filas.length) {
+        var rep = nuevo("div", "fases-tarjeta tt-reparto");
+        rep.appendChild(nuevo("div", "tt-reparto-titulo", "Reparto por etapa"));
+        var barra = nuevo("div", "tt-reparto-barra"), ley = nuevo("div", "tt-reparto-leyenda");
+        var cuenta = {};
+        filas.forEach(function (p) { var e = p.etapa || "(Vacío)"; cuenta[e] = (cuenta[e] || 0) + 1; });
+        Object.keys(cuenta).sort(function (a, b) {
+          var ia = parametros.etapas.indexOf(a), ib = parametros.etapas.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        }).forEach(function (e) {
+          var color = e === "(Vacío)" ? COLOR_SIN_DATO : colorEtapa(e);
+          var pct = cuenta[e] * 100 / filas.length;
+          var seg = nuevo("button", "tt-seg"); seg.type = "button";
+          seg.style.flex = cuenta[e] + " 1 0"; seg.style.setProperty("--color", color);
+          seg.title = e + ": " + cuenta[e] + " (" + Math.round(pct) + "%) · clic para ver solo esta etapa";
+          if (pct >= 7) seg.textContent = cuenta[e];
+          var l = nuevo("button", "tt-ley"); l.type = "button"; l.style.setProperty("--color", color);
+          l.appendChild(nuevo("i")); l.appendChild(nuevo("span", "", e)); l.appendChild(nuevo("b", "", cuenta[e] + " · " + Math.round(pct) + "%"));
+          seg.onclick = l.onclick = function () {
+            var valor = e === "(Vacío)" ? "" : e;
+            var f = tabla.filtros.etapa;
+            tabla.filtros.etapa = f && f.length === 1 && f[0] === valor ? null : [valor];
+            if (!tabla.filtros.etapa) delete tabla.filtros.etapa;
+            dibujarTabla();
+          };
+          barra.appendChild(seg); ley.appendChild(l);
+        });
+        rep.appendChild(barra); rep.appendChild(ley);
+        caja.appendChild(rep);
+      }
+
+      // Barra de búsqueda y filtros activos
+      var herr = nuevo("div", "tt-herramientas");
+      var buscar = nuevo("label", "tt-buscar");
+      buscar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+      var inp = nuevo("input"); inp.type = "search"; inp.placeholder = "Buscar en toda la tabla (folio, nombre, cliente, ciudad…)";
+      inp.value = tabla.busqueda;
+      inp.oninput = function () {
+        tabla.busqueda = inp.value;
+        clearTimeout(tabla.espera);
+        tabla.espera = setTimeout(function () {
+          var pos = inp.selectionStart; dibujarTabla();
+          var nuevoInp = document.querySelector(".tt-buscar input"); nuevoInp.focus(); nuevoInp.setSelectionRange(pos, pos);
+        }, 200);
+      };
+      buscar.appendChild(inp); herr.appendChild(buscar);
+      var chips = nuevo("div", "tt-chips");
+      cols.forEach(function (c) {
+        var f = tabla.filtros[c.id];
+        if (!f) return;
+        var chip = nuevo("span", "tt-chip");
+        var texto = c.tipo === "largo" ? "contiene «" + f + "»" : f.map(function (v) { return v || "(Vacío)"; }).join(", ");
+        chip.appendChild(nuevo("b", "", c.titulo + ": ")); chip.appendChild(nuevo("span", "", texto));
+        var x = nuevo("button", "", "×"); x.type = "button"; x.title = "Quitar este filtro";
+        x.onclick = function () { delete tabla.filtros[c.id]; dibujarTabla(); };
+        chip.appendChild(x); chips.appendChild(chip);
+      });
+      if (tabla.busqueda) {
+        var chipB = nuevo("span", "tt-chip"); chipB.appendChild(nuevo("b", "", "Búsqueda: ")); chipB.appendChild(nuevo("span", "", tabla.busqueda));
+        chips.appendChild(chipB);
+      }
+      if (hayFiltros()) {
+        var limpiar = nuevo("button", "tt-limpiar", "Quitar todos los filtros"); limpiar.type = "button";
+        limpiar.onclick = function () { tabla.filtros = {}; tabla.busqueda = ""; dibujarTabla(); };
+        chips.appendChild(limpiar);
+      }
+      herr.appendChild(chips);
+      caja.appendChild(herr);
+
+      // La tabla
+      var marco = nuevo("div", "tt-marco");
+      var t = nuevo("table", "tt-tabla");
+      var thead = nuevo("thead"), tr = nuevo("tr");
+      tr.appendChild(nuevo("th", "tt-num", "#"));
+      visibles.forEach(function (c) {
+        var th = nuevo("th", "tt-col-" + c.tipo);
+        var o = tabla.orden && tabla.orden.id === c.id ? tabla.orden.dir : "";
+        if (o) th.setAttribute("aria-sort", o === "asc" ? "ascending" : "descending");
+        var dentro = nuevo("div", "tt-th");
+        var tit = nuevo("button", "tt-th-titulo"); tit.type = "button"; tit.title = "Ordenar por " + c.titulo;
+        tit.appendChild(nuevo("span", "", c.titulo));
+        tit.appendChild(nuevo("i", "tt-flecha" + (o ? " " + o : ""), o === "desc" ? "▼" : o === "asc" ? "▲" : "↕"));
+        tit.onclick = function () {
+          tabla.orden = !o ? { id: c.id, dir: "asc" } : o === "asc" ? { id: c.id, dir: "desc" } : null;
+          dibujarTabla();
+        };
+        var fil = nuevo("button", "tt-filtro" + (tabla.filtros[c.id] ? " activo" : "")); fil.type = "button";
+        fil.title = "Filtrar " + c.titulo; fil.setAttribute("aria-label", "Filtrar " + c.titulo);
+        fil.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5Z"/></svg>';
+        fil.onclick = function (e) { e.stopPropagation(); menuFiltro(fil, c, cols); };
+        dentro.appendChild(tit); dentro.appendChild(fil); th.appendChild(dentro);
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr); t.appendChild(thead);
+      var tbody = nuevo("tbody");
+      filas.forEach(function (p, i) {
+        var fila = nuevo("tr");
+        if (esConcluido(p)) fila.className = "concluido";
+        fila.style.setProperty("--color", colorEtapa(p.etapa));
+        fila.appendChild(nuevo("td", "tt-num", String(i + 1)));
+        visibles.forEach(function (c) {
+          var td = nuevo("td", "tt-col-" + c.tipo);
+          if (c.pinta) c.pinta(p, td);
+          else { var v = c.valor(p); if (v) td.textContent = v; }
+          if (c.tipo === "largo" && p[c.id]) td.title = p[c.id];
+          fila.appendChild(td);
+        });
+        tbody.appendChild(fila);
+      });
+      t.appendChild(tbody);
+      marco.appendChild(t);
+      if (!filas.length) {
+        var vacio = nuevo("div", "tt-sin-filas");
+        vacio.appendChild(nuevo("strong", "", "Ningún proyecto cumple con los filtros"));
+        vacio.appendChild(nuevo("span", "", "Quita algún filtro o cambia la búsqueda."));
+        marco.appendChild(vacio);
+      }
+      caja.appendChild(marco);
+      caja.appendChild(nuevo("div", "tt-pie", "Mostrando " + filas.length + " de " + proyectos.length + " proyectos · " +
+        visibles.length + " de " + cols.length + " columnas · Solo consulta: para cambiar un dato, abre la ficha del proyecto en el embudo."));
+    }
+    function hayFiltros() { return !!tabla.busqueda || Object.keys(tabla.filtros).length > 0; }
+
+    // Ventanita de filtro de una columna (como el filtro de Excel): ordenar, buscar y marcar los valores que se quieren ver
+    function menuFiltro(ancla, c, cols) {
+      if (tabla.menu && tabla.menu.ancla === ancla) { cerrarMenuTabla(); return; }
+      var m = abrirMenuTabla(ancla, "tt-menu");
+      m.appendChild(nuevo("div", "tt-menu-titulo", c.titulo));
+      var ord = nuevo("div", "tt-menu-orden");
+      [["asc", c.tipo === "fecha" ? "Más antigua primero" : c.llave ? "Menor a mayor" : "A → Z"],
+       ["desc", c.tipo === "fecha" ? "Más reciente primero" : c.llave ? "Mayor a menor" : "Z → A"]].forEach(function (x) {
+        var b = nuevo("button", tabla.orden && tabla.orden.id === c.id && tabla.orden.dir === x[0] ? "activo" : "", (x[0] === "asc" ? "▲ " : "▼ ") + x[1]);
+        b.type = "button"; b.onclick = function () { tabla.orden = { id: c.id, dir: x[0] }; dibujarTabla(); };
+        ord.appendChild(b);
+      });
+      m.appendChild(ord);
+
+      if (c.tipo === "largo") {   // notas: filtro de texto
+        var txt = nuevo("input"); txt.type = "search"; txt.placeholder = "Que contenga…"; txt.value = tabla.filtros[c.id] || "";
+        m.appendChild(txt);
+        var pie0 = nuevo("div", "tt-menu-pie");
+        var q0 = nuevo("button", "", "Limpiar"); q0.type = "button"; q0.onclick = function () { delete tabla.filtros[c.id]; dibujarTabla(); };
+        var a0 = nuevo("button", "principal", "Aplicar"); a0.type = "button";
+        a0.onclick = function () { if (txt.value.trim()) tabla.filtros[c.id] = txt.value.trim(); else delete tabla.filtros[c.id]; dibujarTabla(); };
+        txt.onkeydown = function (e) { if (e.key === "Enter") a0.onclick(); };
+        pie0.appendChild(q0); pie0.appendChild(a0); m.appendChild(pie0);
+        setTimeout(function () { txt.focus(); }, 0);
+        return;
+      }
+
+      // Valores posibles (con lo que dejan los demás filtros) y cuántos proyectos tiene cada uno
+      var cuenta = {}, llaves = {};
+      proyectos.forEach(function (p) {
+        if (!pasaFiltros(p, cols, c.id)) return;
+        var v = c.valor(p);
+        cuenta[v] = (cuenta[v] || 0) + 1;
+        if (c.llave && !(v in llaves)) llaves[v] = c.llave(p);
+      });
+      var actual = tabla.filtros[c.id];
+      (actual || []).forEach(function (v) { if (!(v in cuenta)) cuenta[v] = 0; });
+      var valores = Object.keys(cuenta).sort(function (a, b) {
+        if (a === "" || b === "") return (a === "") - (b === "");
+        if (c.orden) return c.orden.indexOf(a) - c.orden.indexOf(b);
+        if (c.id === "etapa" || c.id === "coordinador") {
+          var lista = parametros[c.id === "etapa" ? "etapas" : "coordinadores"];
+          var ia = lista.indexOf(a), ib = lista.indexOf(b);
+          if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        }
+        if (c.tipo === "fecha" && llaves[a] != null && llaves[b] != null) return llaves[a] - llaves[b];
+        return a.localeCompare(b, "es", { numeric: true });
+      });
+      var marcados = {};
+      valores.forEach(function (v) { marcados[v] = !actual || actual.indexOf(v) !== -1; });
+
+      var bus = nuevo("input"); bus.type = "search"; bus.placeholder = "Buscar valor…";
+      if (valores.length > 7) m.appendChild(bus);
+      var lista = nuevo("div", "tt-menu-lista");
+      var todos = nuevo("label", "tt-menu-todos"), cTodos = nuevo("input"); cTodos.type = "checkbox";
+      todos.appendChild(cTodos); todos.appendChild(nuevo("span", "", "(Seleccionar todo)"));
+      lista.appendChild(todos);
+      var cajas = [];
+      valores.forEach(function (v) {
+        var l = nuevo("label"), cb = nuevo("input"); cb.type = "checkbox"; cb.checked = marcados[v];
+        cb.onchange = function () { marcados[v] = cb.checked; revisarTodos(); };
+        l.appendChild(cb);
+        if (c.id === "etapa" && v) { var pt = nuevo("i", "tt-punto"); pt.style.background = colorEtapa(v); l.appendChild(pt); }
+        l.appendChild(nuevo("span", "", v || "(Vacío)"));
+        l.appendChild(nuevo("small", "", String(cuenta[v])));
+        l.dataset.texto = normalizar(v || "vacio");
+        lista.appendChild(l); cajas.push({ v: v, cb: cb, l: l });
+      });
+      function enVista() { return cajas.filter(function (x) { return !x.l.hidden; }); }
+      function revisarTodos() {
+        var vs = enVista();
+        var n = vs.filter(function (x) { return x.cb.checked; }).length;
+        cTodos.checked = n === vs.length && n > 0; cTodos.indeterminate = n > 0 && n < vs.length;
+      }
+      cTodos.onchange = function () { enVista().forEach(function (x) { x.cb.checked = cTodos.checked; marcados[x.v] = cTodos.checked; }); };
+      bus.oninput = function () {
+        var q = normalizar(bus.value);
+        cajas.forEach(function (x) { x.l.hidden = q && x.l.dataset.texto.indexOf(q) === -1; });
+        // como en Excel: al buscar, solo quedan marcados los que coinciden
+        if (q) cajas.forEach(function (x) { x.cb.checked = marcados[x.v] = !x.l.hidden; });
+        revisarTodos();
+      };
+      revisarTodos();
+      m.appendChild(lista);
+      var pie = nuevo("div", "tt-menu-pie");
+      var q = nuevo("button", "", "Limpiar"); q.type = "button"; q.onclick = function () { delete tabla.filtros[c.id]; dibujarTabla(); };
+      var a = nuevo("button", "principal", "Aplicar"); a.type = "button";
+      a.onclick = function () {
+        var elegidos = valores.filter(function (v) { return marcados[v]; });
+        if (elegidos.length === valores.length && !bus.value) delete tabla.filtros[c.id];
+        else tabla.filtros[c.id] = elegidos;
+        dibujarTabla();
+      };
+      bus.onkeydown = function (e) { if (e.key === "Enter") a.onclick(); };
+      pie.appendChild(q); pie.appendChild(a); m.appendChild(pie);
+      if (valores.length > 7) setTimeout(function () { bus.focus(); }, 0);
+    }
+
+    // Ventanita para esconder o mostrar columnas
+    function menuColumnas(ancla, cols) {
+      if (tabla.menu && tabla.menu.ancla === ancla) { cerrarMenuTabla(); return; }
+      var m = abrirMenuTabla(ancla, "tt-menu tt-menu-columnas");
+      m.appendChild(nuevo("div", "tt-menu-titulo", "Columnas que se ven"));
+      var lista = nuevo("div", "tt-menu-lista");
+      cols.forEach(function (c) {
+        var l = nuevo("label"), cb = nuevo("input"); cb.type = "checkbox"; cb.checked = !tabla.ocultas[c.id];
+        cb.onchange = function () { if (cb.checked) delete tabla.ocultas[c.id]; else tabla.ocultas[c.id] = true; };
+        l.appendChild(cb); l.appendChild(nuevo("span", "", c.titulo)); lista.appendChild(l);
+      });
+      m.appendChild(lista);
+      var pie = nuevo("div", "tt-menu-pie");
+      var t = nuevo("button", "", "Mostrar todas"); t.type = "button"; t.onclick = function () { tabla.ocultas = {}; dibujarTabla(); };
+      var a = nuevo("button", "principal", "Aplicar"); a.type = "button"; a.onclick = dibujarTabla;
+      pie.appendChild(t); pie.appendChild(a); m.appendChild(pie);
+    }
+
+    function abrirMenuTabla(ancla, clase) {
+      cerrarMenuTabla();
+      var m = nuevo("div", clase);
+      m.setAttribute("role", "dialog");
+      m.onclick = function (e) { e.stopPropagation(); };
+      document.body.appendChild(m);
+      var r = ancla.getBoundingClientRect();
+      var izq = Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - m.offsetWidth - 10);
+      m.style.left = Math.max(10, izq) + "px";
+      m.style.top = (r.bottom + window.scrollY + 6) + "px";
+      tabla.menu = { caja: m, ancla: ancla };
+      return m;
+    }
+    function cerrarMenuTabla() {
+      if (tabla.menu) { tabla.menu.caja.remove(); tabla.menu = null; }
+    }
+    document.addEventListener("click", function () { cerrarMenuTabla(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarMenuTabla(); });
+    window.addEventListener("resize", function () { cerrarMenuTabla(); });
+
+    // Exporta a Excel solo lo que se ve (filas filtradas y columnas visibles), en el orden de la tabla
+    function exportarTabla(cols, filas) {
+      var datos = filas.map(function (p) {
+        var fila = {};
+        cols.forEach(function (c) {
+          if (c.tipo === "fecha") { var f = leerFecha(p, c.id); fila[c.titulo] = f || (p[c.id] || ""); return; }
+          if (c.id === "_semaforo") { fila[c.titulo] = semaforoDe(p).texto; return; }
+          if (c.id === "_avance") { var a = avanceDeProyecto(p); fila[c.titulo] = a === null ? "Sin plan" : a / 100; return; }
+          fila[c.titulo] = c.valor(p);
+        });
+        return fila;
+      });
+      var hoja = XLSX.utils.json_to_sheet(datos, { dateNF: "dd/mm/yyyy", header: cols.map(function (c) { return c.titulo; }) });
+      hoja["!cols"] = cols.map(function (c) {
+        var largo = c.titulo.length;
+        filas.forEach(function (p) { largo = Math.max(largo, Math.min(50, String(c.valor(p)).length)); });
+        return { wch: largo + 2 };
+      });
+      hoja["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length, c: cols.length - 1 } }) };
+      var iAv = cols.map(function (c) { return c.id; }).indexOf("_avance");
+      if (iAv !== -1) filas.forEach(function (p, i) {
+        var celda = hoja[XLSX.utils.encode_cell({ r: i + 1, c: iAv })];
+        if (celda && celda.t === "n") celda.z = "0%";
+      });
+      var libro = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(libro, hoja, "Embudo en tabla");
+      var h = new Date();
+      XLSX.writeFile(libro, "embudo-en-tabla-" + h.getFullYear() + "-" + ("0" + (h.getMonth() + 1)).slice(-2) + "-" + ("0" + h.getDate()).slice(-2) + ".xlsx");
+    }
+
+    // Imprime la tabla en hoja horizontal (lo que se ve con los filtros)
+    function imprimirTabla() {
+      var estilo = document.createElement("style");
+      estilo.textContent = "@page { size: landscape; margin: 10mm; }";
+      document.head.appendChild(estilo);
+      window.print();
+      setTimeout(function () { estilo.remove(); }, 1000);
     }
 
     // ===== Track de tiempo entre fases (reporte) =====
