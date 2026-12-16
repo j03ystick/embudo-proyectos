@@ -102,6 +102,24 @@ body {
 .indicador .valor { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .indicador .etiqueta { font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
 
+/* Ventana flotante con la lista de coordinadores (al pasar el mouse sobre el indicador) */
+.indicador.con-flotante { position: relative; cursor: default; outline: none; }
+.flotante-lista {
+  display: none;
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 50;
+  min-width: 100%; max-width: 320px; max-height: 60vh; overflow-y: auto;
+  background: var(--tarjeta); color: var(--texto);
+  border: 1px solid var(--borde); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(20,32,51,.22);
+  padding: 10px 14px;
+}
+.indicador.con-flotante:hover .flotante-lista,
+.indicador.con-flotante:focus .flotante-lista,
+.indicador.con-flotante:focus-within .flotante-lista { display: block; }
+.flotante-titulo { font-size: 12px; font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.flotante-lista ol { margin: 0; padding-left: 24px; font-size: 14px; line-height: 1.6; white-space: nowrap; }
+.flotante-lista ol:empty::after { content: "Sin coordinadores"; color: var(--texto-suave); }
+
 /* ===== Controles (agrupar y orden) ===== */
 .controles {
   margin-top: 20px;

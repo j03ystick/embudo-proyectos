@@ -68,7 +68,10 @@
     <div class="indicadores">
       <div class="indicador"><div class="valor" id="kpiProyectos">–</div><div class="etiqueta">Proyectos</div></div>
       <div class="indicador"><div class="valor" id="kpiEtapas">–</div><div class="etiqueta">Etapas</div></div>
-      <div class="indicador"><div class="valor" id="kpiCoordinadores">–</div><div class="etiqueta">Coordinadores</div></div>
+      <!-- Al pasar el mouse (o tocar en el celular) se abre la lista numerada de coordinadores -->
+      <div class="indicador con-flotante" tabindex="0"><div class="valor" id="kpiCoordinadores">–</div><div class="etiqueta">Coordinadores</div>
+        <div class="flotante-lista" role="tooltip"><div class="flotante-titulo">Coordinadores</div><ol id="listaKpiCoordinadores"></ol></div>
+      </div>
       <div class="indicador"><div class="valor" id="kpiClientes">–</div><div class="etiqueta">Clientes</div></div>
     </div>
 
@@ -1194,7 +1197,12 @@
       }
       document.getElementById("kpiProyectos").textContent = visibles.length;
       document.getElementById("kpiEtapas").textContent = habilitados("etapas").length;
-      document.getElementById("kpiCoordinadores").textContent = habilitados("coordinadores").length;
+      var coords = habilitados("coordinadores");
+      document.getElementById("kpiCoordinadores").textContent = coords.length;
+      // Ventana flotante: nombres numerados del 1 al total
+      var ol = document.getElementById("listaKpiCoordinadores");
+      ol.innerHTML = "";
+      coords.forEach(function (c) { var li = document.createElement("li"); li.textContent = c; ol.appendChild(li); });
       document.getElementById("kpiClientes").textContent = distintos("cliente");
     }
 
