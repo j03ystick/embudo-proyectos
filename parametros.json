@@ -29,6 +29,41 @@
     },
     {
       "nombre": "Marco Maximo"
+    },
+    {
+      "nombre": "Miguel Montiel",
+      "puesto": "Oficial de Cableado"
+    },
+    {
+      "nombre": "Alejandro Flores",
+      "puesto": "Oficial de Cableado"
+    },
+    {
+      "nombre": "Jose Luis Godinez",
+      "puesto": "Oficial de Cableado"
+    },
+    {
+      "nombre": "Abraham González"
+    },
+    {
+      "nombre": "Jose Luis Montoya",
+      "puesto": "Ayudante"
+    },
+    {
+      "nombre": "Luis Daniel Lira",
+      "puesto": "Ayudante"
+    },
+    {
+      "nombre": "Emmanuel Cervantes",
+      "puesto": "Segurista"
+    },
+    {
+      "nombre": "Emmanuel Altamirano",
+      "puesto": "Segurista"
+    },
+    {
+      "nombre": "Alfredo Godinez",
+      "puesto": "Medio Oficial"
     }
   ],
   "paleta": "consultiva",
