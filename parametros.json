@@ -1,11 +1,12 @@
 {
   "etapas": [
     "No Iniciado",
-    "Planeación | Suministro",
-    "En Ejecución",
-    "Detenido por el cliente",
+    "Iniciado",
+    "Por Confirmar",
     "Concluido",
-    "Cerrado"
+    "Cerrado",
+    "En Ejecución",
+    "En Suministro"
   ],
   "coordinadores": [
     "Angeles Sanchez",
