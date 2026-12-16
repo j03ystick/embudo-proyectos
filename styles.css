@@ -1557,3 +1557,219 @@ body.viendo-reportes #vistaAvance { display: none !important; }
 .construccion-caja h2 { margin: 6px 0 8px; font-size: 20px; }
 .construccion-caja p { margin: 0; color: var(--texto-suave); }
 @media (max-width: 700px) { .vista-reportes { padding: 16px 12px; } .construccion-caja { margin-top: 18px; } }
+
+/* ===== Reporte «Track de tiempo entre fases» ===== */
+.reporte-construccion[hidden], .reporte-fases[hidden], .fases-tip[hidden] { display: none !important; }
+.vista-reportes:has(.reporte-fases:not([hidden])) { max-width: 1240px; }
+.fases-hero {
+  display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+  padding: 26px 28px; border-radius: 20px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(120deg, var(--marca) 0%, color-mix(in srgb, var(--marca) 55%, var(--acento)) 60%, var(--acento) 130%);
+  box-shadow: var(--sombra);
+}
+.fases-hero::after {   /* reloj decorativo */
+  content: ""; position: absolute; right: -40px; top: -60px; width: 260px; height: 260px; border-radius: 50%;
+  border: 26px solid rgba(255,255,255,.07); pointer-events: none;
+}
+.fases-hero-texto { flex: 1 1 320px; position: relative; z-index: 1; }
+.fases-hero-chico { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; opacity: .75; }
+.fases-hero h2 { margin: 4px 0 6px; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+.fases-hero p { margin: 0; opacity: .85; font-size: 15px; }
+.fases-hero-botones { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+.fases-boton {
+  border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff;
+  border-radius: 10px; padding: 8px 14px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600;
+}
+.fases-boton:hover { background: rgba(255,255,255,.22); }
+
+.fases-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.fases-kpi {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; box-shadow: var(--sombra);
+  position: relative; overflow: hidden;
+}
+.fases-kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--color, var(--acento)); }
+.fases-kpi-valor { font-size: 36px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: var(--texto); }
+.fases-kpi-valor small { font-size: 15px; font-weight: 600; color: var(--texto-suave); letter-spacing: 0; }
+.fases-kpi-etiqueta { margin-top: 4px; font-weight: 700; font-size: 14px; }
+.fases-kpi-nota { margin-top: 2px; font-size: 12.5px; color: var(--texto-suave); }
+.fases-kpi.alerta { background: color-mix(in srgb, var(--color, #E07040) 10%, var(--tarjeta)); border-color: color-mix(in srgb, var(--color, #E07040) 45%, var(--borde)); }
+
+.fases-tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--sombra);
+}
+.fases-tarjeta h3 { margin: 0 0 4px; font-size: 18px; }
+.fases-sub { margin: 0 0 14px; color: var(--texto-suave); font-size: 13.5px; }
+.fases-vacio { text-align: center; padding: 34px 22px; }
+.fases-vacio p { max-width: 560px; margin: 6px auto 0; color: var(--texto-suave); }
+
+/* Recorrido en flechas */
+.fases-recorrido { display: flex; gap: 0; overflow-x: auto; padding: 6px 0 4px; }
+.fases-paso {
+  flex: 1 1 0; min-width: 150px; position: relative; padding: 16px 30px 16px 34px; color: #fff;
+  background: var(--color); clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 22px 50%);
+  margin-left: -10px; text-align: center;
+}
+.fases-paso:first-child { margin-left: 0; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); border-radius: 12px 0 0 12px; }
+.fases-paso.fin { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22px 50%); border-radius: 0 12px 12px 0; }
+.fases-paso.lenta { box-shadow: inset 0 0 0 3px rgba(255,255,255,.65); }
+.fases-paso-num { font-size: 11px; font-weight: 800; opacity: .8; letter-spacing: .1em; }
+.fases-paso-nombre { font-weight: 700; font-size: 14px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+.fases-mas { margin-top: 12px; }
+.fases-paso-dias { font-size: 30px; font-weight: 800; line-height: 1.1; margin-top: 4px; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.fases-paso-dias small { font-size: 13px; font-weight: 600; }
+.fases-paso-dias.vacio { opacity: .6; }
+.fases-paso-n { font-size: 12px; opacity: .9; }
+.fases-paso-alerta {
+  display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+  background: #fff; color: #b3261e;
+}
+.fases-recorrido-total { margin-top: 12px; font-size: 14px; color: var(--texto-suave); }
+.fases-recorrido-total b { color: var(--texto); font-size: 16px; }
+
+/* Barras por etapa */
+.fases-barras { display: grid; gap: 10px; }
+.fases-barra-fila { display: grid; grid-template-columns: 150px 1fr 120px; align-items: center; gap: 12px; padding: 4px 6px; border-radius: 10px; }
+.fases-barra-fila.lenta { background: color-mix(in srgb, #E07040 9%, transparent); }
+.fases-barra-nombre { font-weight: 600; font-size: 14px; }
+.fases-barra-fila.lenta .fases-barra-nombre::after { content: " ⚠"; color: #c2410c; }
+.fases-barra-pista { height: 22px; background: var(--tarjeta-suave); border-radius: 6px; }
+.fases-barra { height: 100%; border-radius: 0 6px 6px 0; transition: width .6s ease; cursor: default; }
+.fases-barra-valor { font-weight: 700; font-size: 14px; text-align: right; }
+
+/* Línea de tiempo por proyecto */
+.fases-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; font-size: 13px; color: var(--texto-suave); }
+.fases-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.fases-leyenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.fases-leyenda i.sin-registro, .fases-tramo.sin-registro {
+  background: repeating-linear-gradient(135deg, var(--borde) 0 4px, var(--tarjeta-suave) 4px 8px) !important;
+}
+.fases-lineas { display: grid; gap: 8px; }
+.fases-linea { display: grid; grid-template-columns: 230px 1fr 76px; gap: 12px; align-items: center; }
+.fases-linea-nombre { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+.fases-linea-nombre b { font-size: 13px; }
+.fases-linea-nombre span { color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fases-linea-pista { position: relative; height: 28px; }
+.fases-guia { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--borde); opacity: .7; }
+.fases-tramo {
+  position: absolute; top: 3px; bottom: 3px; background: var(--color); border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--tarjeta); display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 700; cursor: default; outline-offset: 2px;
+}
+.fases-tramo.en-curso {
+  background: repeating-linear-gradient(135deg, var(--color) 0 7px, color-mix(in srgb, var(--color) 70%, #fff) 7px 14px);
+  border-radius: 4px 12px 12px 4px;
+}
+.fases-tramo span { text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.fases-meta {
+  position: absolute; top: 2px; width: 24px; height: 24px; margin-left: -2px; border-radius: 50%;
+  background: var(--concluido-fuerte); color: #fff; font-size: 13px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--tarjeta);
+}
+.fases-linea-total { font-weight: 700; font-size: 13px; text-align: right; }
+.fases-eje .fases-linea-pista { height: 18px; border-bottom: 1px solid var(--borde); }
+.fases-eje .fases-linea-pista span { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: 11px; color: var(--texto-suave); white-space: nowrap; }
+.fases-eje .fases-linea-pista span:first-child { transform: none; }
+.fases-eje .fases-linea-total { font-size: 11px; color: var(--texto-suave); font-weight: 600; }
+
+/* Tabla de cambios */
+.fases-tabla-caja { overflow-x: auto; }
+.fases-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.fases-tabla th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); padding: 8px 10px; border-bottom: 2px solid var(--borde); }
+.fases-tabla td { padding: 9px 10px; border-bottom: 1px solid var(--borde); }
+.fases-tabla td.folio { font-weight: 700; white-space: nowrap; }
+.fases-tabla td.num { font-weight: 700; text-align: right; white-space: nowrap; }
+.fases-tabla th:last-child { text-align: right; }
+.fases-tabla td.cambio { white-space: nowrap; }
+.etapa-chip {
+  display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--color) 18%, var(--tarjeta)); color: var(--texto);
+  border: 1px solid color-mix(in srgb, var(--color) 55%, transparent);
+}
+.fases-tabla .flecha { margin: 0 6px; color: var(--texto-suave); }
+.fases-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fases-chip { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--tarjeta-suave); border: 1px solid var(--borde); }
+
+/* Ventanita al pasar el mouse */
+.fases-tip {
+  position: fixed; z-index: 90; pointer-events: none; max-width: 260px;
+  background: var(--activo-fondo); color: var(--activo-texto); padding: 8px 11px; border-radius: 10px;
+  font-size: 12.5px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+.fases-tip b { display: block; font-size: 13px; margin-bottom: 2px; }
+
+/* Ventana para elegir los folios */
+.fondo-elegir {
+  position: fixed; inset: 0; z-index: 70; background: rgba(10,16,28,.5); display: none;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.fondo-elegir.abierto { display: flex; }
+.panel-elegir {
+  width: min(680px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column;
+  background: var(--tarjeta); color: var(--texto); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); outline: none; overflow: hidden;
+}
+.elegir-cabeza { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 6px; }
+.elegir-cabeza > div { flex: 1; }
+.elegir-chico { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
+.elegir-cabeza h2 { margin: 4px 0 0; font-size: 21px; }
+.elegir-x { border: 0; background: transparent; color: var(--texto-suave); font-size: 28px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.elegir-modos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 22px 10px; }
+.elegir-modos button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  padding: 12px 14px; border-radius: 14px; border: 2px solid var(--borde); background: var(--tarjeta-suave); color: var(--texto);
+  cursor: pointer; font-family: inherit;
+}
+.elegir-modos button b { font-size: 16px; }
+.elegir-modos button span { font-size: 12.5px; color: var(--texto-suave); }
+.elegir-modos button.activo { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, var(--tarjeta)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 18%, transparent); }
+.elegir-buscar {
+  margin: 4px 22px 8px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px;
+  font-family: inherit; font-size: 14px; background: var(--tarjeta); color: var(--texto);
+}
+.elegir-lista { overflow-y: auto; padding: 0 14px 6px; min-height: 120px; flex: 1; }
+.elegir-lista.todos { opacity: .6; }
+.elegir-fila {
+  display: grid; grid-template-columns: 22px 70px 1fr auto auto; gap: 10px; align-items: center;
+  padding: 8px 8px; border-radius: 10px; cursor: pointer; font-size: 13.5px;
+}
+.elegir-fila:hover { background: var(--tarjeta-suave); }
+.elegir-nombre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elegir-etapa { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--texto-suave); white-space: nowrap; }
+.elegir-punto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.elegir-sin { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--tarjeta-suave); border: 1px dashed var(--borde); color: var(--texto-suave); white-space: nowrap; }
+.elegir-vacio { padding: 18px; text-align: center; color: var(--texto-suave); }
+.elegir-pie { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--borde); }
+.elegir-pie span { flex: 1; font-size: 13.5px; color: var(--texto-suave); }
+.elegir-generar {
+  border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700;
+  background: var(--acento); color: #fff;
+}
+.elegir-generar:disabled { opacity: .5; cursor: default; }
+
+@media (max-width: 900px) {
+  .fases-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fases-linea { grid-template-columns: 1fr 64px; }
+  .fases-linea-nombre { grid-column: 1 / -1; flex-direction: row; gap: 8px; }
+  .fases-eje .fases-linea-nombre { display: none; }
+  .fases-barra-fila { grid-template-columns: 100px 1fr 90px; }
+}
+@media (max-width: 600px) {
+  .fases-hero { padding: 20px 18px; }
+  .fases-hero h2 { font-size: 24px; }
+  .fases-kpi-valor { font-size: 28px; }
+  .fases-recorrido { flex-direction: column; gap: 6px; }
+  .fases-paso, .fases-paso:first-child, .fases-paso.fin { clip-path: none; margin-left: 0; border-radius: 12px; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; text-align: left; padding: 10px 14px; gap: 2px 10px; }
+  .fases-paso-dias { margin: 0; font-size: 22px; grid-row: span 2; }
+  .fases-paso-n, .fases-paso-alerta { grid-column: 2; }
+  .elegir-modos { grid-template-columns: 1fr 1fr 1fr; padding: 12px 14px 8px; gap: 6px; }
+  .elegir-modos button span { display: none; }
+  .elegir-fila { grid-template-columns: 22px 62px 1fr; }
+  .elegir-etapa, .elegir-sin { grid-column: 3; }
+}
+
+/* Imprimir / PDF: solo el reporte */
+@media print {
+  body.viendo-reportes .menu-lateral, body.viendo-reportes .borde-menu, body.viendo-reportes header,
+  body.viendo-reportes .fases-hero-botones { display: none !important; }
+  body.viendo-reportes .fases-tarjeta, body.viendo-reportes .fases-kpi { box-shadow: none; break-inside: avoid; }
+  body.viendo-reportes .fases-hero, body.viendo-reportes .fases-paso, body.viendo-reportes .fases-tramo, body.viendo-reportes .fases-barra { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

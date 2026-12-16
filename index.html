@@ -231,7 +231,34 @@
         <p>Este reporte todavía se está construyendo. Muy pronto podrás verlo aquí.</p>
       </div>
     </div>
+    <!-- Reporte «Track de tiempo entre fases»: se arma en el código (dibujarFases) con los folios elegidos -->
+    <div class="reporte-fases" id="reporteFases" hidden></div>
   </section>
+  <!-- Antes de abrir el Track de tiempo entre fases se pregunta de qué folios se quiere ver -->
+  <div class="fondo-elegir" id="fondoElegirFolios">
+    <div class="panel-elegir" role="dialog" aria-modal="true" aria-labelledby="elegirTitulo" tabindex="-1">
+      <div class="elegir-cabeza">
+        <div>
+          <div class="elegir-chico">Track de tiempo entre fases</div>
+          <h2 id="elegirTitulo">¿De qué proyectos quieres ver el reporte?</h2>
+        </div>
+        <button type="button" class="elegir-x" id="elegirCerrar" aria-label="Cerrar">×</button>
+      </div>
+      <div class="elegir-modos" id="elegirModos">
+        <button type="button" data-modo="todos"><b>Todos</b><span id="elegirCuantosTodos"></span></button>
+        <button type="button" data-modo="varios"><b>Varios</b><span>Marca los que quieras</span></button>
+        <button type="button" data-modo="uno"><b>Uno</b><span>Un solo proyecto</span></button>
+      </div>
+      <input type="search" class="elegir-buscar" id="elegirBuscar" placeholder="Buscar por folio, nombre o cliente…">
+      <div class="elegir-lista" id="elegirLista"></div>
+      <div class="elegir-pie">
+        <span id="elegirResumen"></span>
+        <button type="button" class="hoja-boton" id="elegirCancelar">Cancelar</button>
+        <button type="button" class="elegir-generar" id="elegirGenerar">Generar reporte ›</button>
+      </div>
+    </div>
+  </div>
+  <div class="fases-tip" id="fasesTip" hidden></div>
   <!-- Aviso al salir de Avance diario con un reporte empezado y sin guardar -->
   <div class="aviso-salir" id="avisoSalirAvance" hidden role="alertdialog" aria-modal="true" aria-labelledby="avisoSalirTitulo">
     <div class="caja">
@@ -1661,7 +1688,7 @@
 
     function nombreCampo(c) {
       return c === "etapa" ? "Etapa" : c === "coordinador" ? "Coordinador" : c === "propia" ? "Cuadrilla" :
-        (NOMBRES_CAMPO[c] || { zona: "Zona", cliente: "Cliente", ciudad: "Ciudad", folio: "Folio" }[c] || c);
+        (NOMBRES_CAMPO[c] || { zona: "Zona", cliente: "Cliente", ciudad: "Ciudad", folio: "Folio", fecha_de_alta: NOMBRE_ALTA }[c] || c);
     }
 
     // Ficha de un proyecto (una fila): folio y nombre, semáforo, datos y botón de notas
@@ -2031,6 +2058,11 @@
       document.body.classList.add("viendo-reportes");
       document.getElementById("vistaReportes").hidden = false;
       document.getElementById("reporteNombre").textContent = r.nombre;
+      // Los reportes ya construidos se muestran en lugar del aviso «En construcción»
+      var esFases = r.id === "fases";
+      document.getElementById("reporteConstruccion").hidden = esFases;
+      document.getElementById("reporteFases").hidden = !esFases;
+      if (esFases) { if (fases.folios) dibujarFases(); else document.getElementById("reporteFases").innerHTML = ""; abrirElegirFolios(); }
       marcarMenuReportes();
       document.querySelector(".encabezado p").textContent = "Reporte: " + r.nombre;
       window.scrollTo(0, 0);
@@ -2040,6 +2072,7 @@
       reporteActual = null;
       document.body.classList.remove("viendo-reportes");
       document.getElementById("vistaReportes").hidden = true;
+      cerrarElegirFolios();
       marcarMenuReportes();
       document.getElementById("menuEmbudo").classList.toggle("activa", !avanceAbierto());
       document.querySelector(".encabezado p").textContent = TEXTO_ENCABEZADO;
@@ -2054,6 +2087,462 @@
       document.querySelectorAll(".menu-subopcion").forEach(function (b) {
         b.classList.toggle("activa", abierto && b.dataset.reporte === reporteActual);
       });
+    }
+
+    // ===== Track de tiempo entre fases (reporte) =====
+    // Datos que usa:
+    //  · Columna «Fecha de Alta» del Excel (campo fecha_de_alta): el día que el proyecto entró al embudo.
+    //  · Bitácora de etapas en detalles.json:  { "<folio>": { etapas: [{ etapa: "Iniciado", fecha: "2026-12-16" }, ...] } }
+    //    Se anota sola al dar de alta un proyecto y cada vez que cambia su ETAPA (en la página o al importar un Excel).
+    var CAMPO_ALTA = "fecha_de_alta", NOMBRE_ALTA = "Fecha de Alta";
+    var fases = { folios: null, modo: "todos", marcados: {}, busqueda: "", verTodos: false };
+    var MAX_CAMBIOS = 12;   // filas que se ven al principio en la bitácora de cambios
+
+    function bitacoraDe(p) {
+      var d = detalles[claveDe(p)] || {};
+      return (d.etapas || []).filter(function (r) { return r && r.fecha; })
+        .map(function (r, i) { return { etapa: r.etapa || "", fecha: r.fecha, i: i }; })
+        .sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.i - b.i; });
+    }
+
+    // Sube a detalles.json los registros nuevos [{clave, etapa, fecha}] leyendo antes lo que ya hay (no se borra nada)
+    function subirBitacora(token, registros, mensajeCommit) {
+      var url = "https://api.github.com/repos/" + REPO + "/contents/" + ARCHIVO_DETALLES;
+      var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+      var todo;
+      return fetch(url, { headers: cabeceras, cache: "no-store" })
+        .then(function (r) {
+          if (r.status === 404) return {};
+          if (!r.ok) throw new Error("No se pudo leer " + ARCHIVO_DETALLES + " (error " + r.status + ").");
+          return r.json();
+        })
+        .then(function (actual) {
+          todo = {};
+          if (actual.content) {
+            try { todo = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(actual.content.replace(/\s/g, "")), function (c) { return c.charCodeAt(0); }))); }
+            catch (e) { todo = {}; }
+          }
+          registros.forEach(function (r) {
+            if (!r.clave) return;
+            var d = todo[r.clave] = todo[r.clave] || {};
+            d.etapas = d.etapas || [];
+            var ultimo = d.etapas[d.etapas.length - 1];
+            if (ultimo && ultimo.etapa === r.etapa) return;   // ya estaba en esa etapa: no se repite
+            d.etapas.push({ etapa: r.etapa, fecha: r.fecha });
+          });
+          var cuerpo = { message: mensajeCommit, content: textoABase64(JSON.stringify(todo, null, 2) + "\n") };
+          if (actual.sha) cuerpo.sha = actual.sha;
+          return fetch(url, { method: "PUT", headers: cabeceras, body: JSON.stringify(cuerpo) });
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error("No se pudo guardar la bitácora de etapas (error " + r.status + ").");
+          // aquí solo se actualiza la bitácora (lo demás de la hoja puede tener cambios sin guardar)
+          registros.forEach(function (r) {
+            if (!todo[r.clave]) return;
+            detalleDe(r.clave).etapas = copiar(todo[r.clave].etapas);
+            detallesGuardados[r.clave] = detallesGuardados[r.clave] || {};
+            detallesGuardados[r.clave].etapas = copiar(todo[r.clave].etapas);
+          });
+        });
+    }
+
+    // Compara el embudo antes y después de importar un Excel: proyectos nuevos o con otra ETAPA
+    function cambiosDeEtapaImportados(antes, despues) {
+      var previo = {};
+      antes.forEach(function (p) { previo[claveDe(p)] = p.etapa || ""; });
+      var hoy = hoyISO(), lista = [];
+      despues.forEach(function (p) {
+        var k = claveDe(p);
+        if (!k) return;
+        if (!(k in previo)) {
+          var alta = leerFecha(p, CAMPO_ALTA);
+          lista.push({ clave: k, etapa: p.etapa || "", fecha: alta ? fechaISO(alta) : hoy });
+        } else if (previo[k] !== (p.etapa || "")) lista.push({ clave: k, etapa: p.etapa || "", fecha: hoy });
+      });
+      return lista;
+    }
+
+    // --- Ventana para elegir los folios (uno, varios o todos) ---
+    function abrirElegirFolios() {
+      var f = document.getElementById("fondoElegirFolios");
+      if (!f.dataset.listo) prepararElegirFolios();
+      if (fases.folios) {
+        fases.marcados = {};
+        fases.folios.forEach(function (k) { fases.marcados[k] = true; });
+      }
+      document.getElementById("elegirBuscar").value = fases.busqueda = "";
+      dibujarElegirFolios();
+      f.classList.add("abierto");
+      f.querySelector(".panel-elegir").focus();
+    }
+    function cerrarElegirFolios() { document.getElementById("fondoElegirFolios").classList.remove("abierto"); }
+    function prepararElegirFolios() {
+      var f = document.getElementById("fondoElegirFolios");
+      f.dataset.listo = "1";
+      f.onclick = function (e) { if (e.target === f) cancelarElegir(); };
+      document.getElementById("elegirCerrar").onclick = cancelarElegir;
+      document.getElementById("elegirCancelar").onclick = cancelarElegir;
+      document.querySelectorAll("#elegirModos button").forEach(function (b) {
+        b.onclick = function () {
+          fases.modo = b.dataset.modo;
+          if (fases.modo === "uno") {   // en «Uno» se queda solo el primero que estaba marcado
+            var uno = Object.keys(fases.marcados).filter(function (k) { return fases.marcados[k]; })[0];
+            fases.marcados = {}; if (uno) fases.marcados[uno] = true;
+          }
+          dibujarElegirFolios();
+        };
+      });
+      document.getElementById("elegirBuscar").oninput = function () { fases.busqueda = this.value; dibujarElegirFolios(); };
+      document.getElementById("elegirGenerar").onclick = function () {
+        var elegidos = foliosElegidos();
+        if (!elegidos.length) return;
+        fases.folios = elegidos;
+        cerrarElegirFolios();
+        dibujarFases();
+        window.scrollTo(0, 0);
+      };
+      f.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); cancelarElegir(); } });
+    }
+    // Cancelar: si todavía no hay reporte, se regresa al embudo
+    function cancelarElegir() { cerrarElegirFolios(); if (!fases.folios) cerrarReportes(); }
+    function foliosElegidos() {
+      if (fases.modo === "todos") return proyectos.map(claveDe);
+      return proyectos.map(claveDe).filter(function (k) { return fases.marcados[k]; });
+    }
+    function dibujarElegirFolios() {
+      document.querySelectorAll("#elegirModos button").forEach(function (b) { b.classList.toggle("activo", b.dataset.modo === fases.modo); });
+      document.getElementById("elegirCuantosTodos").textContent = proyectos.length + " proyectos";
+      var lista = document.getElementById("elegirLista"), q = normalizar(fases.busqueda || "");
+      lista.innerHTML = "";
+      lista.classList.toggle("todos", fases.modo === "todos");
+      proyectos.forEach(function (p) {
+        var k = claveDe(p);
+        if (q && normalizar([p.folio, p.nombre, p.cliente].join(" ")).indexOf(q) === -1) return;
+        var fila = nuevo("label", "elegir-fila");
+        var c = document.createElement("input");
+        c.type = fases.modo === "uno" ? "radio" : "checkbox";
+        c.name = "folioFases";
+        c.checked = fases.modo === "todos" || !!fases.marcados[k];
+        c.disabled = fases.modo === "todos";
+        c.onchange = function () {
+          if (fases.modo === "uno") fases.marcados = {};
+          fases.marcados[k] = c.checked;
+          resumenElegir();
+        };
+        fila.appendChild(c);
+        var punto = nuevo("i", "elegir-punto"); punto.style.background = colorEtapa(p.etapa);
+        fila.appendChild(nuevo("b", "", p.folio || "—"));
+        var txt = nuevo("span", "elegir-nombre", p.nombre); fila.appendChild(txt);
+        var et = nuevo("span", "elegir-etapa"); et.appendChild(punto); et.appendChild(document.createTextNode(p.etapa || "Sin etapa"));
+        fila.appendChild(et);
+        if (!bitacoraDe(p).length) fila.appendChild(nuevo("span", "elegir-sin", "sin historial"));
+        lista.appendChild(fila);
+      });
+      if (!lista.children.length) lista.appendChild(nuevo("div", "elegir-vacio", "Ningún proyecto coincide con la búsqueda."));
+      resumenElegir();
+    }
+    function resumenElegir() {
+      var n = foliosElegidos().length;
+      document.getElementById("elegirResumen").textContent = n ? (n === 1 ? "1 proyecto elegido" : n + " proyectos elegidos") : "Elige al menos un proyecto";
+      document.getElementById("elegirGenerar").disabled = !n;
+    }
+
+    // --- Cálculos ---
+    // Tramos de un proyecto: cuánto tiempo estuvo en cada etapa (la última sigue «en curso» hasta hoy)
+    function trackDe(p) {
+      var reg = bitacoraDe(p), alta = leerFecha(p, CAMPO_ALTA), altaMs = alta ? alta.getTime() : null;
+      var h = new Date(), hoy = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate());
+      var terminal = parametros.etapas[parametros.etapas.length - 1];
+      var t = { p: p, tramos: [], alta: altaMs, cambios: Math.max(0, reg.length - 1) };
+      if (!reg.length) return t;
+      var primero = msDe(reg[0].fecha);
+      if (altaMs !== null && altaMs < primero) t.tramos.push({ etapa: null, desde: altaMs, hasta: primero, dias: Math.round((primero - altaMs) / DIA) });
+      reg.forEach(function (r, i) {
+        var desde = msDe(r.fecha), ultimo = i === reg.length - 1;
+        var fin = ultimo && r.etapa === terminal;   // la última etapa (p. ej. Cerrado) ya no cuenta días
+        var hasta = ultimo ? (fin ? desde : Math.max(desde, hoy)) : msDe(reg[i + 1].fecha);
+        t.tramos.push({ etapa: r.etapa, desde: desde, hasta: hasta, dias: Math.round((hasta - desde) / DIA), enCurso: ultimo && !fin, fin: fin });
+      });
+      t.inicio = t.tramos[0].desde;
+      t.total = Math.round((t.tramos[t.tramos.length - 1].hasta - t.inicio) / DIA);
+      t.cerrado = reg[reg.length - 1].etapa === terminal;
+      return t;
+    }
+    function promedio(xs) { return xs.length ? xs.reduce(function (a, b) { return a + b; }, 0) / xs.length : 0; }
+    function diasTexto(n) { n = Math.round(n); return n === 1 ? "1 día" : n + " días"; }
+
+    // --- Dibujo del reporte ---
+    function dibujarFases() {
+      var caja = document.getElementById("reporteFases");
+      caja.innerHTML = "";
+      var porClave = {};
+      proyectos.forEach(function (p) { porClave[claveDe(p)] = p; });
+      var elegidos = (fases.folios || []).map(function (k) { return porClave[k]; }).filter(Boolean);
+      var tracks = elegidos.map(trackDe);
+      var conDatos = tracks.filter(function (t) { return t.tramos.length; });
+      var sinDatos = tracks.filter(function (t) { return !t.tramos.length; });
+      var terminal = parametros.etapas[parametros.etapas.length - 1];
+
+      // Días por etapa (todas las veces que un proyecto estuvo en ella; la que sigue en curso cuenta hasta hoy)
+      var porEtapa = {};
+      parametros.etapas.forEach(function (e) { porEtapa[e] = { dias: [], enCurso: 0 }; });
+      conDatos.forEach(function (t) {
+        t.tramos.forEach(function (x) {
+          if (!x.etapa || x.fin) return;
+          var e = porEtapa[x.etapa] = porEtapa[x.etapa] || { dias: [], enCurso: 0 };
+          e.dias.push(x.dias); if (x.enCurso) e.enCurso++;
+        });
+      });
+      var etapasConDatos = Object.keys(porEtapa).filter(function (e) { return e !== terminal && porEtapa[e].dias.length; });
+      var lenta = etapasConDatos.slice().sort(function (a, b) { return promedio(porEtapa[b].dias) - promedio(porEtapa[a].dias); })[0];
+      var cambios = conDatos.reduce(function (a, t) { return a + t.cambios; }, 0);
+      var ciclo = promedio(conDatos.map(function (t) { return t.total; }));
+
+      // Encabezado
+      var hero = nuevo("div", "fases-hero");
+      var izq = nuevo("div", "fases-hero-texto");
+      izq.appendChild(nuevo("div", "fases-hero-chico", "Reporte ejecutivo"));
+      izq.appendChild(nuevo("h2", "", "Track de tiempo entre fases"));
+      var h = new Date();
+      izq.appendChild(nuevo("p", "", (elegidos.length === proyectos.length ? "Todos los proyectos" : elegidos.length === 1 ? "Folio " + (elegidos[0].folio || elegidos[0].nombre) : elegidos.length + " proyectos elegidos") +
+        " · al " + h.getDate() + " " + MESES[h.getMonth()] + " " + h.getFullYear()));
+      hero.appendChild(izq);
+      var bot = nuevo("div", "fases-hero-botones");
+      var b1 = nuevo("button", "fases-boton", "Cambiar folios"); b1.type = "button"; b1.onclick = abrirElegirFolios;
+      var b2 = nuevo("button", "fases-boton", "Imprimir / PDF"); b2.type = "button"; b2.onclick = function () { window.print(); };
+      var b3 = nuevo("button", "fases-boton", "← Volver al embudo"); b3.type = "button"; b3.onclick = function () { cerrarReportes(); window.scrollTo(0, 0); };
+      bot.appendChild(b3); bot.appendChild(b1); bot.appendChild(b2);
+      hero.appendChild(bot);
+      caja.appendChild(hero);
+
+      // Indicadores
+      var kpis = nuevo("div", "fases-kpis");
+      function kpi(valor, unidad, etiqueta, nota, clase) {
+        var k = nuevo("div", "fases-kpi" + (clase ? " " + clase : ""));
+        var v = nuevo("div", "fases-kpi-valor", valor);
+        if (unidad) v.appendChild(nuevo("small", "", " " + unidad));
+        k.appendChild(v);
+        k.appendChild(nuevo("div", "fases-kpi-etiqueta", etiqueta));
+        if (nota) k.appendChild(nuevo("div", "fases-kpi-nota", nota));
+        kpis.appendChild(k);
+        return k;
+      }
+      kpi(String(conDatos.length), "de " + elegidos.length, "Proyectos con historial", sinDatos.length ? sinDatos.length + " aún sin registros" : "Todos tienen registros");
+      kpi(conDatos.length ? String(Math.round(ciclo)) : "–", "días", "Ciclo promedio", "Desde el alta (o el primer registro) hasta hoy o su cierre");
+      var kl = kpi(lenta ? String(Math.round(promedio(porEtapa[lenta].dias))) : "–", lenta ? "días" : "", "Etapa más lenta", lenta ? "Cuello de botella: " + lenta : "Sin datos todavía", "alerta");
+      if (lenta) kl.style.setProperty("--color", colorEtapa(lenta));
+      kpi(String(cambios), "", "Cambios de etapa", "Registrados en la bitácora");
+      caja.appendChild(kpis);
+
+      if (!conDatos.length) {
+        var vacio = nuevo("div", "fases-tarjeta fases-vacio");
+        vacio.appendChild(nuevo("h3", "", "Todavía no hay historial de etapas"));
+        vacio.appendChild(nuevo("p", "", "Las fechas se empiezan a guardar solas al dar de alta un proyecto y cada vez que cambia su ETAPA. " +
+          "Para los proyectos que ya existían, escribe su «Fecha de Alta» en la pantalla de edición."));
+        caja.appendChild(vacio);
+      } else {
+        caja.appendChild(tarjetaRecorrido(porEtapa, terminal, lenta));
+        caja.appendChild(tarjetaBarrasEtapa(porEtapa, etapasConDatos, lenta));
+        caja.appendChild(tarjetaLineas(conDatos));
+        caja.appendChild(tarjetaCambios(conDatos));
+      }
+      if (sinDatos.length) {
+        var s = nuevo("div", "fases-tarjeta fases-sin");
+        s.appendChild(nuevo("h3", "", "Proyectos sin historial (" + sinDatos.length + ")"));
+        s.appendChild(nuevo("p", "fases-sub", "Aún no tienen fechas de etapa guardadas. Empezarán a contar en su próximo cambio de ETAPA."));
+        var ul = nuevo("div", "fases-chips");
+        sinDatos.forEach(function (t) { ul.appendChild(nuevo("span", "fases-chip", (t.p.folio ? t.p.folio + " · " : "") + t.p.nombre)); });
+        s.appendChild(ul);
+        caja.appendChild(s);
+      }
+    }
+
+    function encabezadoTarjeta(t, titulo, sub) {
+      t.appendChild(nuevo("h3", "", titulo));
+      if (sub) t.appendChild(nuevo("p", "fases-sub", sub));
+    }
+
+    // Recorrido: las etapas en orden, como flechas, con los días promedio en cada una
+    function tarjetaRecorrido(porEtapa, terminal, lenta) {
+      var t = nuevo("div", "fases-tarjeta");
+      encabezadoTarjeta(t, "Recorrido promedio por el embudo", "Días que, en promedio, pasa un proyecto en cada etapa antes de avanzar a la siguiente.");
+      var fila = nuevo("div", "fases-recorrido");
+      var total = 0;
+      parametros.etapas.forEach(function (e, i) {
+        var d = porEtapa[e] || { dias: [] }, esFin = e === terminal;
+        var paso = nuevo("div", "fases-paso" + (e === lenta ? " lenta" : "") + (esFin ? " fin" : ""));
+        paso.style.setProperty("--color", colorEtapa(e));
+        paso.appendChild(nuevo("div", "fases-paso-num", String(i + 1)));
+        paso.appendChild(nuevo("div", "fases-paso-nombre", e));
+        if (esFin) paso.appendChild(nuevo("div", "fases-paso-dias", "Meta"));
+        else if (d.dias.length) {
+          var prom = promedio(d.dias); total += prom;
+          var dd = nuevo("div", "fases-paso-dias", String(Math.round(prom)));
+          dd.appendChild(nuevo("small", "", Math.round(prom) === 1 ? " día" : " días"));
+          paso.appendChild(dd);
+          paso.appendChild(nuevo("div", "fases-paso-n", d.dias.length + (d.dias.length === 1 ? " proyecto" : " proyectos")));
+        } else paso.appendChild(nuevo("div", "fases-paso-dias vacio", "—"));
+        if (e === lenta) paso.appendChild(nuevo("div", "fases-paso-alerta", "⚠ Cuello de botella"));
+        fila.appendChild(paso);
+      });
+      t.appendChild(fila);
+      var pie = nuevo("div", "fases-recorrido-total");
+      pie.appendChild(document.createTextNode("Tiempo promedio de punta a punta: "));
+      pie.appendChild(nuevo("b", "", diasTexto(total)));
+      t.appendChild(pie);
+      return t;
+    }
+
+    // Barras: días promedio por etapa (la más lenta resaltada)
+    function tarjetaBarrasEtapa(porEtapa, etapas, lenta) {
+      var t = nuevo("div", "fases-tarjeta");
+      encabezadoTarjeta(t, "¿En qué etapa se tardan más?", "Promedio de días en cada etapa. Entre paréntesis, cuántos proyectos siguen ahí hoy.");
+      var max = Math.max.apply(null, etapas.map(function (e) { return promedio(porEtapa[e].dias); }).concat([1]));
+      var lista = nuevo("div", "fases-barras");
+      parametros.etapas.filter(function (e) { return etapas.indexOf(e) !== -1; }).forEach(function (e) {
+        var d = porEtapa[e], prom = promedio(d.dias);
+        var fila = nuevo("div", "fases-barra-fila" + (e === lenta ? " lenta" : ""));
+        fila.appendChild(nuevo("div", "fases-barra-nombre", e));
+        var pista = nuevo("div", "fases-barra-pista");
+        var barra = nuevo("div", "fases-barra");
+        barra.style.width = Math.max(2, prom / max * 100) + "%";
+        barra.style.background = colorEtapa(e);
+        tip(barra, e, ["Promedio: " + diasTexto(prom), "Mínimo: " + diasTexto(Math.min.apply(null, d.dias)), "Máximo: " + diasTexto(Math.max.apply(null, d.dias)), d.dias.length + " registros · " + d.enCurso + " en curso"]);
+        pista.appendChild(barra);
+        fila.appendChild(pista);
+        fila.appendChild(nuevo("div", "fases-barra-valor", diasTexto(prom) + (d.enCurso ? " (" + d.enCurso + ")" : "")));
+        lista.appendChild(fila);
+      });
+      t.appendChild(lista);
+      return t;
+    }
+
+    // Línea de tiempo de cada proyecto: un tramo por etapa, todos empiezan en el día 0
+    function tarjetaLineas(tracks) {
+      var t = nuevo("div", "fases-tarjeta");
+      encabezadoTarjeta(t, "Línea de tiempo por proyecto", "Cada barra empieza el día que el proyecto entró al embudo. El tramo rayado es la etapa en la que sigue hoy.");
+      var ley = nuevo("div", "fases-leyenda");
+      var usadas = parametros.etapas.filter(function (e) { return tracks.some(function (x) { return x.tramos.some(function (y) { return y.etapa === e; }); }); });
+      usadas.forEach(function (e) {
+        var l = nuevo("span"); var c = nuevo("i"); c.style.background = colorEtapa(e); l.appendChild(c); l.appendChild(document.createTextNode(e)); ley.appendChild(l);
+      });
+      if (tracks.some(function (x) { return x.tramos.some(function (y) { return !y.etapa; }); })) {
+        var l2 = nuevo("span"); l2.appendChild(nuevo("i", "sin-registro")); l2.appendChild(document.createTextNode("Antes del primer registro")); ley.appendChild(l2);
+      }
+      t.appendChild(ley);
+      var orden = tracks.slice().sort(function (a, b) { return b.total - a.total; });
+      var max = Math.max.apply(null, orden.map(function (x) { return x.total; }).concat([1]));
+      var paso = max <= 14 ? 2 : max <= 45 ? 7 : max <= 120 ? 15 : max <= 365 ? 30 : 90;
+      var lista = nuevo("div", "fases-lineas");
+      // eje de días
+      var eje = nuevo("div", "fases-linea fases-eje");
+      eje.appendChild(nuevo("div", "fases-linea-nombre"));
+      var marcas = nuevo("div", "fases-linea-pista");
+      for (var d = 0; d <= max; d += paso) { var m = nuevo("span", "", d + (d === 0 ? " días" : "")); m.style.left = (d / max * 100) + "%"; marcas.appendChild(m); }
+      eje.appendChild(marcas);
+      eje.appendChild(nuevo("div", "fases-linea-total", "Total"));
+      lista.appendChild(eje);
+      orden.forEach(function (x) {
+        var fila = nuevo("div", "fases-linea");
+        var nom = nuevo("div", "fases-linea-nombre");
+        nom.appendChild(nuevo("b", "", x.p.folio || "—"));
+        nom.appendChild(nuevo("span", "", x.p.nombre));
+        fila.appendChild(nom);
+        var pista = nuevo("div", "fases-linea-pista");
+        for (var d = paso; d <= max; d += paso) { var g = nuevo("i", "fases-guia"); g.style.left = (d / max * 100) + "%"; pista.appendChild(g); }
+        x.tramos.forEach(function (y) {
+          if (y.fin) {   // llegó a la meta: una bandera al final
+            var meta = nuevo("span", "fases-meta", "✓"); meta.style.left = ((y.desde - x.inicio) / DIA / max * 100) + "%";
+            tip(meta, y.etapa, ["Desde el " + fechaCorta(y.desde, true)]);
+            pista.appendChild(meta); return;
+          }
+          var seg = nuevo("div", "fases-tramo" + (y.enCurso ? " en-curso" : "") + (y.etapa ? "" : " sin-registro"));
+          seg.style.left = ((y.desde - x.inicio) / DIA / max * 100) + "%";
+          seg.style.width = Math.max(0.6, y.dias / max * 100) + "%";
+          if (y.etapa) seg.style.setProperty("--color", colorEtapa(y.etapa));
+          if (y.dias / max > 0.07) seg.appendChild(nuevo("span", "", String(y.dias)));
+          tip(seg, y.etapa || "Antes del primer registro", [
+            fechaCorta(y.desde, true) + " → " + (y.enCurso ? "hoy" : fechaCorta(y.hasta, true)),
+            diasTexto(y.dias) + (y.enCurso ? " (sigue en esta etapa)" : "")]);
+          pista.appendChild(seg);
+        });
+        fila.appendChild(pista);
+        fila.appendChild(nuevo("div", "fases-linea-total", diasTexto(x.total)));
+        lista.appendChild(fila);
+      });
+      t.appendChild(lista);
+      return t;
+    }
+
+    // Tabla con cada cambio de etapa (también sirve para ver los números exactos)
+    function tarjetaCambios(tracks) {
+      var t = nuevo("div", "fases-tarjeta");
+      encabezadoTarjeta(t, "Bitácora de cambios de etapa", "Cada vez que un proyecto pasó de una etapa a otra, y cuántos días le tomó.");
+      var filas = [];
+      tracks.forEach(function (x) {
+        var reales = x.tramos.filter(function (y) { return y.etapa; });
+        for (var i = 1; i < reales.length; i++) filas.push({ p: x.p, de: reales[i - 1].etapa, a: reales[i].etapa, fecha: reales[i].desde, dias: reales[i - 1].dias });
+      });
+      filas.sort(function (a, b) { return b.fecha - a.fecha; });
+      if (!filas.length) { t.appendChild(nuevo("p", "fases-sub", "Todavía no hay cambios de etapa: los proyectos siguen en la etapa con la que se registraron.")); return t; }
+      var envoltura = nuevo("div", "fases-tabla-caja");
+      var tabla = nuevo("table", "fases-tabla");
+      var cab = nuevo("tr");
+      ["Folio", "Proyecto", "Cambio de etapa", "Fecha", "Días en la etapa anterior"].forEach(function (c) { cab.appendChild(nuevo("th", "", c)); });
+      var thead = nuevo("thead"); thead.appendChild(cab); tabla.appendChild(thead);
+      var tb = nuevo("tbody");
+      filas.forEach(function (f) {
+        var tr = nuevo("tr");
+        tr.appendChild(nuevo("td", "folio", f.p.folio || "—"));
+        tr.appendChild(nuevo("td", "", f.p.nombre));
+        var td = nuevo("td", "cambio");
+        [f.de, f.a].forEach(function (e, i) {
+          if (i) td.appendChild(nuevo("span", "flecha", "→"));
+          var ch = nuevo("span", "etapa-chip", e); ch.style.setProperty("--color", colorEtapa(e)); td.appendChild(ch);
+        });
+        tr.appendChild(td);
+        tr.appendChild(nuevo("td", "", fechaCorta(f.fecha, true)));
+        tr.appendChild(nuevo("td", "num", diasTexto(f.dias)));
+        if (tb.children.length >= MAX_CAMBIOS && !fases.verTodos) tr.hidden = true;   // al principio solo los más recientes
+        tb.appendChild(tr);
+      });
+      tabla.appendChild(tb);
+      envoltura.appendChild(tabla);
+      t.appendChild(envoltura);
+      if (filas.length > MAX_CAMBIOS) {
+        var mas = nuevo("button", "hoja-boton chico fases-mas");
+        mas.type = "button";
+        var poner = function () { mas.textContent = fases.verTodos ? "Ver solo los " + MAX_CAMBIOS + " más recientes" : "Ver los " + filas.length + " cambios"; };
+        poner();
+        mas.onclick = function () {
+          fases.verTodos = !fases.verTodos;
+          Array.prototype.forEach.call(tb.children, function (tr, i) { tr.hidden = !fases.verTodos && i >= MAX_CAMBIOS; });
+          poner();
+        };
+        t.appendChild(mas);
+      }
+      return t;
+    }
+
+    // Ventanita al pasar el mouse (o tocar) sobre una barra
+    function tip(el, titulo, lineas) {
+      el.tabIndex = 0;
+      function mostrar(e) {
+        var tp = document.getElementById("fasesTip");
+        tp.innerHTML = "";
+        tp.appendChild(nuevo("b", "", titulo));
+        lineas.forEach(function (l) { tp.appendChild(nuevo("div", "", l)); });
+        tp.hidden = false;
+        var r = el.getBoundingClientRect();
+        var x = e && e.clientX !== undefined && e.type !== "focus" ? e.clientX : r.left + r.width / 2;
+        tp.style.left = Math.min(window.innerWidth - tp.offsetWidth - 8, Math.max(8, x - tp.offsetWidth / 2)) + "px";
+        tp.style.top = Math.max(8, r.top - tp.offsetHeight - 10) + "px";
+      }
+      function esconder() { document.getElementById("fasesTip").hidden = true; }
+      el.addEventListener("mousemove", mostrar);
+      el.addEventListener("focus", mostrar);
+      el.addEventListener("mouseleave", esconder);
+      el.addEventListener("blur", esconder);
     }
 
     // Lo que el reporte de avance diario necesita de cada proyecto del embudo
@@ -2568,8 +3057,14 @@
       var base64 = btoa(unescape(encodeURIComponent(contenido)));
       mensaje("Guardando…");
 
+      // Si el Excel importado cambia la ETAPA de un proyecto (o trae proyectos nuevos), se anota en la bitácora
+      var registros = importado ? cambiosDeEtapaImportados(importado.antes.proyectos, proyectos) : [];
       var pasoExcel = importado
         ? subirArchivo(token, ARCHIVO_EXCEL, aBase64(bytesExcel), "Importar Excel de proyectos desde la página (" + importado.archivo + ")")
+            .then(function () {
+              if (registros.length) return subirBitacora(token, registros, "Cambios de etapa del Excel importado (bitácora de etapas)")
+                .catch(function () { avisar("El Excel se guardó, pero no se pudieron anotar los cambios de etapa en la bitácora."); });
+            })
         : Promise.resolve();
       pasoExcel
         .then(function () { return subirArchivo(token, ARCHIVO_PARAMETROS, base64, "Actualizar parámetros desde la página"); })
@@ -2607,10 +3102,10 @@
       propia:      { tipo: "lista", opciones: [["SI", "Cuadrilla propia (SI)"], ["NO", "Partner (NO)"]] }
     };
     // Campos del alta de un proyecto nuevo (en este orden) y cómo se llaman ahí
-    var CAMPOS_ALTA = ["folio", "cliente", "nombre", "ciudad", "zona", "coordinador"];
+    var CAMPOS_ALTA = ["folio", "fecha_de_alta", "cliente", "nombre", "ciudad", "zona", "coordinador"];
     var ETIQUETAS_ALTA = { nombre: "Descripción", ciudad: "Sitio (Ciudad)" };
     var OBLIGATORIOS_ALTA = ["folio", "nombre", "ciudad"];
-    var ORDEN_DETALLE = ["folio", "nombre", "cliente", "ciudad", "zona", "etapa", "coordinador", "propia"];
+    var ORDEN_DETALLE = ["folio", "fecha_de_alta", "nombre", "cliente", "ciudad", "zona", "etapa", "coordinador", "propia"];
 
     var detalle = { proyecto: null, ocupado: false, nuevo: false };
     function detalleAbierto() { return document.getElementById("fondoDetalle").classList.contains("abierto"); }
@@ -2634,7 +3129,8 @@
         return !configCampo(c).oculto && !(c === "semaforo" && semaforoActivo());
       });
       if (todos.indexOf("nombre") === -1) todos.unshift("nombre");
-      if (todos.indexOf("zona") === -1 && todos.indexOf("ciudad") !== -1) todos.push("zona");   // la zona siempre se ve junto a la ciudad
+      if (todos.indexOf("zona") === -1 && todos.indexOf("ciudad") !== -1) todos.push("zona");
+      if (todos.indexOf(CAMPO_ALTA) === -1) todos.push(CAMPO_ALTA);   // la Fecha de Alta siempre se ve (para escribirla a mano en los proyectos viejos)   // la zona siempre se ve junto a la ciudad
       return todos.sort(function (a, b) {
         var pa = ORDEN_DETALLE.indexOf(a), pb = ORDEN_DETALLE.indexOf(b);
         var na = configCampo(a).tipo === "largo", nb = configCampo(b).tipo === "largo";
@@ -2677,6 +3173,10 @@
       if (etapas.length) p.etapa = etapas[0];
       var porAsignar = parametros.coordinadores.filter(function (x) { return normalizar(x) === "por_asignar"; })[0];
       if (porAsignar) p.coordinador = porAsignar;
+      // Fecha de Alta: el día de hoy (se guarda en la columna «Fecha de Alta» del Excel)
+      var h = new Date();
+      p._fechas = {}; p._fechas[CAMPO_ALTA] = new Date(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()));
+      p[CAMPO_ALTA] = p._fechas[CAMPO_ALTA].toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
       abrirDetalle(p, true);
     }
 
@@ -2739,7 +3239,7 @@
       campos.forEach(function (c) {
         var cfg = configCampo(c);
         if (detalle.nuevo) {   // en el alta el folio sí se escribe (después ya no se puede cambiar)
-          cfg = Object.assign({}, cfg, { soloLectura: c === "zona", ancho: c === "nombre" ? "completo" : "" });
+          cfg = Object.assign({}, cfg, { soloLectura: c === "zona" || c === CAMPO_ALTA, ancho: c === "nombre" ? "completo" : "" });
           if (c === "folio") cfg.tipo = "texto";
           cfg.obligatorio = OBLIGATORIOS_ALTA.indexOf(c) !== -1;
         }
@@ -2893,7 +3393,7 @@
       var token = tokenDetalle();
       if (!token) return;
 
-      var copia = copiaProyecto(p);
+      var copia = copiaProyecto(p), etapaAntes = p.etapa || "";
       cambios.forEach(function (x) {
         if (!NOMBRES_CAMPO[x.campo]) NOMBRES_CAMPO[x.campo] = nombreCampo(x.campo);
         if (x.fecha !== undefined) {
@@ -2906,12 +3406,24 @@
         } else p[x.campo] = x.valor;
       });
       var esNuevo = detalle.nuevo;
-      if (esNuevo) proyectos.push(p);   // el proyecto nuevo va al final del Excel
+      if (esNuevo) {
+        proyectos.push(p);   // el proyecto nuevo va al final del Excel
+        if (!NOMBRES_CAMPO[CAMPO_ALTA]) NOMBRES_CAMPO[CAMPO_ALTA] = NOMBRE_ALTA;   // la columna se crea si el Excel no la tenía
+      }
       ajustarAParametros();   // p. ej. coordinador vacío pasa a POR ASIGNAR
+      // Bitácora de etapas: se anota el alta y cada cambio de ETAPA (para el Track de tiempo entre fases)
+      var registros = [];
+      if (esNuevo || (p.etapa || "") !== etapaAntes) registros.push({ clave: claveDe(p), etapa: p.etapa || "", fecha: hoyISO() });
+      var falloBitacora = false;
 
       bloquearDetalle(true);
       mensajeDetalle("Guardando…");
       subirProyectos(token, (esNuevo ? "Agregar proyecto " : "Editar proyecto ") + (p.folio || p.nombre) + " desde la página")
+        .then(function () {
+          if (!registros.length) return;
+          return subirBitacora(token, registros, (esNuevo ? "Alta de " : "Cambio de etapa de ") + (p.folio || p.nombre) + " (bitácora de etapas)")
+            .catch(function () { falloBitacora = true; });
+        })
         .then(function () {
           bloquearDetalle(false);
           cerrarDetalle();
@@ -2920,6 +3432,7 @@
           avisar(esNuevo
             ? "Se agregó «" + p.nombre + "» al embudo. Los demás lo verán en 1 o 2 minutos."
             : "Cambios guardados en «" + p.nombre + "». Los demás los verán en 1 o 2 minutos.");
+          if (falloBitacora) avisar("Se guardó el proyecto, pero no se pudo anotar el cambio de etapa en la bitácora. Intenta guardar de nuevo.");
         })
         .catch(function (e) {
           if (esNuevo) proyectos.splice(proyectos.indexOf(p), 1);   // no se guardó: se quita
@@ -3865,6 +4378,8 @@
             try { todo = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(actual.content.replace(/\s/g, "")), function (c) { return c.charCodeAt(0); }))); }
             catch (e) { todo = {}; }
           }
+          // la bitácora de etapas solo la escribe subirBitacora: aquí se respeta la que ya está guardada
+          if (todo[clave] && todo[clave].etapas) valor.etapas = todo[clave].etapas;
           todo[clave] = valor;
           var cuerpo = { message: mensajeCommit, content: textoABase64(JSON.stringify(todo, null, 2) + "\n") };
           if (actual.sha) cuerpo.sha = actual.sha;
