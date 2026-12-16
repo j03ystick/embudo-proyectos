@@ -22,11 +22,15 @@
       {
         "fecha": "2026-12-10",
         "pct": 10
+      },
+      {
+        "fecha": "2026-12-16",
+        "pct": 0
       }
     ],
     "plan": {
       "archivo": "C02142_Apizaco_Plan_P2_Final.xml",
-      "cargado": "2026-12-10",
+      "cargado": "2026-12-16",
       "titulo": "C02142 EUM Apizaco · Nodos área de Garrafón · Plan de trabajo P2 final",
       "tareas": [
         {
@@ -36,7 +40,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-14T08:00",
           "horas": 16,
-          "pct": 73,
+          "pct": 0,
           "resumen": true,
           "hito": false
         },
@@ -47,7 +51,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-11T08:00",
           "horas": 0,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": true
         },
@@ -58,7 +62,7 @@
           "inicio": "2026-12-11T08:00",
           "fin": "2026-12-11T17:00",
           "horas": 8,
-          "pct": 100,
+          "pct": 0,
           "resumen": false,
           "hito": false
         },
