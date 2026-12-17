@@ -594,7 +594,13 @@
         "fecha": "2026-12-17",
         "tamano": 202344
       }
-    }
+    },
+    "etapas": [
+      {
+        "etapa": "Cerrado",
+        "fecha": "2026-12-17"
+      }
+    ]
   },
   "C02202": {
     "cuadrilla": [
