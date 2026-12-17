@@ -2099,3 +2099,90 @@ body.viendo-reportes #vistaAvance { display: none !important; }
   body.viendo-reportes .ag-hero { padding: 14px 18px; }
   body.viendo-reportes .reporte-agenda * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ===== Parámetros › Recursos para cuadrillas: calendario de cada persona y vacaciones ===== */
+:root { --vacaciones: #E8913A; --vacaciones-fuerte: #b45f12; --vacaciones-fondo: #fdf0e2; }
+:root[data-tema="oscuro"] { --vacaciones-fuerte: #f5b46f; --vacaciones-fondo: #3a2a1a; }
+.seccion-parametros[hidden] { display: none; }
+#seccionRecursos.recursos-zona { margin-top: 0; border-top: 0; padding-top: 0; }
+#seccionRecursos .sub { margin-bottom: 14px; }
+.estado-recurso.vacaciones, .op-estado.vacaciones { color: var(--vacaciones-fuerte); }
+.persona-choque.vacaciones { color: var(--vacaciones-fuerte); }
+.chip-vacaciones {
+  border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 600;
+  background: var(--vacaciones-fondo); color: var(--vacaciones-fuerte); border: 1px solid color-mix(in srgb, var(--vacaciones) 45%, transparent);
+}
+.boton-calendario {
+  margin-left: auto; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto);
+  border-radius: 7px; padding: 3px 10px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.boton-calendario:hover, .boton-calendario.activo { border-color: var(--acento); color: var(--acento); }
+.recurso.con-calendario { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+
+.calendario-recurso { margin: 10px 0 2px 34px; padding: 12px 14px; border-radius: 10px; background: var(--tarjeta); border: 1px solid var(--borde); }
+.cal-cabecera { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cal-cabecera b { font-size: 15px; }
+.cal-nav { margin-left: auto; display: flex; gap: 4px; }
+.cal-flecha, .cal-boton {
+  border: 1px solid var(--borde); background: var(--tarjeta-suave); color: var(--texto); border-radius: 7px;
+  padding: 4px 11px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.cal-flecha:hover, .cal-boton:hover { border-color: var(--acento); }
+.cal-boton { background: var(--vacaciones); border-color: var(--vacaciones); color: #fff; }
+.cal-boton.secundario { background: var(--tarjeta-suave); color: var(--texto); border-color: var(--borde); }
+.cal-ayuda { margin: 6px 0 10px; font-size: 12.5px; color: var(--texto-suave); }
+.cal-meses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cal-mes-nombre { font-weight: 700; text-transform: capitalize; margin-bottom: 6px; font-size: 14px; }
+.cal-rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dia-semana { font-size: 11px; font-weight: 700; color: var(--texto-suave); text-align: center; padding-bottom: 2px; }
+.cal-dia-semana.finde { opacity: .7; }
+.cal-dia {
+  min-height: 46px; border-radius: 8px; border: 1px solid var(--borde); background: var(--tarjeta-suave); color: var(--texto);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px;
+  font-family: inherit; cursor: pointer; min-width: 0;
+}
+.cal-dia.finde.libre { background: color-mix(in srgb, var(--borde) 45%, var(--tarjeta-suave)); }
+.cal-dia.libre:hover { border-color: var(--vacaciones); box-shadow: inset 0 0 0 1px var(--vacaciones); }
+.cal-num { font-size: 13px; font-weight: 700; line-height: 1; }
+.cal-etiqueta { font-size: 10px; font-weight: 800; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-dia.asignado { background: var(--color); border-color: var(--color); color: #fff; cursor: not-allowed; }
+.cal-dia.vacaciones { background: var(--vacaciones); border-color: var(--vacaciones); color: #fff; }
+.cal-dia.vacaciones:hover { filter: brightness(1.06); }
+.cal-dia.choque { box-shadow: inset 0 0 0 2px #D9534F; cursor: pointer; }
+.cal-dia.hoy { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cal-hueco { min-height: 46px; }
+.cal-rango { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; }
+.cal-rango > span:first-child { font-weight: 700; }
+.cal-rango input {
+  padding: 4px 6px; border: 1px solid var(--borde); border-radius: 6px; font-family: inherit; font-size: 13px;
+  background: var(--tarjeta); color: var(--texto); color-scheme: light dark;
+}
+.cal-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: var(--texto-suave); }
+.cal-muestra { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+.cal-muestra.asignado { background: var(--acento); }
+.cal-muestra.vacaciones { background: var(--vacaciones); }
+.cal-muestra.libre { background: var(--tarjeta-suave); border: 1px solid var(--borde); }
+.cal-muestra.choque { background: var(--tarjeta-suave); box-shadow: inset 0 0 0 2px #D9534F; }
+.cal-resumen { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--vacaciones-fuerte); }
+@media (max-width: 760px) {
+  .cal-meses { grid-template-columns: 1fr; }
+  .calendario-recurso { margin-left: 0; padding: 10px; }
+  .boton-calendario { margin-left: 0; }
+  .cal-dia, .cal-hueco { min-height: 40px; }
+  .cal-etiqueta { font-size: 8.5px; }
+}
+
+/* Agenda de la semana: días de vacaciones */
+.ag-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ag-vacaciones {
+  min-height: 38px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 6px;
+  background: var(--vacaciones-fondo); border: 1.5px solid var(--vacaciones); color: var(--vacaciones-fuerte);
+  border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: .02em; line-height: 1.15;
+}
+.ag-vacaciones.chico { min-height: 0; padding: 3px 6px; font-size: 10.5px; }
+.ag-muestra.vacaciones { background: var(--vacaciones-fondo); border: 1.5px solid var(--vacaciones); }
+@media (max-width: 700px) {
+  .ag-movil-celda.vacaciones { background: var(--vacaciones); color: #fff; font-size: 9px; }
+}
+.cal-etiqueta.solo-celular { display: none; }
+@media (max-width: 760px) { .cal-etiqueta.solo-ancha { display: none; } .cal-etiqueta.solo-celular { display: block; } }

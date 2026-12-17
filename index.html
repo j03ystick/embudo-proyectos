@@ -58,9 +58,19 @@
         <span>Reportes</span>
         <svg class="flecha-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <ul class="submenu" id="submenuReportes" hidden></ul></li>
-      <li><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros">
+      <!-- Parámetros: submenú con «Generales» y «Recursos para cuadrillas» -->
+      <li class="menu-grupo" id="grupoParametros"><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros" aria-expanded="false" data-submenu>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
-        <span>Parámetros</span></button></li>
+        <span>Parámetros</span>
+        <svg class="flecha-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <ul class="submenu" id="submenuParametros" hidden>
+          <li><button type="button" class="menu-subopcion" data-seccion="generales" title="Parámetros generales">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            <span>Generales</span></button></li>
+          <li><button type="button" class="menu-subopcion" data-seccion="recursos" title="Recursos para cuadrillas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><rect x="15" y="3" width="7" height="7" rx="1.5"/><path d="M15 5.5h7"/></svg>
+            <span>Recursos para cuadrillas</span></button></li>
+        </ul></li>
     </ul>
   </nav>
   <div class="fondo-menu" id="fondoMenu"></div>
@@ -291,7 +301,9 @@
       <div class="parametros-barra">
         <button type="button" class="boton-volver" id="parametrosVolver">← Volver</button>
       </div>
-      <h2>Parámetros</h2>
+      <!-- Sección «Generales» (Parámetros › Generales) -->
+      <div class="seccion-parametros" id="seccionGenerales">
+      <h2>Parámetros generales</h2>
       <p class="sub">Agrega, quita u ordena las etapas y los coordinadores. Con el interruptor de cada uno lo <b>habilitas o deshabilitas</b>: deshabilitado no se borra, solo deja de verse en el embudo junto con sus proyectos. También puedes cargar un Excel nuevo de proyectos. Los cambios se ven en el embudo al momento. Los colores se asignan solos.</p>
 
       <div class="tema-fila">
@@ -423,11 +435,15 @@
         <div id="faltanZonas"></div>
       </div>
 
-      <!-- Recursos: personas que pueden formar parte de una cuadrilla -->
-      <div class="recursos-zona">
-        <h3>Recursos para cuadrillas</h3>
-        <p class="nota-tema">Todas las personas que pueden formar parte de la cuadrilla de un proyecto. Puesto, correo y teléfono son opcionales.
-          «Asignado a» se calcula solo con las fechas de inicio y fin de cada proyecto.</p>
+      </div>
+
+      <!-- Sección «Recursos para cuadrillas» (Parámetros › Recursos para cuadrillas): personas que pueden formar parte de una cuadrilla,
+           cada una con su calendario de vacaciones -->
+      <div class="seccion-parametros recursos-zona" id="seccionRecursos" hidden>
+        <h2>Recursos para cuadrillas</h2>
+        <p class="sub">Todas las personas que pueden formar parte de la cuadrilla de un proyecto. Puesto, correo y teléfono son opcionales.
+          «Asignado a» se calcula solo con las fechas de inicio y fin de cada proyecto. Con <b>📅 Calendario</b> ves en qué proyecto está cada día
+          y marcas sus días de <b>vacaciones</b>: esos días no se puede asignar a un proyecto y la Agenda de la semana los muestra como VACACIONES.</p>
         <ul class="lista-recursos" id="listaRecursos"></ul>
         <div class="agregar agregar-recurso">
           <input id="nuevoRecNombre" placeholder="Nombre *">
@@ -1943,6 +1959,7 @@
         if (abierto) cerrarReportes();
         document.getElementById("menuEmbudo").classList.toggle("activa", !abierto && !avanceAbierto() && !reportesAbierto());
         document.getElementById("abrirParametros").classList.toggle("activa", abierto);
+        marcarMenuParametros();
         if (abierto) { sincronizar.scroll = window.scrollY; window.scrollTo(0, 0); }
         else window.scrollTo(0, sincronizar.scroll || 0);
       }
@@ -2115,7 +2132,7 @@
       if (abierto) {
         ["menuEmbudo", "menuAvance", "abrirParametros"].forEach(function (id) { document.getElementById(id).classList.remove("activa"); });
       }
-      document.querySelectorAll(".menu-subopcion").forEach(function (b) {
+      document.querySelectorAll("#submenuReportes .menu-subopcion").forEach(function (b) {
         b.classList.toggle("activa", abierto && b.dataset.reporte === reporteActual);
       });
     }
@@ -2126,7 +2143,7 @@
     // Fecha de Inicio y la Fecha de Fin del Excel. Concluidos y Cerrados no ocupan a nadie; un proyecto sin fechas ocupa siempre
     // (las mismas reglas que se usan al armar la cuadrilla). Quien no tiene proyecto sale como «SIN PROYECTO | DISPONIBLE».
     var agenda = { modo: "semana", lunes: null, puesto: "", buscar: "" };
-    var AGENDA_SEMANAS = 6, DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], TEXTO_DISPONIBLE = "SIN PROYECTO | DISPONIBLE";
+    var AGENDA_SEMANAS = 6, DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], TEXTO_DISPONIBLE = "SIN PROYECTO | DISPONIBLE", TEXTO_VACACIONES = "VACACIONES";
     function lunesDe(ms) {   // lunes (00:00 UTC) de la semana del día dado
       var d = new Date(ms), dia = (d.getUTCDay() + 6) % 7;
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dia * DIA;
@@ -2159,8 +2176,9 @@
       var colores = {}, orden = [];
       var filas = personasAgenda().map(function (r) {
         var porDia = dias.map(function (d) { return proyectosDelDia(r.nombre, d); });
+        var vac = dias.map(function (d) { return deVacaciones(r.nombre, d); });   // días de VACACIONES (calendario de la persona)
         porDia.forEach(function (ps) { ps.forEach(function (p) { var c = claveDe(p); if (!(c in colores)) { colores[c] = null; orden.push(p); } }); });
-        return { r: r, porDia: porDia };
+        return { r: r, porDia: porDia, vac: vac };
       });
       orden.sort(function (a, b) { return claveDe(a).localeCompare(claveDe(b)); });
       var pal = paletaActual().anillos;
@@ -2189,6 +2207,7 @@
       return b;
     }
     function libreAgenda(texto) { return nuevo("div", "ag-libre", texto || TEXTO_DISPONIBLE); }
+    function vacacionesAgenda(texto, chico) { var v = nuevo("div", "ag-vacaciones" + (chico ? " chico" : ""), texto || TEXTO_VACACIONES); v.title = "De vacaciones (calendario de la persona en ⚙ Parámetros › Recursos para cuadrillas)"; return v; }
     function mismaLista(a, b) { return a.length === b.length && a.every(function (p, i) { return p === b[i]; }); }
 
     function dibujarAgenda() {
@@ -2203,7 +2222,7 @@
       var izq = nuevo("div", "fases-hero-texto");
       izq.appendChild(nuevo("div", "fases-hero-chico", "Reporte de cuadrillas"));
       izq.appendChild(nuevo("h2", "", "Agenda de la semana"));
-      izq.appendChild(nuevo("p", "", "Qué proyecto tiene cada persona de Recursos. Quien no tiene proyecto sale como «" + TEXTO_DISPONIBLE + "»."));
+      izq.appendChild(nuevo("p", "", "Qué proyecto tiene cada persona de Recursos. Quien no tiene proyecto sale como «" + TEXTO_DISPONIBLE + "» y sus días de vacaciones como «" + TEXTO_VACACIONES + "»."));
       hero.appendChild(izq);
       var bot = nuevo("div", "fases-hero-botones");
       function boton(texto, fn) { var b = nuevo("button", "fases-boton", texto); b.type = "button"; b.onclick = fn; bot.appendChild(b); return b; }
@@ -2256,6 +2275,8 @@
 
       // Indicadores
       var ocupadas = dat.filas.filter(function (f) { return f.porDia.some(function (ps) { return ps.length; }); }).length;
+      var deVac = dat.filas.filter(function (f) { return f.vac.some(Boolean); }).length;
+      var libres = dat.filas.filter(function (f) { return !f.porDia.some(function (ps) { return ps.length; }) && !f.vac.some(Boolean); }).length;
       var choques = dat.filas.filter(function (f) { return f.porDia.some(function (ps) { return ps.length > 1; }); }).length;
       var kpis = nuevo("div", "fases-kpis ag-kpis");
       function kpi(valor, etiqueta, nota, color, alerta) {
@@ -2269,7 +2290,8 @@
       var periodo = semana ? "esta semana" : "en las " + AGENDA_SEMANAS + " semanas";
       kpi(String(dat.filas.length), dat.filas.length === 1 ? "Persona" : "Personas", agenda.puesto || agenda.buscar ? "Con los filtros elegidos" : "En Recursos");
       kpi(String(ocupadas), "Con proyecto", "Al menos un día " + periodo, "#5B8DEF");
-      kpi(String(dat.filas.length - ocupadas), "Sin proyecto | Disponibles", "Libres todo el periodo", "#3BA272");
+      kpi(String(libres), "Sin proyecto | Disponibles", "Libres todo el periodo", "#3BA272");
+      kpi(String(deVac), "De vacaciones", "Al menos un día " + periodo, "#E8913A");
       if (choques) kpi(String(choques), choques === 1 ? "Persona con choque" : "Personas con choque", "En dos proyectos el mismo día", "#D9534F", true);
       else kpi(String(dat.proyectos.length), "Proyectos con cuadrilla", "Activos " + periodo, "#7A6FE0");
       caja.appendChild(kpis);
@@ -2281,6 +2303,7 @@
       ley.appendChild(nuevo("span", "", "Cada color es un proyecto (folio · ciudad). Clic en la barra para abrir su hoja."));
       var l1 = nuevo("span", ""); l1.appendChild(nuevo("i", "ag-muestra rayas")); l1.appendChild(document.createTextNode("Proyecto sin fechas completas en el Excel: cuenta como ocupado")); ley.appendChild(l1);
       var l2 = nuevo("span", ""); l2.appendChild(nuevo("i", "ag-muestra libre")); l2.appendChild(document.createTextNode("Sin proyecto | Disponible")); ley.appendChild(l2);
+      var lv = nuevo("span", ""); lv.appendChild(nuevo("i", "ag-muestra vacaciones")); lv.appendChild(document.createTextNode("Vacaciones (se marcan en ⚙ Parámetros › Recursos para cuadrillas)")); ley.appendChild(lv);
       var l3 = nuevo("span", ""); l3.appendChild(nuevo("i", "ag-muestra choque")); l3.appendChild(document.createTextNode("Choque: dos proyectos el mismo día")); ley.appendChild(l3);
       ley.appendChild(nuevo("span", "", "Concluidos y Cerrados no ocupan a nadie."));
       caja.appendChild(ley);
@@ -2309,13 +2332,14 @@
           tr.appendChild(nuevo("td", "ag-persona", f.r.nombre));
           var k = 0;
           while (k < 7) {   // junta los días seguidos con los mismos proyectos en una sola barra
-            var j = k; while (j + 1 < 7 && mismaLista(f.porDia[j + 1], f.porDia[k])) j++;
+            var j = k; while (j + 1 < 7 && mismaLista(f.porDia[j + 1], f.porDia[k]) && f.vac[j + 1] === f.vac[k]) j++;
             var td = nuevo("td", "ag-dias"); td.colSpan = j - k + 1;
-            var ps = f.porDia[k];
-            if (!ps.length) td.appendChild(libreAgenda());
+            var ps = f.porDia[k], vac = f.vac[k];
+            if (!ps.length) td.appendChild(vac ? vacacionesAgenda() : libreAgenda());
             else {
               if (ps.length > 1) { td.classList.add("ag-choque"); td.title = "Choque: " + ps.length + " proyectos el mismo día"; }
-              ps.forEach(function (p) { td.appendChild(barraAgenda(p, dat.colores[claveDe(p)], ps.length > 1)); });
+              if (vac) { td.classList.add("ag-choque"); td.title = "Choque: tiene proyecto y está marcado de vacaciones"; td.appendChild(vacacionesAgenda("⚠ " + TEXTO_VACACIONES, true)); }
+              ps.forEach(function (p) { td.appendChild(barraAgenda(p, dat.colores[claveDe(p)], ps.length > 1 || vac)); });
             }
             tr.appendChild(td);
             k = j + 1;
@@ -2336,7 +2360,7 @@
         f.porDia.forEach(function (ps, k) {
           var d = nuevo("div", "ag-movil-dia");
           var cel;
-          if (!ps.length) cel = nuevo("div", "ag-movil-celda libre", "LIBRE");
+          if (!ps.length) cel = f.vac[k] ? nuevo("div", "ag-movil-celda vacaciones", "VAC") : nuevo("div", "ag-movil-celda libre", "LIBRE");
           else {
             cel = nuevo("button", "ag-movil-celda" + (ps.length > 1 ? " choque" : ""), ps.length > 1 ? "⚠ " + ps.length : claveDe(ps[0]).slice(-4));
             cel.type = "button"; cel.style.setProperty("--color", dat.colores[claveDe(ps[0])]);
@@ -2385,9 +2409,12 @@
           var dias = f.porDia.slice(s * 7, s * 7 + 7), ps = [];
           dias.forEach(function (l) { l.forEach(function (p) { if (ps.indexOf(p) === -1) ps.push(p); }); });
           var choque = dias.some(function (l) { return l.length > 1; });
+          var vacDias = f.vac.slice(s * 7, s * 7 + 7).filter(Boolean).length;
           var td = nuevo("td", "ag-semana");
-          if (!ps.length) { td.appendChild(libreAgenda()); libresSemana[s]++; }
-          else {
+          if (!ps.length) {
+            if (vacDias) td.appendChild(vacacionesAgenda(TEXTO_VACACIONES + (vacDias < 7 ? " · " + vacDias + (vacDias === 1 ? " día" : " días") : "")));
+            else { td.appendChild(libreAgenda()); libresSemana[s]++; }
+          } else {
             ocupadas++;
             if (choque) {
               var c = nuevo("div", "ag-celda-choque");
@@ -2396,6 +2423,7 @@
               c.title = ps.map(titulosProyecto).join("\n\n");
               td.appendChild(c);
             } else ps.forEach(function (p) { td.appendChild(barraAgenda(p, dat.colores[claveDe(p)], true)); });
+            if (vacDias) td.appendChild(vacacionesAgenda("🏖 " + vacDias + (vacDias === 1 ? " día" : " días") + " de vacaciones", true));
           }
           tr.appendChild(td);
         }
@@ -2425,13 +2453,16 @@
       filas.push(cab);
       dat.filas.forEach(function (f) {
         var fila = [f.r.nombre, f.r.puesto || ""];
-        var grupos = semana ? f.porDia.map(function (ps) { return ps; }) : [];
+        var grupos = semana ? f.porDia.map(function (ps) { return ps; }) : [], vacs = semana ? f.vac.map(function (v) { return v ? 1 : 0; }) : [];
         if (!semana) for (var s = 0; s < AGENDA_SEMANAS; s++) {
           var ps = []; f.porDia.slice(s * 7, s * 7 + 7).forEach(function (l) { l.forEach(function (p) { if (ps.indexOf(p) === -1) ps.push(p); }); });
           grupos.push(ps);
+          vacs.push(f.vac.slice(s * 7, s * 7 + 7).filter(Boolean).length);
         }
-        grupos.forEach(function (ps) {
-          fila.push(ps.length ? ps.map(function (p) { return textoProyecto(p) + " — " + (p.nombre || ""); }).join(" + ") : TEXTO_DISPONIBLE);
+        grupos.forEach(function (ps, g) {
+          var texto = ps.map(function (p) { return textoProyecto(p) + " — " + (p.nombre || ""); }).join(" + ");
+          var v = vacs[g] ? (semana ? TEXTO_VACACIONES : TEXTO_VACACIONES + " (" + vacs[g] + (vacs[g] === 1 ? " día)" : " días)")) : "";
+          fila.push(texto && v ? "⚠ " + v + " + " + texto : texto || v || TEXTO_DISPONIBLE);
         });
         filas.push(fila);
       });
@@ -3566,17 +3597,30 @@
       };
       prepararRecursos();
 
-      document.getElementById("abrirParametros").onclick = function () {
+      // «Parámetros» del menú despliega su submenú; cada subopción abre su sección a pantalla completa
+      var botonPar = document.getElementById("abrirParametros"), subPar = document.getElementById("submenuParametros");
+      botonPar.onclick = function () {
+        var abrir = subPar.hidden;
+        subPar.hidden = !abrir;
+        botonPar.setAttribute("aria-expanded", String(abrir));
+        document.getElementById("grupoParametros").classList.toggle("desplegado", abrir);
+      };
+      subPar.querySelectorAll(".menu-subopcion").forEach(function (b) {
+        b.onclick = function () { if (menuFlotante()) cerrarMenuCelular(); abrirParametros(b.dataset.seccion); };
+      });
+      window.abrirParametros = function (seccion) {
         if (avanceAbierto() && avanceConCambios()) {
-          salirDeAvance(function () { document.getElementById("abrirParametros").click(); });
+          salirDeAvance(function () { abrirParametros(seccion); });
           return;
         }
         cerrarAvance();
         mensaje("");
+        mostrarSeccionParametros(seccion || "generales");
         mostrarZonaToken();
         dibujarAvisoImportado();
         dibujarPanel();
         fondo.classList.add("abierto");
+        window.scrollTo(0, 0);
       };
       document.getElementById("cerrar").onclick = function () { fondo.classList.remove("abierto"); };
       // Ahora Parámetros ocupa toda la pantalla: se cierra con «← Volver», «Cerrar» o la opción Embudo del menú
@@ -3637,6 +3681,22 @@
       parametros[tipo].push(texto);
       mensaje("");
       dibujarPanel(); dibujarTodo();
+    }
+
+    // Parámetros tiene dos secciones: «Generales» y «Recursos para cuadrillas» (se eligen en el submenú)
+    var seccionParametros = "generales";
+    function mostrarSeccionParametros(seccion) {
+      seccionParametros = seccion;
+      document.getElementById("seccionGenerales").hidden = seccion !== "generales";
+      document.getElementById("seccionRecursos").hidden = seccion !== "recursos";
+      document.getElementById("fondoPanel").dataset.seccion = seccion;
+      marcarMenuParametros();
+    }
+    function marcarMenuParametros() {
+      var abierto = document.getElementById("fondoPanel").classList.contains("abierto") || document.body.classList.contains("viendo-parametros");
+      document.querySelectorAll("#submenuParametros .menu-subopcion").forEach(function (b) {
+        b.classList.toggle("activa", abierto && b.dataset.seccion === seccionParametros);
+      });
     }
 
     function dibujarPanel() {
@@ -4612,6 +4672,27 @@
         return a.ini <= b.fin && b.ini <= a.fin;
       });
     }
+    // --- Vacaciones de cada persona (⚙ Parámetros › Recursos para cuadrillas › 📅 Calendario) ---
+    // Se guardan en parametros.json como recursos[i].vacaciones = ["2026-12-24", ...] (un día por fecha, en orden).
+    // Un día con proyecto no se puede marcar de vacaciones, y una persona con vacaciones dentro de las fechas
+    // de un proyecto no se puede agregar a su cuadrilla.
+    var MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    function isoDe(ms) { var d = new Date(ms); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
+    function hoyDia() { return Math.floor(hoyMs() / DIA) * DIA; }
+    function vacacionesDe(nombre) { var i = indiceRecurso(nombre); return i === -1 ? [] : (parametros.recursos[i].vacaciones || []); }
+    function deVacaciones(nombre, dia) { return vacacionesDe(nombre).indexOf(isoDe(dia)) !== -1; }
+    function vacacionesEn(nombre, p) {   // días de vacaciones de la persona que caen dentro de las fechas de p
+      var i = intervaloDe(p);
+      return vacacionesDe(nombre).filter(function (v) { var m = msDe(v); return m <= i.fin && m + DIA - 1 >= i.ini; });
+    }
+    function rangosDias(lista) {   // ["2026-12-24","2026-12-25","2026-12-31"] -> [[ini, fin], [ini, fin]] en ms
+      var ms = lista.map(msDe).sort(function (a, b) { return a - b; }), r = [];
+      ms.forEach(function (m) { var u = r[r.length - 1]; if (u && m - u[1] === DIA) u[1] = m; else r.push([m, m]); });
+      return r;
+    }
+    function textoDias(lista, conAnio) {   // "24 – 26 dic, 31 dic"
+      return rangosDias(lista).map(function (x) { return x[0] === x[1] ? fechaCorta(x[0], conAnio) : fechaCorta(x[0]) + " – " + fechaCorta(x[1], conAnio); }).join(", ");
+    }
     function textoFechas(q) {
       var i = intervaloDe(q);
       if (i.ini === -Infinity && i.fin === Infinity) return "sin fechas";
@@ -4677,14 +4758,151 @@
 
         var est = estadoRecurso(r.nombre);
         var info = nuevo("div", "recurso-asignado");
-        var etiqueta = est.actuales.length ? ["ocupado", "Ocupado"] : ["libre", "Disponible"];
+        var etiqueta = deVacaciones(r.nombre, hoyDia()) ? ["vacaciones", "De vacaciones"] : est.actuales.length ? ["ocupado", "Ocupado"] : ["libre", "Disponible"];
         info.appendChild(nuevo("span", "estado-recurso " + etiqueta[0], etiqueta[1]));
         if (!est.actuales.length && !est.proximos.length) info.appendChild(nuevo("span", "sin-asignar", "Sin proyecto asignado"));
         est.actuales.forEach(function (q) { info.appendChild(chipAsignacion(q, "")); });
         est.proximos.forEach(function (q) { info.appendChild(chipAsignacion(q, "Próximo: ")); });
+        var proximas = (r.vacaciones || []).filter(function (v) { return msDe(v) >= hoyDia(); });
+        if (proximas.length) info.appendChild(nuevo("span", "chip-vacaciones", "🏖 Vacaciones: " + textoDias(proximas)));
+        var abierto = calRecurso.nombre === r.nombre;
+        var bCal = nuevo("button", "boton-calendario" + (abierto ? " activo" : ""), abierto ? "Cerrar calendario" : "📅 Calendario");
+        bCal.type = "button"; bCal.setAttribute("aria-expanded", String(abierto));
+        bCal.title = "Ver en qué proyecto está cada día y marcar sus vacaciones";
+        bCal.onclick = function () {
+          if (abierto) calRecurso.nombre = null;
+          else { calRecurso.nombre = r.nombre; calRecurso.mes = null; }
+          dibujarRecursos();
+        };
+        info.appendChild(bCal);
         li.appendChild(info);
+        if (abierto) { li.classList.add("con-calendario"); li.appendChild(calendarioRecurso(r)); }
         ul.appendChild(li);
       });
+    }
+
+    // --- Calendario de una persona: sus proyectos día por día (solo lectura) y sus vacaciones (clic para marcar o quitar) ---
+    var calRecurso = { nombre: null, mes: null };   // persona con el calendario abierto y primer día del mes que se ve
+    function primeroDeMes(ms) { var d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
+    function sumarMeses(ms, n) { var d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1); }
+    function cambiarVacaciones(r, dias, marcar) {   // marca o quita varios días; regresa cuántos se saltaron por tener proyecto
+      var lista = (r.vacaciones || []).slice(), saltados = 0;
+      dias.forEach(function (d) {
+        var iso = isoDe(d), k = lista.indexOf(iso);
+        if (marcar) {
+          if (k !== -1) return;
+          if (proyectosDelDia(r.nombre, d).length) { saltados++; return; }
+          lista.push(iso);
+        } else if (k !== -1) lista.splice(k, 1);
+      });
+      lista.sort();
+      if (lista.length) r.vacaciones = lista; else delete r.vacaciones;
+      return saltados;
+    }
+    function calendarioRecurso(r) {
+      if (!calRecurso.mes) calRecurso.mes = primeroDeMes(hoyDia());
+      var caja = nuevo("div", "calendario-recurso");
+      var cab = nuevo("div", "cal-cabecera");
+      cab.appendChild(nuevo("b", "", "Calendario de " + r.nombre));
+      var nav = nuevo("div", "cal-nav");
+      function flecha(texto, titulo, n) {
+        var b = nuevo("button", "cal-flecha", texto); b.type = "button"; b.title = titulo; b.setAttribute("aria-label", titulo);
+        b.onclick = function () { calRecurso.mes = n === 0 ? primeroDeMes(hoyDia()) : sumarMeses(calRecurso.mes, n); dibujarRecursos(); };
+        return b;
+      }
+      nav.appendChild(flecha("‹", "Mes anterior", -1));
+      nav.appendChild(flecha("Hoy", "Ir al mes actual", 0));
+      nav.appendChild(flecha("›", "Mes siguiente", 1));
+      cab.appendChild(nav);
+      caja.appendChild(cab);
+      caja.appendChild(nuevo("p", "cal-ayuda", "Haz clic en un día libre para marcarlo como VACACIONES (otro clic lo quita). " +
+        "Los días con proyecto se ven con su folio y no se pueden marcar. Para que lo vean todos, al final usa «Guardar para todos»."));
+
+      // Colores: uno por proyecto de la persona (los mismos para los dos meses)
+      var pal = paletaActual().anillos, colores = {};
+      asignacionesDe(r.nombre).sort(function (a, b) { return claveDe(a).localeCompare(claveDe(b)); })
+        .forEach(function (q, i) { colores[claveDe(q)] = pal[i % pal.length]; });
+
+      var hoy = hoyDia(), meses = nuevo("div", "cal-meses");
+      [0, 1].forEach(function (n) {
+        var inicio = sumarMeses(calRecurso.mes, n), d0 = new Date(inicio);
+        var mes = nuevo("div", "cal-mes");
+        mes.appendChild(nuevo("div", "cal-mes-nombre", MESES_LARGOS[d0.getUTCMonth()] + " " + d0.getUTCFullYear()));
+        var rejilla = nuevo("div", "cal-rejilla");
+        DIAS_SEMANA.forEach(function (x, k) { rejilla.appendChild(nuevo("span", "cal-dia-semana" + (k >= 5 ? " finde" : ""), x)); });
+        var hueco = (d0.getUTCDay() + 6) % 7;
+        for (var h = 0; h < hueco; h++) rejilla.appendChild(nuevo("span", "cal-hueco"));
+        for (var d = inicio; d < sumarMeses(inicio, 1); d += DIA) (function (d) {
+          var ps = proyectosDelDia(r.nombre, d), vac = deVacaciones(r.nombre, d), k = (new Date(d).getUTCDay() + 6) % 7;
+          var b = nuevo("button", "cal-dia" + (k >= 5 ? " finde" : "") + (d === hoy ? " hoy" : ""));
+          b.type = "button";
+          b.appendChild(nuevo("span", "cal-num", String(new Date(d).getUTCDate())));
+          var fecha = new Date(d).getUTCDate() + " de " + MESES_LARGOS[new Date(d).getUTCMonth()];
+          if (ps.length) {
+            b.classList.add("asignado");
+            if (vac || ps.length > 1) b.classList.add("choque");
+            b.style.setProperty("--color", colores[claveDe(ps[0])] || pal[0]);
+            var folio = ps.length > 1 ? "⚠ " + ps.length : (vac ? "⚠ " : "") + claveDe(ps[0]);
+            b.appendChild(nuevo("span", "cal-etiqueta solo-ancha", folio));
+            b.appendChild(nuevo("span", "cal-etiqueta solo-celular", ps.length > 1 ? folio : (vac ? "⚠ " : "") + claveDe(ps[0]).slice(-4)));
+            b.title = fecha + ": " + ps.map(function (q) { return nombreCorto(q) + " (" + textoFechas(q) + ")"; }).join("\n") +
+              (vac ? "\n⚠ También está marcado de vacaciones. Clic para quitar las vacaciones." : "\nTiene proyecto: no se puede marcar de vacaciones.");
+            if (!vac) b.setAttribute("aria-disabled", "true");
+          } else if (vac) {
+            b.classList.add("vacaciones");
+            b.appendChild(nuevo("span", "cal-etiqueta", "VAC"));
+            b.title = fecha + ": de vacaciones. Clic para quitar.";
+          } else {
+            b.classList.add("libre");
+            b.title = fecha + ": libre. Clic para marcar vacaciones.";
+          }
+          b.onclick = function () {
+            if (ps.length && !vac) { mensaje(r.nombre + " tiene proyecto el " + fecha + " (" + claveDe(ps[0]) + "): ese día no se puede marcar de vacaciones.", "mal"); return; }
+            cambiarVacaciones(r, [d], !vac);
+            mensaje((vac ? "Quitaste" : "Marcaste") + " vacaciones el " + fecha + " a " + r.nombre + ". Falta «Guardar para todos».");
+            dibujarRecursos();
+          };
+          rejilla.appendChild(b);
+        })(d);
+        mes.appendChild(rejilla);
+        meses.appendChild(mes);
+      });
+      caja.appendChild(meses);
+
+      // Marcar o quitar un rango de días de una vez
+      var rango = nuevo("div", "cal-rango");
+      rango.appendChild(nuevo("span", "", "Varios días:"));
+      var del = document.createElement("input"), al = document.createElement("input");
+      del.type = al.type = "date"; del.setAttribute("aria-label", "Del día"); al.setAttribute("aria-label", "Al día");
+      rango.appendChild(nuevo("span", "", "del")); rango.appendChild(del);
+      rango.appendChild(nuevo("span", "", "al")); rango.appendChild(al);
+      function aplicar(marcar) {
+        var a = msDe(del.value), z = msDe(al.value || del.value);
+        if (a === null || z === null) { mensaje("Elige las fechas del rango.", "mal"); return; }
+        if (z < a) { var t = a; a = z; z = t; }
+        var dias = []; for (var d = a; d <= z; d += DIA) dias.push(d);
+        var saltados = cambiarVacaciones(r, dias, marcar);
+        calRecurso.mes = primeroDeMes(a);
+        mensaje((marcar ? "Marcaste vacaciones" : "Quitaste las vacaciones") + " del " + fechaCorta(a) + " al " + fechaCorta(z, true) + " a " + r.nombre + "." +
+          (saltados ? " Se saltaron " + saltados + (saltados === 1 ? " día porque tiene" : " días porque tienen") + " proyecto." : "") + " Falta «Guardar para todos».", saltados ? "mal" : "");
+        dibujarRecursos();
+      }
+      var bMarcar = nuevo("button", "cal-boton", "Marcar vacaciones"); bMarcar.type = "button"; bMarcar.onclick = function () { aplicar(true); };
+      var bQuitar = nuevo("button", "cal-boton secundario", "Quitar"); bQuitar.type = "button"; bQuitar.onclick = function () { aplicar(false); };
+      rango.appendChild(bMarcar); rango.appendChild(bQuitar);
+      caja.appendChild(rango);
+
+      // Leyenda y resumen
+      var ley = nuevo("div", "cal-leyenda");
+      function muestra(clase, texto) { var l = nuevo("span", ""); l.appendChild(nuevo("i", "cal-muestra " + clase)); l.appendChild(document.createTextNode(texto)); ley.appendChild(l); }
+      muestra("asignado", "Con proyecto (folio)");
+      muestra("vacaciones", "Vacaciones");
+      muestra("libre", "Libre");
+      muestra("choque", "Choque");
+      caja.appendChild(ley);
+      var todas = r.vacaciones || [];
+      caja.appendChild(nuevo("div", "cal-resumen", todas.length ? "Vacaciones marcadas (" + todas.length + (todas.length === 1 ? " día" : " días") + "): " + textoDias(todas, true) : "Sin vacaciones marcadas."));
+      return caja;
     }
     function chipAsignacion(q, antes) {
       var c = nuevo("button", "asignacion" + (antes ? " proximo" : ""), antes + nombreCorto(q) + " · " + textoFechas(q));
@@ -5209,6 +5427,8 @@
           var av = nuevo("div", "persona-choque", "⚠ También en " + choques.map(nombreCorto).join(", "));
           t.appendChild(av);
         }
+        var vacs = vacacionesEn(nombre, p);
+        if (vacs.length) t.appendChild(nuevo("div", "persona-choque vacaciones", "🏖 De vacaciones en estas fechas: " + textoDias(vacs)));
         var q = nuevo("button", "persona-quitar", "✕");
         q.type = "button"; q.title = "Quitar de la cuadrilla"; q.setAttribute("aria-label", "Quitar a " + nombre);
         q.onclick = function () {
@@ -5234,7 +5454,7 @@
       }
       var disponibles = parametros.recursos.filter(function (r) {
         return !d.cuadrilla.some(function (x) { return normalizar(x) === normalizar(r.nombre); });
-      }).map(function (r) { return { r: r, ocupado: choquesDe(r.nombre, p).length > 0 }; })
+      }).map(function (r) { return { r: r, ocupado: choquesDe(r.nombre, p).length > 0 || vacacionesEn(r.nombre, p).length > 0 }; })
         .sort(function (a, b) { return a.ocupado - b.ocupado || a.r.nombre.localeCompare(b.r.nombre, "es"); })   // disponibles primero
         .map(function (x) { return x.r; });
       if (!parametros.recursos.length) {
@@ -5253,14 +5473,17 @@
           lista.innerHTML = "";
           var f = normalizar(buscar.value || "");
           disponibles.filter(function (r) { return !f || normalizar(r.nombre + " " + (r.puesto || "")).indexOf(f) !== -1; }).forEach(function (r) {
-            var choques = choquesDe(r.nombre, p);
-            var op = nuevo("button", "opcion-persona" + (choques.length ? " ocupada" : ""));
+            var choques = choquesDe(r.nombre, p), vacs = vacacionesEn(r.nombre, p);
+            var bloqueado = choques.length || vacs.length;
+            var op = nuevo("button", "opcion-persona" + (bloqueado ? " ocupada" : ""));
             op.type = "button";
-            op.disabled = !!choques.length;
+            op.disabled = !!bloqueado;
             op.appendChild(avatar(r.nombre, indiceRecurso(r.nombre)));
             op.appendChild(nuevo("span", "op-nombre", r.nombre + (r.puesto ? " · " + r.puesto : "")));
-            op.appendChild(nuevo("span", "op-estado " + (choques.length ? "ocupado" : "libre"),
-              choques.length ? "Ocupado: " + choques.map(function (q) { return nombreCorto(q) + " (" + textoFechas(q) + ")"; }).join(", ") : "Disponible"));
+            var textos = [];
+            if (choques.length) textos.push("Ocupado: " + choques.map(function (q) { return nombreCorto(q) + " (" + textoFechas(q) + ")"; }).join(", "));
+            if (vacs.length) textos.push("De vacaciones: " + textoDias(vacs));
+            op.appendChild(nuevo("span", "op-estado " + (choques.length ? "ocupado" : vacs.length ? "vacaciones" : "libre"), textos.length ? textos.join(" · ") : "Disponible"));
             op.onclick = function () {
               d.cuadrilla.push(r.nombre);
               hoja.buscar = "";
@@ -5275,7 +5498,8 @@
         pintar();
       }
       cont.appendChild(sel);
-      cont.appendChild(nuevo("p", "hoja-sub", "Las personas que ya están en otro proyecto con fechas que se cruzan aparecen en gris y no se pueden elegir. " +
+      cont.appendChild(nuevo("p", "hoja-sub", "Las personas que ya están en otro proyecto con fechas que se cruzan, o que tienen vacaciones dentro de las fechas de este proyecto " +
+        "(⚙ Parámetros › Recursos para cuadrillas › 📅 Calendario), aparecen en gris y no se pueden elegir. " +
         "Los proyectos Concluidos o Cerrados ya no ocupan a nadie."));
     }
 
