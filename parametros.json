@@ -18,7 +18,11 @@
   ],
   "recursos": [
     {
-      "nombre": "Marcos Urbano"
+      "nombre": "Marcos Urbano",
+      "vacaciones": [
+        "2027-01-05",
+        "2027-01-06"
+      ]
     },
     {
       "nombre": "Marco Leon"
