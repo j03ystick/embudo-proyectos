@@ -586,7 +586,15 @@
       "Jose Luis Godinez",
       "Alfredo Godinez"
     ],
-    "historial": []
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "Acta de entrega C02146.pdf",
+        "ruta": "propuestas/C02146/carta.pdf",
+        "fecha": "2026-12-17",
+        "tamano": 202344
+      }
+    }
   },
   "C02202": {
     "cuadrilla": [
