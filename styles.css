@@ -868,7 +868,7 @@ kbd {
 /* Mismas columnas que la cabecera: comentarios bajo los datos generales; las dos propuestas bajo los indicadores */
 .hoja-documentos { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
 .hoja-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
-/* La carta de aceptación va debajo de las dos propuestas, a todo lo ancho; los comentarios crecen al mismo alto */
+/* El acta de entrega va debajo de las dos propuestas, a todo lo ancho; los comentarios crecen al mismo alto */
 .hoja-propuestas .hoja-doc { height: 170px; }
 .hoja-documentos .hoja-notas { height: auto; min-height: 190px; }
 .hoja-propuestas .hoja-carta { grid-column: 1 / -1; height: 150px; }

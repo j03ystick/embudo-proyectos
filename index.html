@@ -179,7 +179,7 @@
         <div class="hoja-aviso-fechas" id="hojaAvisoFechas" hidden></div>
       </div>
       <div class="hoja-kpis" id="hojaKpis"></div>
-      <!-- Documentos: comentarios a la izquierda; a la derecha las dos propuestas y, debajo, la carta de aceptación -->
+      <!-- Documentos: comentarios a la izquierda; a la derecha las dos propuestas y, debajo, el acta de entrega -->
       <div class="hoja-documentos">
         <div class="hoja-doc hoja-notas" id="hojaNotas"></div>
         <div class="hoja-propuestas">
@@ -369,14 +369,14 @@
         </label>
       </div>
 
-      <!-- Carta de aceptación obligatoria para pasar a Cerrado -->
+      <!-- Acta de entrega obligatoria para pasar a Cerrado -->
       <div class="tema-fila">
         <div>
-          <div class="titulo-tema">Carta de aceptación para cerrar</div>
-          <div class="nota-tema">Encendido: un proyecto solo puede pasar a <b>Cerrado</b> si ya tiene cargada su <b>Carta de aceptación</b> (en su hoja de detalle), y al cargarla el proyecto pasa <b>solo</b> a Cerrado al guardar. Apagado: la etapa Cerrado se elige libremente y la carta es opcional. Se guarda para todos con «Guardar para todos».</div>
+          <div class="titulo-tema">Acta de entrega para cerrar</div>
+          <div class="nota-tema">Encendido: un proyecto solo puede pasar a <b>Cerrado</b> si ya tiene cargada su <b>Acta de entrega</b> (en su hoja de detalle), y al cargarla el proyecto pasa <b>solo</b> a Cerrado al guardar. Apagado: la etapa Cerrado se elige libremente y el acta es opcional. Se guarda para todos con «Guardar para todos».</div>
         </div>
         <label class="interruptor">
-          <input type="checkbox" id="interruptorCarta" aria-label="Carta de aceptación para cerrar">
+          <input type="checkbox" id="interruptorCarta" aria-label="Acta de entrega para cerrar">
           <span class="pista"></span>
         </label>
       </div>
@@ -3621,7 +3621,7 @@
         parametros.mostrarAvance = this.checked;
         dibujarListas(ultimoGrupos);
       };
-      // Carta de aceptación obligatoria para Cerrado: se prende o apaga (se guarda en parametros.json)
+      // Acta de entrega obligatoria para Cerrado: se prende o apaga (se guarda en parametros.json)
       document.getElementById("interruptorCarta").onchange = function () {
         parametros.cartaParaCerrar = this.checked;
         if (hojaAbierta()) dibujarHoja();
@@ -4301,7 +4301,7 @@
       dibujarCamposDetalle(p);
       pedirConfirmacion(false);
       mensajeDetalle("");
-      // Si se elige Cerrado y falta la carta de aceptación, se avisa desde ese momento
+      // Si se elige Cerrado y falta el acta de entrega, se avisa desde ese momento
       var selEtapa = document.getElementById("detalleCampos").elements.etapa;
       if (selEtapa) selEtapa.addEventListener("change", function () {
         if (bloqueaCierre(p, selEtapa.value, detalle.nuevo)) mensajeDetalle(textoFaltaCarta(detalle.nuevo), "mal");
@@ -4484,7 +4484,7 @@
         }
       });
       if (!cambios.length && !detalle.nuevo) { mensajeDetalle("No hay cambios que guardar."); return; }
-      // Regla de la carta de aceptación: sin carta no se puede pasar a Cerrado
+      // Regla del acta de entrega: sin acta no se puede pasar a Cerrado
       var cambioEtapa = cambios.filter(function (x) { return x.campo === "etapa"; })[0];
       if (cambioEtapa && bloqueaCierre(p, cambioEtapa.valor, detalle.nuevo)) {
         mensajeDetalle(textoFaltaCarta(detalle.nuevo), "mal");
@@ -5776,7 +5776,7 @@
           })
         : Promise.resolve();
       var conFechas = !!hoja.fechasAntes;
-      // Se cargó la carta de aceptación: el proyecto pasa solo a Cerrado (va al Excel y a la bitácora de etapas)
+      // Se cargó el acta de entrega: el proyecto pasa solo a Cerrado (va al Excel y a la bitácora de etapas)
       var cierre = hoja.cerrarAlGuardar && reglaCarta() && etapaCerrado() && propuestaDe(d, "carta") && !esCerrado(hoja.p)
         ? { p: hoja.p, antes: hoja.p.etapa || "" } : null;
       var falloBitacora = false;
@@ -5787,7 +5787,7 @@
           // las fechas del proyecto (tomadas del plan) y el paso a Cerrado van al Excel de proyectos
           if (cierre) cierre.p.etapa = etapaCerrado();
           if (!conFechas && !cierre) return todo;
-          var msj = cierre ? "Cerrar " + folio + " (se cargó la carta de aceptación)" + (conFechas ? " y fechas tomadas del plan" : "")
+          var msj = cierre ? "Cerrar " + folio + " (se cargó el acta de entrega)" + (conFechas ? " y fechas tomadas del plan" : "")
             : "Fechas de " + folio + " tomadas del plan de trabajo";
           return subirProyectos(token, msj)
             .then(function () {
@@ -5812,7 +5812,7 @@
           document.getElementById("hojaGuardar").disabled = false;
           if (cierre) dibujarTodo();
           dibujarHoja();
-          mensajeHoja(cierre ? "¡Guardado! Se cargó la carta de aceptación y el proyecto pasó a Cerrado. Los demás lo verán en 1 o 2 minutos."
+          mensajeHoja(cierre ? "¡Guardado! Se cargó el acta de entrega y el proyecto pasó a Cerrado. Los demás lo verán en 1 o 2 minutos."
             : "¡Guardado! Los demás lo verán en 1 o 2 minutos.", "ok");
           if (falloBitacora) avisar("El proyecto pasó a Cerrado, pero no se pudo anotar el cambio en la bitácora de etapas.");
         })
@@ -5831,10 +5831,10 @@
     var PROPUESTAS = [
       { tipo: "tecnica", titulo: "Propuesta técnica", caja: "propuestaTecnica" },
       { tipo: "economica", titulo: "Propuesta económica", caja: "propuestaEconomica" },
-      { tipo: "carta", titulo: "Carta de aceptación", caja: "cartaAceptacion" }
+      { tipo: "carta", titulo: "Acta de entrega", caja: "cartaAceptacion" }
     ];
 
-    // ===== Regla: la Carta de aceptación es obligatoria para pasar a Cerrado (interruptor en Parámetros) =====
+    // ===== Regla: el Acta de entrega es obligatoria para pasar a Cerrado (interruptor en Parámetros) =====
     function reglaCarta() { return parametros.cartaParaCerrar !== false; }
     // Nombre de la etapa «Cerrado» tal como está en Parámetros (null si no existe)
     function etapaCerrado() {
@@ -5850,8 +5850,8 @@
     }
     function textoFaltaCarta(esNuevo) {
       return esNuevo
-        ? "Un proyecto nuevo no puede empezar en Cerrado: primero se carga su Carta de aceptación en la hoja de detalle."
-        : "Para pasar a Cerrado falta la Carta de aceptación. Cárgala en la hoja de detalle del proyecto (cuadro «Carta de aceptación») y al guardar el proyecto pasará solo a Cerrado.";
+        ? "Un proyecto nuevo no puede empezar en Cerrado: primero se carga su Acta de entrega en la hoja de detalle."
+        : "Para pasar a Cerrado falta el Acta de entrega. Cárgala en la hoja de detalle del proyecto (cuadro «Acta de entrega») y al guardar el proyecto pasará solo a Cerrado.";
     }
     var CARPETA_PROPUESTAS = "propuestas/";
     var LIMITE_PROPUESTA = 20 * 1024 * 1024;   // 20 MB: más grande, GitHub suele rechazarlo desde la página
@@ -5924,8 +5924,8 @@
         cab.appendChild(nuevo("span", "doc-titulo", info.titulo));
         if (conRegla) {
           var req = nuevo("span", "doc-requisito", doc ? "🔒 Cierre habilitado" : "🔒 Requerida para Cerrar");
-          req.title = doc ? "Con la carta cargada, el proyecto ya puede estar en Cerrado"
-            : "Sin esta carta el proyecto no puede pasar a Cerrado. Al cargarla y guardar, pasa solo a Cerrado.";
+          req.title = doc ? "Con el acta cargada, el proyecto ya puede estar en Cerrado"
+            : "Sin esta acta el proyecto no puede pasar a Cerrado. Al cargarla y guardar, pasa solo a Cerrado.";
           cab.appendChild(req);
         }
         if (pendiente) cab.appendChild(nuevo("span", "doc-pendiente", "Falta guardar"));
@@ -5939,7 +5939,7 @@
           var txt = nuevo("div", "doc-info");
           txt.appendChild(nuevo("b", "", "Sin archivo"));
           txt.appendChild(nuevo("small", "", conRegla
-            ? (esCerrado(hoja.p) ? "Este proyecto ya está en Cerrado pero no tiene carta. Cárgala aquí." : "Al cargarla y guardar, el proyecto pasa a " + etapaCerrado() + ". Arrastra el archivo aquí o usa el botón.")
+            ? (esCerrado(hoja.p) ? "Este proyecto ya está en Cerrado pero no tiene acta de entrega. Cárgala aquí." : "Al cargarla y guardar, el proyecto pasa a " + etapaCerrado() + ". Arrastra el archivo aquí o usa el botón.")
             : "Arrastra el archivo aquí o usa el botón."));
           cuerpo.appendChild(txt);
         } else {
@@ -5973,10 +5973,10 @@
           botones.appendChild(bajar);
           var quitar = nuevo("button", "hoja-boton chico doc-icono-boton doc-quitar", "✕");
           quitar.type = "button";
-          quitar.title = "Quitar la " + info.titulo.toLowerCase() + " de este proyecto";
+          quitar.title = (esCarta ? "Quitar el " : "Quitar la ") + info.titulo.toLowerCase() + " de este proyecto";
           quitar.setAttribute("aria-label", quitar.title);
           quitar.onclick = function () { quitarPropuesta(info.tipo); };
-          // Un proyecto Cerrado no se queda sin su carta: solo se puede reemplazar
+          // Un proyecto Cerrado no se queda sin su acta: solo se puede reemplazar
           if (!(conRegla && esCerrado(hoja.p))) botones.appendChild(quitar);
         }
         caja.appendChild(botones);
