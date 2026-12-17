@@ -2186,3 +2186,61 @@ body.viendo-reportes #vistaAvance { display: none !important; }
 }
 .cal-etiqueta.solo-celular { display: none; }
 @media (max-width: 760px) { .cal-etiqueta.solo-ancha { display: none; } .cal-etiqueta.solo-celular { display: block; } }
+
+/* ===== Agenda: línea vertical entre días =====
+   Cada celda lleva su raya a la izquierda; dentro de una barra que abarca varios días (colspan = --n)
+   se dibujan rayas encima, en la frontera de cada día, para no perder de vista qué día es cuál. */
+.ag-tabla:not(.ag-tabla-semanas) .ag-th-dia, .ag-tabla .ag-dias, .ag-tabla-semanas .ag-th-dia, .ag-tabla .ag-semana, .ag-tabla .ag-th-ocupacion, .ag-tabla .ag-ocupacion {
+  border-left: 1px solid var(--linea-dia);
+}
+.ag-tabla { --linea-dia: color-mix(in srgb, var(--texto-suave) 38%, transparent); }
+.ag-dias { position: relative; }
+.ag-dias::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / var(--n, 1) - 1px),
+    var(--linea-dia) calc(100% / var(--n, 1) - 1px), var(--linea-dia) calc(100% / var(--n, 1)));
+  background-size: calc(100% + 1px) 100%;   /* la última raya cae fuera: el borde de la celda siguiente ya la dibuja */
+}
+
+/* ===== Agenda: día no laborable según la jornada del proyecto ===== */
+.ag-descanso {
+  min-height: 38px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 6px;
+  color: var(--texto-suave); border-radius: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .03em;
+  background: repeating-linear-gradient(135deg, var(--tarjeta-suave) 0 6px, color-mix(in srgb, var(--borde) 70%, var(--tarjeta-suave)) 6px 12px);
+  border: 1px solid var(--borde);
+}
+.ag-muestra.descanso { background: repeating-linear-gradient(135deg, var(--tarjeta-suave) 0 3px, var(--borde) 3px 6px); border: 1px solid var(--borde); }
+@media (max-width: 700px) {
+  .ag-movil-celda.descanso { background: repeating-linear-gradient(135deg, var(--tarjeta-suave) 0 4px, var(--borde) 4px 8px); color: var(--texto-suave); font-size: 8.5px; }
+}
+
+/* ===== Parámetros › Jornadas laborales ===== */
+.jornada-tarjeta.predeterminada { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
+.jornada-icono { font-size: 16px; line-height: 1; }
+.jornada-nombre {
+  flex: 1; min-width: 120px; font: inherit; font-weight: 600; font-size: 14px; color: var(--texto);
+  background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px;
+}
+.jornada-nombre:hover, .jornada-nombre:focus { border-color: var(--borde); background: var(--tarjeta); outline: none; }
+.jornada-dias { display: flex; gap: 5px; }
+.jornada-dia {
+  flex: 1; min-width: 0; height: 32px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
+  border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-suave);
+}
+.jornada-dia.activo { background: var(--acento); border-color: var(--acento); color: #fff; }
+.jornada-dia:hover { border-color: var(--acento); }
+.jornada-turno { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.jornada-turnos button { padding: 5px 10px; font-size: 12.5px; }
+.jornada-horario { font-size: 12.5px; color: var(--texto-suave); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.jornada-horario input {
+  font: inherit; font-size: 12.5px; padding: 3px 5px; border: 1px solid var(--borde); border-radius: 6px; background: var(--tarjeta); color: var(--texto);
+}
+.jornada-pred { font-size: 12.5px; color: var(--texto-suave); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+
+/* ===== Hoja de detalle: jornada del proyecto ===== */
+.hoja-jornada-select {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--texto); max-width: 100%;
+  border: 1px solid var(--borde); border-radius: 8px; background: var(--tarjeta); padding: 4px 6px; cursor: pointer;
+}
+.hoja-jornada-texto { display: block; font-size: 12px; color: var(--texto-suave); margin-top: 2px; }

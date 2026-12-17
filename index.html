@@ -435,6 +435,19 @@
         <div id="faltanZonas"></div>
       </div>
 
+      <!-- Jornadas laborales: qué días y en qué turno se trabaja. Cada proyecto elige la suya en su hoja de detalle -->
+      <div class="zonas-seccion jornadas-seccion">
+        <h3>Jornadas laborales</h3>
+        <p class="nota-tema">Define qué <b>días</b> se trabaja y en qué <b>turno</b> (diurno, nocturno o mixto). Cada proyecto elige su jornada en su hoja de detalle;
+          los días que no están en su jornada <b>no cuentan como laborables</b> para ese proyecto: la cuadrilla queda libre esos días en la Agenda,
+          y la duración y los días que faltan se cuentan solo en días laborables. Los proyectos que no han elegido usan la <b>predeterminada</b>.</p>
+        <div class="zonas-lista jornadas-lista" id="listaJornadas"></div>
+        <div class="agregar zonas-agregar">
+          <input id="nuevaJornada" placeholder="Nueva jornada (ej. Fines de semana)">
+          <button id="agregarJornada">Agregar jornada</button>
+        </div>
+      </div>
+
       </div>
 
       <!-- Sección «Recursos para cuadrillas» (Parámetros › Recursos para cuadrillas): personas que pueden formar parte de una cuadrilla,
@@ -581,6 +594,7 @@
         parametros.coordinadores = parametros.coordinadores || [];
         parametros.zonas = leerZonas(parametros.zonas);   // zonas con sus ciudades
         parametros.recursos = parametros.recursos || [];
+        parametros.jornadas = leerJornadas(parametros.jornadas);   // jornadas laborales (días y turno) que elige cada proyecto
         // Etapas y coordinadores apagados con su interruptor (siguen en la lista, pero no se ven en el embudo)
         parametros.deshabilitados = parametros.deshabilitados || {};
         parametros.deshabilitados.etapas = parametros.deshabilitados.etapas || [];
@@ -2155,7 +2169,13 @@
     function proyectosDelDia(nombre, dia) {   // proyectos de la persona que ocupan ese día
       return asignacionesDe(nombre).filter(function (p) {
         var i = intervaloDe(p);
-        return i.ini <= dia + DIA - 1 && i.fin >= dia;
+        return i.ini <= dia + DIA - 1 && i.fin >= dia && laborable(p, dia);
+      });
+    }
+    function descansosDelDia(nombre, dia) {   // proyectos de la persona que van en esas fechas pero ese día no se trabaja (jornada)
+      return asignacionesDe(nombre).filter(function (p) {
+        var i = intervaloDe(p);
+        return i.ini <= dia + DIA - 1 && i.fin >= dia && !laborable(p, dia);
       });
     }
     function personasAgenda() {
@@ -2177,8 +2197,9 @@
       var filas = personasAgenda().map(function (r) {
         var porDia = dias.map(function (d) { return proyectosDelDia(r.nombre, d); });
         var vac = dias.map(function (d) { return deVacaciones(r.nombre, d); });   // días de VACACIONES (calendario de la persona)
+        var desc = dias.map(function (d) { return descansosDelDia(r.nombre, d); });   // días que su proyecto no trabaja (jornada)
         porDia.forEach(function (ps) { ps.forEach(function (p) { var c = claveDe(p); if (!(c in colores)) { colores[c] = null; orden.push(p); } }); });
-        return { r: r, porDia: porDia, vac: vac };
+        return { r: r, porDia: porDia, vac: vac, desc: desc };
       });
       orden.sort(function (a, b) { return claveDe(a).localeCompare(claveDe(b)); });
       var pal = paletaActual().anillos;
@@ -2191,9 +2212,10 @@
       });
       return { dias: dias, filas: filas, colores: colores, proyectos: orden };
     }
-    function textoProyecto(p) { return claveDe(p) + (p.ciudad ? " · " + p.ciudad : ""); }
+    function textoProyecto(p) { return (jornadaDe(p).turno === "nocturno" ? "🌙 " : "") + claveDe(p) + (p.ciudad ? " · " + p.ciudad : ""); }
     function titulosProyecto(p) {
       return claveDe(p) + " · " + (p.nombre || "") + (p.ciudad ? "\n" + p.ciudad : "") + (p.coordinador ? "\nCoordinador: " + p.coordinador : "") +
+        "\nJornada: " + jornadaDe(p).nombre + " (" + textoJornada(jornadaDe(p)) + ")" +
         "\n" + (intervaloDe(p).sinFechas ? "Sin fechas completas en el Excel (" + textoFechas(p) + "): cuenta como ocupado" : textoFechas(p)) +
         "\nClic para abrir la hoja del proyecto";
     }
@@ -2201,13 +2223,19 @@
     function barraAgenda(p, color, chico) {
       var b = nuevo("button", "ag-barra" + (intervaloDe(p).sinFechas ? " sin-fechas" : ""));
       b.type = "button"; b.style.setProperty("--color", color); b.title = titulosProyecto(p);
-      b.appendChild(nuevo("b", "", chico ? claveDe(p) : textoProyecto(p)));
+      b.appendChild(nuevo("b", "", chico ? (jornadaDe(p).turno === "nocturno" ? "🌙 " : "") + claveDe(p) : textoProyecto(p)));
       b.appendChild(nuevo("span", "", chico ? (p.ciudad || "") : (p.nombre || "") + (intervaloDe(p).sinFechas ? " · sin fechas completas" : "")));
       b.onclick = function () { abrirHoja(p); };
       return b;
     }
     function libreAgenda(texto) { return nuevo("div", "ag-libre", texto || TEXTO_DISPONIBLE); }
     function vacacionesAgenda(texto, chico) { var v = nuevo("div", "ag-vacaciones" + (chico ? " chico" : ""), texto || TEXTO_VACACIONES); v.title = "De vacaciones (calendario de la persona en ⚙ Parámetros › Recursos para cuadrillas)"; return v; }
+    function descansoAgenda(ps, chico) {   // día que su(s) proyecto(s) no trabaja(n) según su jornada
+      var v = nuevo("div", "ag-descanso" + (chico ? " chico" : ""), "NO LABORABLE");
+      v.title = "Día no laborable para " + ps.map(function (p) { return claveDe(p) + " (jornada: " + jornadaDe(p).nombre + ")"; }).join(", ") +
+        ".\nLa jornada de cada proyecto se elige en su hoja de detalle.";
+      return v;
+    }
     function mismaLista(a, b) { return a.length === b.length && a.every(function (p, i) { return p === b[i]; }); }
 
     function dibujarAgenda() {
@@ -2304,6 +2332,8 @@
       var l1 = nuevo("span", ""); l1.appendChild(nuevo("i", "ag-muestra rayas")); l1.appendChild(document.createTextNode("Proyecto sin fechas completas en el Excel: cuenta como ocupado")); ley.appendChild(l1);
       var l2 = nuevo("span", ""); l2.appendChild(nuevo("i", "ag-muestra libre")); l2.appendChild(document.createTextNode("Sin proyecto | Disponible")); ley.appendChild(l2);
       var lv = nuevo("span", ""); lv.appendChild(nuevo("i", "ag-muestra vacaciones")); lv.appendChild(document.createTextNode("Vacaciones (se marcan en ⚙ Parámetros › Recursos para cuadrillas)")); ley.appendChild(lv);
+      var ld = nuevo("span", ""); ld.appendChild(nuevo("i", "ag-muestra descanso")); ld.appendChild(document.createTextNode("No laborable: su proyecto no trabaja ese día (jornada del proyecto)")); ley.appendChild(ld);
+      ley.appendChild(nuevo("span", "", "🌙 Proyecto en turno nocturno"));
       var l3 = nuevo("span", ""); l3.appendChild(nuevo("i", "ag-muestra choque")); l3.appendChild(document.createTextNode("Choque: dos proyectos el mismo día")); ley.appendChild(l3);
       ley.appendChild(nuevo("span", "", "Concluidos y Cerrados no ocupan a nadie."));
       caja.appendChild(ley);
@@ -2332,10 +2362,11 @@
           tr.appendChild(nuevo("td", "ag-persona", f.r.nombre));
           var k = 0;
           while (k < 7) {   // junta los días seguidos con los mismos proyectos en una sola barra
-            var j = k; while (j + 1 < 7 && mismaLista(f.porDia[j + 1], f.porDia[k]) && f.vac[j + 1] === f.vac[k]) j++;
+            var j = k; while (j + 1 < 7 && mismaLista(f.porDia[j + 1], f.porDia[k]) && f.vac[j + 1] === f.vac[k] && mismaLista(f.desc[j + 1], f.desc[k])) j++;
             var td = nuevo("td", "ag-dias"); td.colSpan = j - k + 1;
+            td.style.setProperty("--n", td.colSpan);   // para dibujar la línea entre días dentro de una barra larga
             var ps = f.porDia[k], vac = f.vac[k];
-            if (!ps.length) td.appendChild(vac ? vacacionesAgenda() : libreAgenda());
+            if (!ps.length) td.appendChild(vac ? vacacionesAgenda() : f.desc[k].length ? descansoAgenda(f.desc[k]) : libreAgenda());
             else {
               if (ps.length > 1) { td.classList.add("ag-choque"); td.title = "Choque: " + ps.length + " proyectos el mismo día"; }
               if (vac) { td.classList.add("ag-choque"); td.title = "Choque: tiene proyecto y está marcado de vacaciones"; td.appendChild(vacacionesAgenda("⚠ " + TEXTO_VACACIONES, true)); }
@@ -2360,7 +2391,7 @@
         f.porDia.forEach(function (ps, k) {
           var d = nuevo("div", "ag-movil-dia");
           var cel;
-          if (!ps.length) cel = f.vac[k] ? nuevo("div", "ag-movil-celda vacaciones", "VAC") : nuevo("div", "ag-movil-celda libre", "LIBRE");
+          if (!ps.length) cel = f.vac[k] ? nuevo("div", "ag-movil-celda vacaciones", "VAC") : f.desc[k].length ? nuevo("div", "ag-movil-celda descanso", "NO LAB") : nuevo("div", "ag-movil-celda libre", "LIBRE");
           else {
             cel = nuevo("button", "ag-movil-celda" + (ps.length > 1 ? " choque" : ""), ps.length > 1 ? "⚠ " + ps.length : claveDe(ps[0]).slice(-4));
             cel.type = "button"; cel.style.setProperty("--color", dat.colores[claveDe(ps[0])]);
@@ -2462,7 +2493,7 @@
         grupos.forEach(function (ps, g) {
           var texto = ps.map(function (p) { return textoProyecto(p) + " — " + (p.nombre || ""); }).join(" + ");
           var v = vacs[g] ? (semana ? TEXTO_VACACIONES : TEXTO_VACACIONES + " (" + vacs[g] + (vacs[g] === 1 ? " día)" : " días)")) : "";
-          fila.push(texto && v ? "⚠ " + v + " + " + texto : texto || v || TEXTO_DISPONIBLE);
+          fila.push(texto && v ? "⚠ " + v + " + " + texto : texto || v || (semana && f.desc[g].length ? "NO LABORABLE" : TEXTO_DISPONIBLE));
         });
         filas.push(fila);
       });
@@ -3596,6 +3627,8 @@
         if (hojaAbierta()) dibujarHoja();
       };
       prepararRecursos();
+      document.getElementById("agregarJornada").onclick = agregarJornada;
+      document.getElementById("nuevaJornada").onkeydown = function (e) { if (e.key === "Enter") agregarJornada(); };
 
       // «Parámetros» del menú despliega su submenú; cada subopción abre su sección a pantalla completa
       var botonPar = document.getElementById("abrirParametros"), subPar = document.getElementById("submenuParametros");
@@ -3706,6 +3739,7 @@
       dibujarListaParam("etapas", "listaEtapas", true);
       dibujarListaParam("coordinadores", "listaCoordinadores", true);
       dibujarZonas();
+      dibujarJornadas();
       dibujarFaltantes("etapas", "etapa", "faltanEtapas");
       dibujarFaltantes("coordinadores", "coordinador", "faltanCoordinadores");
       dibujarCiudadesSinZona();
@@ -3789,6 +3823,95 @@
 
     // ===== Zonas y ciudades en Parámetros =====
     // Una tarjeta por zona con sus ciudades como etiquetas (✕ para quitar) y un cuadro para agregar ciudades
+    // --- Jornadas laborales (ver jornadaDe) ---
+    function cambioJornadas() { dibujarJornadas(); dibujarTodo(); if (hojaAbierta()) dibujarHoja(); }
+    function proyectosConJornada(j) {
+      var pred = jornadaPredeterminada() === j;
+      return proyectos.filter(function (p) { var d = detalles[claveDe(p)], id = d && d.jornada; return id ? id === j.id || (pred && !jornadaPorId(id)) : pred; }).length;
+    }
+    function dibujarJornadas() {
+      var cont = document.getElementById("listaJornadas");
+      cont.innerHTML = "";
+      parametros.jornadas.forEach(function (j, i) {
+        var t = nuevo("div", "zona-tarjeta jornada-tarjeta" + (j.predeterminada ? " predeterminada" : ""));
+        var cab = nuevo("div", "zona-cabecera");
+        cab.appendChild(nuevo("span", "jornada-icono", j.turno === "nocturno" ? "🌙" : j.turno === "mixto" ? "🌗" : "☀️"));
+        var nom = document.createElement("input");
+        nom.className = "jornada-nombre"; nom.value = j.nombre; nom.setAttribute("aria-label", "Nombre de la jornada");
+        nom.onchange = function () {
+          var v = nom.value.trim();
+          if (!v) { nom.value = j.nombre; return; }
+          j.nombre = v; cambioJornadas();
+        };
+        cab.appendChild(nom);
+        var acciones = nuevo("span", "zona-acciones");
+        acciones.appendChild(botonPanel("✕", "Quitar la jornada " + j.nombre, parametros.jornadas.length === 1, function () {
+          var n = proyectosConJornada(j);
+          parametros.jornadas.splice(i, 1);
+          if (j.predeterminada) parametros.jornadas[0].predeterminada = true;
+          cambioJornadas();
+          mensaje("Quitaste la jornada «" + j.nombre + "»." + (n ? " Sus " + n + " proyecto(s) usarán la predeterminada («" + jornadaPredeterminada().nombre + "»)." : "") + " Falta «Guardar para todos».");
+        }));
+        cab.appendChild(acciones);
+        var n = proyectosConJornada(j);
+        cab.appendChild(nuevo("span", "zona-cuenta", textoJornada(j) + " · " + n + (n === 1 ? " proyecto" : " proyectos")));
+        t.appendChild(cab);
+
+        // Días que se trabajan
+        var dias = nuevo("div", "jornada-dias"); dias.setAttribute("role", "group"); dias.setAttribute("aria-label", "Días que se trabajan");
+        DIAS_LETRA.forEach(function (l, k) {
+          var b = nuevo("button", "jornada-dia" + (j.dias[k] ? " activo" : "") + (k >= 5 ? " finde" : ""), l);
+          b.type = "button"; b.title = DIAS_LARGOS[k] + (j.dias[k] ? ": se trabaja (clic para quitar)" : ": no se trabaja (clic para agregar)");
+          b.setAttribute("aria-pressed", String(j.dias[k])); b.setAttribute("aria-label", DIAS_LARGOS[k]);
+          b.onclick = function () {
+            if (j.dias[k] && j.dias.filter(Boolean).length === 1) { mensaje("La jornada debe tener al menos un día laborable.", "mal"); return; }
+            j.dias[k] = !j.dias[k]; cambioJornadas();
+          };
+          dias.appendChild(b);
+        });
+        t.appendChild(dias);
+
+        // Turno y horario (el horario es opcional, solo informativo)
+        var fila = nuevo("div", "jornada-turno");
+        var turnos = nuevo("div", "botones jornada-turnos"); turnos.setAttribute("role", "radiogroup"); turnos.setAttribute("aria-label", "Turno");
+        Object.keys(TURNOS).forEach(function (k) {
+          var b = nuevo("button", j.turno === k ? "activo" : "", TURNOS[k]); b.type = "button"; b.setAttribute("role", "radio");
+          b.setAttribute("aria-checked", String(j.turno === k));
+          b.onclick = function () { j.turno = k; cambioJornadas(); };
+          turnos.appendChild(b);
+        });
+        fila.appendChild(turnos);
+        var hor = nuevo("label", "jornada-horario");
+        hor.appendChild(document.createTextNode("Horario "));
+        ["desde", "hasta"].forEach(function (c, x) {
+          var h = document.createElement("input"); h.type = "time"; h.value = j[c] || ""; h.setAttribute("aria-label", c === "desde" ? "Hora de entrada" : "Hora de salida");
+          h.onchange = function () { if (h.value) j[c] = h.value; else delete j[c]; cambioJornadas(); };
+          hor.appendChild(h);
+          if (!x) hor.appendChild(document.createTextNode(" a "));
+        });
+        fila.appendChild(hor);
+        t.appendChild(fila);
+
+        var pred = nuevo("label", "jornada-pred");
+        var r = document.createElement("input"); r.type = "radio"; r.name = "jornadaPred"; r.checked = !!j.predeterminada;
+        r.onchange = function () { parametros.jornadas.forEach(function (x) { delete x.predeterminada; }); j.predeterminada = true; cambioJornadas(); };
+        pred.appendChild(r);
+        pred.appendChild(document.createTextNode(" Predeterminada (la usan los proyectos que no eligieron jornada)"));
+        t.appendChild(pred);
+        cont.appendChild(t);
+      });
+    }
+    function agregarJornada() {
+      var input = document.getElementById("nuevaJornada"), v = input.value.trim();
+      if (!v) { input.focus(); return; }
+      if (parametros.jornadas.some(function (j) { return normalizar(j.nombre) === normalizar(v); })) { mensaje("Ya existe la jornada «" + v + "».", "mal"); return; }
+      var id; do { id = "j" + Math.random().toString(36).slice(2, 7); } while (jornadaPorId(id));
+      parametros.jornadas.push({ id: id, nombre: v, dias: [true, true, true, true, true, false, false], turno: "diurno" });
+      input.value = "";
+      cambioJornadas();
+      mensaje("Agregaste la jornada «" + v + "». Elige sus días y turno. Falta «Guardar para todos».");
+    }
+
     function dibujarZonas() {
       var cont = document.getElementById("listaZonas");
       cont.innerHTML = "";
@@ -4664,13 +4787,79 @@
         return !terminado(p) && d && (d.cuadrilla || []).some(function (x) { return normalizar(x) === n; });
       });
     }
-    function choquesDe(nombre, p) {   // otros proyectos de la persona que se cruzan con las fechas de p
+    function choquesDe(nombre, p) {   // otros proyectos de la persona que se cruzan con las fechas de p (en algún día laborable de ambos)
       var a = intervaloDe(p);
       return asignacionesDe(nombre).filter(function (q) {
         if (q === p) return false;
         var b = intervaloDe(q);
-        return a.ini <= b.fin && b.ini <= a.fin;
+        return a.ini <= b.fin && b.ini <= a.fin && compartenDiaLaborable(p, q, Math.max(a.ini, b.ini), Math.min(a.fin, b.fin));
       });
+    }
+
+    // --- Jornadas laborales (⚙ Parámetros › Generales › Jornadas laborales) ---
+    // parametros.jornadas = [{ id, nombre, dias: [L, M, M, J, V, S, D] (true = se trabaja), turno: "diurno"|"nocturno"|"mixto", desde, hasta }]
+    // Cada proyecto elige su jornada en su hoja de detalle (detalles.json -> jornada: id). Sin elegir = la jornada predeterminada.
+    // Los días que no están en la jornada del proyecto no cuentan: la persona no está ocupada ese día (Agenda, calendario de
+    // vacaciones, choques de cuadrilla) y la duración y los días que faltan se cuentan solo en días laborables.
+    var TURNOS = { diurno: "Diurno", nocturno: "Nocturno", mixto: "Mixto" };
+    var DIAS_LETRA = ["L", "M", "M", "J", "V", "S", "D"], DIAS_LARGOS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+    function jornadasIniciales() {
+      return [
+        { id: "lv", nombre: "Lunes a viernes", dias: [true, true, true, true, true, false, false], turno: "diurno", predeterminada: true },
+        { id: "ls", nombre: "Lunes a sábado", dias: [true, true, true, true, true, true, false], turno: "diurno" },
+        { id: "ld", nombre: "Toda la semana", dias: [true, true, true, true, true, true, true], turno: "diurno" },
+        { id: "noc", nombre: "Nocturno lunes a viernes", dias: [true, true, true, true, true, false, false], turno: "nocturno" }
+      ];
+    }
+    function leerJornadas(lista) {
+      if (!Array.isArray(lista) || !lista.length) return jornadasIniciales();
+      lista.forEach(function (j, i) {
+        j.id = j.id || "j" + (i + 1);
+        j.nombre = (j.nombre || "Jornada " + (i + 1)).toString();
+        j.dias = Array.isArray(j.dias) && j.dias.length === 7 ? j.dias.map(Boolean) : [true, true, true, true, true, false, false];
+        j.turno = TURNOS[j.turno] ? j.turno : "diurno";
+      });
+      if (!lista.some(function (j) { return j.predeterminada; })) lista[0].predeterminada = true;
+      return lista;
+    }
+    function jornadaPredeterminada() {
+      return parametros.jornadas.filter(function (j) { return j.predeterminada; })[0] || parametros.jornadas[0];
+    }
+    function jornadaPorId(id) { return parametros.jornadas.filter(function (j) { return j.id === id; })[0] || null; }
+    function jornadaDe(p) {   // la jornada elegida en la hoja del proyecto, o la predeterminada
+      var d = detalles[claveDe(p)];
+      return (d && d.jornada && jornadaPorId(d.jornada)) || jornadaPredeterminada();
+    }
+    function diaSemana(ms) { return (new Date(ms).getUTCDay() + 6) % 7; }   // 0 = lunes … 6 = domingo
+    function laborable(p, dia) { return jornadaDe(p).dias[diaSemana(dia)]; }
+    function compartenDiaLaborable(p, q, ini, fin) {   // ¿p y q trabajan algún mismo día entre ini y fin?
+      var a = jornadaDe(p).dias, b = jornadaDe(q).dias;
+      var d0 = Math.floor(ini / DIA) * DIA;
+      if (!isFinite(ini) || !isFinite(fin) || fin - d0 >= 7 * DIA) return a.some(function (x, k) { return x && b[k]; });
+      for (var d = d0; d <= fin; d += DIA) if (a[diaSemana(d)] && b[diaSemana(d)]) return true;
+      return false;
+    }
+    function diasLaborables(p, ini, fin) {   // días laborables de p entre dos fechas (incluidas)
+      var dias = jornadaDe(p).dias, n = 0;
+      if (fin < ini) return 0;
+      var semanas = Math.floor((fin - ini) / DIA / 7);
+      n = semanas * dias.filter(Boolean).length;
+      for (var d = ini + semanas * 7 * DIA; d <= fin; d += DIA) if (dias[diaSemana(d)]) n++;
+      return n;
+    }
+    function textoDiasJornada(j) {   // "Lunes a viernes", "Lunes, miércoles y viernes"…
+      var k = [];
+      j.dias.forEach(function (x, i) { if (x) k.push(i); });
+      if (!k.length) return "Ningún día";
+      if (k.length === 7) return "Toda la semana";
+      var seguidos = k[k.length - 1] - k[0] === k.length - 1;
+      var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+      if (seguidos && k.length > 2) return cap(DIAS_LARGOS[k[0]]) + " a " + DIAS_LARGOS[k[k.length - 1]];
+      var n = k.map(function (i) { return DIAS_LARGOS[i]; });
+      return cap(n.length === 1 ? n[0] : n.slice(0, -1).join(", ") + " y " + n[n.length - 1]);
+    }
+    function textoJornada(j) {   // "Lunes a viernes · Nocturno 22:00–06:00"
+      return textoDiasJornada(j) + " · " + TURNOS[j.turno] + (j.desde && j.hasta ? " " + j.desde + "–" + j.hasta : "");
     }
     // --- Vacaciones de cada persona (⚙ Parámetros › Recursos para cuadrillas › 📅 Calendario) ---
     // Se guardan en parametros.json como recursos[i].vacaciones = ["2026-12-24", ...] (un día por fecha, en orden).
@@ -4683,7 +4872,7 @@
     function deVacaciones(nombre, dia) { return vacacionesDe(nombre).indexOf(isoDe(dia)) !== -1; }
     function vacacionesEn(nombre, p) {   // días de vacaciones de la persona que caen dentro de las fechas de p
       var i = intervaloDe(p);
-      return vacacionesDe(nombre).filter(function (v) { var m = msDe(v); return m <= i.fin && m + DIA - 1 >= i.ini; });
+      return vacacionesDe(nombre).filter(function (v) { var m = msDe(v); return m <= i.fin && m + DIA - 1 >= i.ini && laborable(p, m); });
     }
     function rangosDias(lista) {   // ["2026-12-24","2026-12-25","2026-12-31"] -> [[ini, fin], [ini, fin]] en ms
       var ms = lista.map(msDe).sort(function (a, b) { return a - b; }), r = [];
@@ -5069,12 +5258,31 @@
         caja.appendChild(nuevo("b", p[c] ? "" : "vacio", p[c] || "—"));
         datos.appendChild(caja);
       });
+      // Jornada laboral del proyecto (Parámetros › Generales › Jornadas laborales)
+      var cajaJ = nuevo("div", "hoja-dato hoja-jornada");
+      cajaJ.appendChild(nuevo("small", "", "Jornada laboral"));
+      var selJ = nuevo("select", "hoja-jornada-select"); selJ.setAttribute("aria-label", "Jornada laboral del proyecto");
+      parametros.jornadas.forEach(function (j) {
+        selJ.appendChild(new Option((j.turno === "nocturno" ? "🌙 " : "") + j.nombre + (j.predeterminada ? " (predeterminada)" : ""), j.id));
+      });
+      var jor = jornadaDe(p);
+      selJ.value = jor.id;
+      selJ.onchange = function () {
+        var nueva = jornadaPorId(selJ.value);
+        if (nueva.predeterminada) delete d.jornada; else d.jornada = nueva.id;
+        marcarCambios("Jornada cambiada a «" + nueva.nombre + "» (" + textoJornada(nueva) + ").");
+        dibujarHoja();
+      };
+      cajaJ.appendChild(selJ);
+      cajaJ.appendChild(nuevo("span", "hoja-jornada-texto", textoJornada(jor)));
+      datos.appendChild(cajaJ);
       var a = inicioDe(p), b = leerFecha(p, CAMPO_FIN);
       if (a && b) {
         var caja = nuevo("div", "hoja-dato");
         caja.appendChild(nuevo("small", "", "Duración"));
-        var n = Math.round((b - a) / DIA) + 1;
-        caja.appendChild(nuevo("b", "", n + (n === 1 ? " día" : " días")));
+        var n = Math.round((b - a) / DIA) + 1, nl = diasLaborables(p, +a, +b);
+        caja.appendChild(nuevo("b", "", nl + (nl === 1 ? " día laborable" : " días laborables")));
+        caja.appendChild(nuevo("span", "hoja-jornada-texto", "de " + n + (n === 1 ? " día natural" : " días naturales")));
         datos.appendChild(caja);
       }
       var notas = document.getElementById("hojaNotas");
@@ -5142,10 +5350,13 @@
       var finExcel = leerFecha(p, CAMPO_FIN), fin = finExcel || (tareas ? limitesPlan(tareas).fin : null);
       var deQue = finExcel ? "la fecha de fin" : "el fin del plan";
       if (fin) {
+        // se cuentan solo los días laborables de la jornada del proyecto (sin contar hoy)
         var hoy = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
-        var dias = Math.round((Date.UTC(new Date(fin).getUTCFullYear(), new Date(fin).getUTCMonth(), new Date(fin).getUTCDate()) - hoy) / DIA);
-        kpi(dias < 0 ? String(-dias) : String(dias), dias < 0 ? "Días de retraso (" + deQue + ")" : "Días para " + deQue, dias < 0 ? "malo" : "");
-      } else kpi("—", "Días para la fecha de fin (sin fecha)");
+        var finDia = Date.UTC(new Date(fin).getUTCFullYear(), new Date(fin).getUTCMonth(), new Date(fin).getUTCDate());
+        var atraso = finDia < hoy;
+        var dias = atraso ? diasLaborables(p, finDia + DIA, hoy) : diasLaborables(p, hoy + DIA, finDia);
+        kpi(String(dias), atraso ? "Días laborables de retraso (" + deQue + ")" : "Días laborables para " + deQue, atraso ? "malo" : "");
+      } else kpi("—", "Días laborables para la fecha de fin (sin fecha)");
       kpi(String(d.cuadrilla.length), d.cuadrilla.length === 1 ? "Persona en la cuadrilla" : "Personas en la cuadrilla");
       if (tareas) {
         var h = hojas(tareas), listas = h.filter(function (x) { return x.pct >= 100; }).length;
