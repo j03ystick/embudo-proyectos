@@ -868,6 +868,19 @@ kbd {
 /* Mismas columnas que la cabecera: comentarios bajo los datos generales; las dos propuestas bajo los indicadores */
 .hoja-documentos { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
 .hoja-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+/* La carta de aceptación va debajo de las dos propuestas, a todo lo ancho; los comentarios crecen al mismo alto */
+.hoja-propuestas .hoja-doc { height: 170px; }
+.hoja-documentos .hoja-notas { height: auto; min-height: 190px; }
+.hoja-propuestas .hoja-carta { grid-column: 1 / -1; height: 150px; }
+.hoja-carta .doc-cuerpo { gap: 14px; }
+.doc-requisito {
+  font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent);
+}
+.hoja-carta.con-archivo .doc-requisito { color: #1d7a4f; background: rgba(47,158,106,.12); border-color: rgba(47,158,106,.5); }
+:root[data-tema="oscuro"] .hoja-carta.con-archivo .doc-requisito { color: #5fd39a; }
+.doc-info small.doc-cierre { color: #1d7a4f; font-weight: 600; }
+:root[data-tema="oscuro"] .doc-info small.doc-cierre { color: #5fd39a; }
 .hoja-doc {
   height: 190px; min-width: 0; display: flex; flex-direction: column; gap: 8px;
   background: var(--tarjeta-suave); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px;
@@ -1017,7 +1030,9 @@ kbd {
   .hoja-datos { grid-template-columns: 1fr 1fr; }
   .hoja-documentos { grid-template-columns: 1fr; gap: 12px; }
   .hoja-propuestas { grid-template-columns: 1fr; }
-  .hoja-doc { height: 170px; }
+  .hoja-doc, .hoja-propuestas .hoja-doc { height: 170px; }
+  .hoja-propuestas .hoja-carta { height: auto; min-height: 170px; }
+  .hoja-documentos .hoja-notas { min-height: 170px; height: 170px; }
   .gantt-fila { grid-template-columns: minmax(0, 1fr) 96px; }
   .gantt-fila .g-fecha, .gantt-fila .g-linea { display: none; }
   .recurso-fila { grid-template-columns: 28px 1fr auto; }
