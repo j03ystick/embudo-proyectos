@@ -616,7 +616,13 @@
     "cuadrilla": [
       "Miguel Montiel"
     ],
-    "historial": []
+    "historial": [],
+    "etapas": [
+      {
+        "etapa": "Concluido",
+        "fecha": "2026-12-17"
+      }
+    ]
   },
   "C01791": {
     "cuadrilla": [],
