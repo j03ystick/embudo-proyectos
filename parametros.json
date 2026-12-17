@@ -70,7 +70,7 @@
       "puesto": "Medio Oficial"
     }
   ],
-  "paleta": "atardecer",
+  "paleta": "consultiva",
   "mostrarAvance": true,
   "deshabilitados": {
     "etapas": [],
@@ -151,5 +151,64 @@
   "semaforo": {
     "activo": true,
     "diasAviso": 1
-  }
+  },
+  "jornadas": [
+    {
+      "id": "lv",
+      "nombre": "Lunes a viernes",
+      "dias": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "turno": "diurno",
+      "predeterminada": true
+    },
+    {
+      "id": "ls",
+      "nombre": "Lunes a sábado",
+      "dias": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "turno": "diurno"
+    },
+    {
+      "id": "ld",
+      "nombre": "Toda la semana",
+      "dias": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "turno": "diurno"
+    },
+    {
+      "id": "noc",
+      "nombre": "Nocturno lunes a viernes",
+      "dias": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "turno": "nocturno"
+    }
+  ]
 }
