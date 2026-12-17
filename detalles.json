@@ -596,7 +596,13 @@
   },
   "C02145": {
     "cuadrilla": [],
-    "historial": []
+    "historial": [],
+    "etapas": [
+      {
+        "etapa": "Planeación | Suministro",
+        "fecha": "2026-12-17"
+      }
+    ]
   },
   "C02402": {
     "cuadrilla": [
