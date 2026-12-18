@@ -728,5 +728,13 @@
         "fecha": "2026-12-18"
       }
     ]
+  },
+  "C00599": {
+    "etapas": [
+      {
+        "etapa": "Detenido por el cliente",
+        "fecha": "2026-12-18"
+      }
+    ]
   }
 }
