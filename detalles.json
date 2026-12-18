@@ -736,5 +736,13 @@
         "fecha": "2026-12-18"
       }
     ]
+  },
+  "C00803": {
+    "etapas": [
+      {
+        "etapa": "Detenido por el cliente",
+        "fecha": "2026-12-18"
+      }
+    ]
   }
 }
