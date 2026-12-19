@@ -647,7 +647,13 @@
       "Alejandro Flores",
       "Jose Luis Montoya"
     ],
-    "historial": []
+    "historial": [],
+    "etapas": [
+      {
+        "etapa": "Concluido",
+        "fecha": "2026-12-19"
+      }
+    ]
   },
   "C02282": {
     "etapas": [
