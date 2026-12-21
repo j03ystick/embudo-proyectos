@@ -219,5 +219,5 @@
       "turno": "nocturno"
     }
   ],
-  "mostrarBiometricos": false
+  "mostrarBiometricos": true
 }
