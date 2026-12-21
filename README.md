@@ -6,6 +6,7 @@ Página web que muestra el estatus de los proyectos de la compañía en forma de
 - Etapas válidas: No Iniciado, Iniciado, Por Confirmar, Concluido, Cerrado. Responsables: Angeles Sanchez, Fernanda Hernandez, Gabriela Cabezas, Joseph Huesca, POR ASIGNAR (un proyecto sin responsable cuenta como POR ASIGNAR). No importan mayúsculas ni acentos.
 - `parametros.json`: etapas (en orden) y coordinadores. Se edita desde la página con el botón ⚙ Parámetros.
 - `index.html`, `styles.css`: la página y su diseño.
+- `biometricos/`: proyecto de instalaciones biométricas EUM (mapa de plantas, rutas de instalación, modelo y Excel). Se abre desde la opción **Biométricos** del menú lateral; sus pantallas salen del arreglo `BIOMETRICOS` de `index.html`.
 - `lib/xlsx.full.min.js`: librería (SheetJS) para leer archivos de Excel.
 
 ## Actualizar proyectos (desde la página)
