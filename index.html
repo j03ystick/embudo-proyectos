@@ -398,6 +398,18 @@
         </label>
       </div>
 
+      <!-- Mostrar u ocultar la opción Biométricos del menú lateral -->
+      <div class="tema-fila">
+        <div>
+          <div class="titulo-tema">Biométricos en el menú</div>
+          <div class="nota-tema">Encendido: la opción <b>Biométricos</b> aparece en el menú lateral. Apagado: se oculta del menú (sus archivos no se borran, solo dejan de verse). Se guarda para todos con «Guardar para todos».</div>
+        </div>
+        <label class="interruptor">
+          <input type="checkbox" id="interruptorBiometricos" aria-label="Biométricos en el menú">
+          <span class="pista"></span>
+        </label>
+      </div>
+
       <!-- Paleta de colores de toda la página -->
       <div class="paleta-fila">
         <div class="titulo-tema">Paleta de colores</div>
@@ -2195,6 +2207,13 @@
       { grupo: "Rutas", nombre: "Instrucciones (LEEME)", ruta: "biometricos/rutas/LEEME.txt" }
     ];
     var biometricoActual = null;
+    // Interruptor de Parámetros › Generales: ¿se ve «Biométricos» en el menú? (encendido si no se ha dicho nada)
+    function biometricosEnMenu() { return parametros.mostrarBiometricos !== false; }
+    function aplicarBiometricosMenu() {
+      var ver = biometricosEnMenu();
+      document.getElementById("grupoBiometricos").hidden = !ver;
+      if (!ver) cerrarBiometricos();
+    }
     function biometricosAbierto() { return document.body.classList.contains("viendo-biometricos"); }
     function prepararBiometricos() {
       var sub = document.getElementById("submenuBiometricos");
@@ -2224,6 +2243,7 @@
         li.appendChild(g); li.appendChild(enlace); lista.appendChild(li);
       });
       document.getElementById("biometricosVolver").onclick = function () { cerrarBiometricos(); window.scrollTo(0, 0); };
+      aplicarBiometricosMenu();
       window.addEventListener("resize", function () { if (biometricosAbierto()) ajustarMarcoAvance(); });
     }
     // Abre la pantalla elegida de Biométricos en lugar del embudo
@@ -3749,6 +3769,11 @@
         parametros.cartaParaCerrar = this.checked;
         if (hojaAbierta()) dibujarHoja();
       };
+      // Biométricos en el menú: se muestra u oculta (se guarda en parametros.json)
+      document.getElementById("interruptorBiometricos").onchange = function () {
+        parametros.mostrarBiometricos = this.checked;
+        aplicarBiometricosMenu();
+      };
       prepararRecursos();
       document.getElementById("agregarJornada").onclick = agregarJornada;
       document.getElementById("nuevaJornada").onkeydown = function (e) { if (e.key === "Enter") agregarJornada(); };
@@ -3807,6 +3832,7 @@
       document.getElementById("descartar").onclick = function () {
         parametros = copiar(parametrosGuardados);
         aplicarPaleta();
+        aplicarBiometricosMenu();
         if (importado) {
           proyectos = importado.antes.proyectos; NOMBRES_CAMPO = importado.antes.nombres; bytesExcel = importado.antes.bytes;
           importado = null; estado.seleccionado = null; dibujarAvisoImportado();
@@ -3869,6 +3895,7 @@
       dibujarCiudadesSinZona();
       document.getElementById("interruptorAvance").checked = mostrarAvance();
       document.getElementById("interruptorCarta").checked = reglaCarta();
+      document.getElementById("interruptorBiometricos").checked = biometricosEnMenu();
       dibujarPaletas();
       dibujarRecursos();
     }
