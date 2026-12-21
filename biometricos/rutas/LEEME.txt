@@ -18,6 +18,13 @@ PESTAÑAS
                     y aplican a cualquier escenario. "Limpiar captura" borra todos los montos capturados.
     Gráfico         proyectado de parámetros contra capturado, por cuadrilla o por planta; solo compara
                     plantas con captura. Rojo = capturado mayor que parámetros; verde = menor.
+- Datos de cada simulación (21 dic): cada simulación guarda los datos con los que se calculó: plantas y sus días,
+  costos y zonas, cuadrillas (habilitadas, base, inicio, zonas y fijas), LOTO, reglas de traslado y calendario.
+  Cambiar Parámetros ya no modifica las simulaciones anteriores. Al hacer clic en una, sus datos regresan a Parámetros
+  y a Cuadrillas. Si tenías cambios sin simular se guardan y vuelven con "Recuperar mis cambios sin simular".
+  Los escenarios base se calculan siempre con sus datos originales. Los montos capturados y las fichas de cuadrilla
+  (personal, vehículo, kit) son comunes a todas. Las simulaciones hechas antes del 21 dic no tenían guardados el
+  calendario, los costos ni LOTO: se toman una sola vez de los parámetros que hubiera al abrir esta versión.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.
@@ -104,8 +111,8 @@ PESTAÑAS
                               (su base, o su última planta fija) y al terminar cada planta va al sitio
                               pendiente más cercano: menos km y menor traslado. La que se desocupa primero
                               escoge primero. Respeta zonas, plantas fijas y "solo sus fijas".
-                              Con Cercanía los escenarios precargados se recalculan así y su descripción
-                              muestra la ruta de cada cuadrilla; con Tiempo vuelven a sus rutas originales.
+                              Los escenarios precargados se calculan así y su descripción
+                              muestra la ruta de cada cuadrilla.
                               Selector "Siguiente punto de la ruta" (12 nov): cómo escoge la cuadrilla el
                               siguiente sitio desde donde está:
                                 Por distancia                  el más cercano primero (de inicio; también es
