@@ -830,5 +830,13 @@
         "fecha": "2026-12-21"
       }
     ]
+  },
+  "C02006": {
+    "etapas": [
+      {
+        "etapa": "Detenido por el cliente",
+        "fecha": "2026-12-21"
+      }
+    ]
   }
 }
