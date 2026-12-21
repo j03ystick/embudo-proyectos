@@ -1,0 +1,154 @@
+RUTAS DE INSTALACIÓN POR CUADRILLA · Biométricos EUM
+=====================================================
+
+USO RÁPIDO
+1. Descomprime la carpeta en tu equipo.
+2. Abre "rutas-instalacion-eum.html" con doble clic (Chrome, Edge o Firefox).
+   No necesita instalar nada ni servidor. Mapa, datos y optimizador van dentro del archivo.
+   Sin internet funciona igual; solo cambia la tipografía.
+3. Lo que configures (parámetros, plantas nuevas, editadas o quitadas, asignación manual, simulaciones)
+   se guarda en ese navegador. Si reemplazas el archivo por una versión nueva y lo abres en el mismo
+   navegador, tus datos siguen ahí. Si cambias de navegador o borras datos del sitio, vuelve a los valores iniciales.
+
+PESTAÑAS
+- Escenarios: comparativo (incluye proyectado de las plantas programadas), mapa de rutas con la bitácora
+  por cuadrilla, Gantt y la sección
+  "Costos por planta: parámetros contra captura":
+    Captura manual  por planta, viáticos y ejecución reales (vacío = sin captura). Se guardan por planta
+                    y aplican a cualquier escenario. "Limpiar captura" borra todos los montos capturados.
+    Gráfico         proyectado de parámetros contra capturado, por cuadrilla o por planta; solo compara
+                    plantas con captura. Rojo = capturado mayor que parámetros; verde = menor.
+- Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
+  (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
+  asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.
+  Sirve para pasar tu trabajo a otro equipo o navegador, compartirlo o guardar versiones.
+- Eliminar escenario: botón en Escenarios; quita el escenario seleccionado (pide un segundo clic para
+  confirmar). Tus simulaciones y manuales se borran de verdad. Los escenarios base solo se ocultan y vuelven
+  con "Restaurar escenarios base". "Borrar mis simulaciones" quita todas tus simulaciones de una vez.
+- Reporte: botón "Generar reporte" en Escenarios. Arma un reporte del escenario seleccionado: encabezado con
+  días, cuadrillas, días de traslado y km; 1) comparativo del escenario, 2) mapa de rutas con bitácora,
+  3) Gantt por cuadrilla, 4) costos por planta con su gráfico (parámetros contra captura si hay montos
+  capturados). "Imprimir o guardar PDF" lo imprime o lo guarda como PDF.
+- Cuadrillas: fichas de cada cuadrilla (no cambian las rutas). Tarjetas con personas, vehículo y avisos;
+  al abrir una ficha:
+    Personal    organigrama por jerarquía, de arriba hacia abajo: Segurista, Oficial, Medio oficial,
+                Ayudante (el orden sale del catálogo de puestos). Tabla: puesto, nombre, teléfono, NSS, notas.
+                Segurista: bandera PROPIO (nuestro) o PRESTADO (externo); se ve en el organigrama, la
+                tarjeta, el reporte y la plantilla de Excel (columna "Segurista propio o prestado").
+                "Sub oficial" cambió a "Medio oficial" (los datos guardados se renombran solos).
+                DS-3: cada persona lleva la fecha de vigencia de "DS-3 trabajos eléctricos" y de
+                "DS-3 candadeo LOTO". Son obligatorias para Segurista (coloca la tarjeta STOP), Oficial y
+                Medio oficial. Avisa vencido (rojo), por vencer (30 días antes) y falta (sin fecha) en el
+                organigrama, la tabla "Constancias DS-3", las tarjetas de cuadrilla y el reporte.
+                Una persona solo puede estar en una cuadrilla (avisa "No es posible").
+    Vehículo    uno por cuadrilla: marca, modelo, año, placas (no se repiten), serie, color, aseguradora,
+                póliza y vigencias (póliza y verificación, con aviso de vencidas o por vencer).
+    Herr. y EPP kit por camioneta (45 artículos en 6 grupos: los 35 del kit general más el grupo
+                "Bloqueo LOTO" con 10: candados, pinzas o hasp multibloqueo, bloqueadores de breaker de
+                varios tipos, tarjetas STOP, cinchos, estuche, guantes de carnaza y desarmadores
+                dieléctricos): cantidad con que cuenta contra la requerida. Las cantidades del grupo LOTO
+                son una propuesta y se ajustan en Catálogos. EPP por persona: entregado y talla.
+    Las cuadrillas de proveedores externos llevan la misma ficha y la misma revisión de LOTO y DS-3.
+  Catálogos (al final de la pestaña): puestos, artículos de EPP y kit por camioneta; se editan ahí.
+  Excel: "Descargar plantilla de cuadrillas" trae una hoja por tema (Cuadrillas, Personal, Vehículos,
+  Kit por camioneta, Herramientas, EPP, Catálogos e Instrucciones) con los datos actuales. La hoja
+  Personal trae dos columnas de fecha (aaaa-mm-dd): DS-3 trabajos eléctricos y DS-3 candadeo LOTO.
+  Una plantilla anterior sin esas columnas se puede cargar: conserva las fechas ya capturadas. Se llena y se
+  carga con "Cargar plantilla de cuadrillas". Todo se liga por el nombre de la cuadrilla; si algo no cuadra
+  no se carga nada y te lista qué corregir. "Deshacer carga" regresa a lo anterior.
+  Cada simulación guarda una copia de las fichas de ese momento. El mapa (bitácora) y Parámetros
+  tienen un acceso "Ver ficha"; el reporte puede incluir el anexo "Fichas de cuadrilla" (casilla).
+- CONTROL LOTO (no cambia las rutas): si una cuadrilla va a una planta con LOTO y no lleva el kit LOTO
+  completo, no tiene Segurista para la tarjeta STOP, o su Segurista, Oficial o Medio oficial no tiene
+  los dos DS-3 vigentes hasta el último día que pasa en esas plantas, se avisa en (vale para toda cuadrilla
+  que vaya, propia o externa, por cálculo automático, planta fija o asignación manual; cada una con su
+  propio kit, porque se revisa el kit de su camioneta):
+    Mapa (bitácora)  recuadro amarillo por cuadrilla y etiqueta LOTO en cada planta.
+    Parámetros       recuadro "Control LOTO" bajo la tabla de cuadrillas y aviso en la columna Ficha
+                     (revisa con la fecha de hoy y las plantas con LOTO que puede atender por zonas y fijas).
+    Asign. manual    recuadro sobre la ruta de la cuadrilla, "LOTO pendiente" en el selector y etiqueta
+                     LOTO en cada planta.
+    Reporte          recuadro "Control LOTO" en el encabezado, la bitácora y el anexo de fichas
+                     (DS-3 por persona, kit LOTO y pendientes de LOTO de cada cuadrilla).
+- Asignación manual: eliges cuadrilla y le asignas plantas a mano; recalcula traslados, km, días y fechas.
+- Parámetros:
+    Cuadrillas  hasta 20, sin tipo propia/externa: cada una lleva un NOMBRE (se edita en la tabla) con el que
+                aparece en mapa, Gantt, costos y reportes; base, fecha de inicio, zonas que ataca y PLANTAS FIJAS.
+                "+ Agregar cuadrilla" crea una nueva. Ya no hay radio de km para externos.
+                Plantas fijas: se asignan a mano a una cuadrilla, en el orden de la lista, y salen del
+                cálculo automático; la cuadrilla las hace primero. "Solo sus fijas" = no toma más plantas.
+                Una planta solo puede estar fija en una cuadrilla (si ya está en otra, avisa "No es posible").
+                Casilla "Habilitada": si la desmarcas, la cuadrilla no entra en simulaciones ni en la
+                asignación manual, sin borrarla.
+    Zonas       las de la plantilla de plantas (hoy R1 a R6). Una planta solo puede estar en una zona.
+                Cada zona muestra su costo proyectado.
+    Plantas     tabla con Zona, Folio, Planta, Ciudad, Estado, Días de instalación, Viáticos, Ejecución y
+                Proyectado (= Viáticos + Ejecución) y la casilla LOTO. Filtros por texto y zona.
+                LOTO = la planta requiere bloqueo y etiquetado en cualquier conexión eléctrica (FEMSA y
+                envases). Por omisión vienen marcadas las de zona R6 (FEMSA); se cambia en la tabla o en
+                Editar. No cambia las rutas. La plantilla de plantas trae la columna "Requiere LOTO (Sí/No)";
+                vacío = según la zona; si el archivo no trae la columna, se conserva lo que había.
+                Una planta que entra a R6 (alta nueva, Editar, panel de Zonas o plantilla) queda marcada con
+                LOTO aunque antes dijera No; si alguna de R6 no lo requiere, se desmarca a mano después. EDITAR corrige cualquier dato
+                (zona incluida); QUITAR/Restaurar; alta de plantas nuevas (se pintan en el mapa).
+                Carga masiva: "Descargar plantilla" (vacía o con las plantas actuales), llenarla en Excel y
+                "Cargar plantilla" (.xlsx o .csv). Zona es obligatoria en cada fila. Las zonas se reconstruyen
+                con el archivo: se crean las que vengan nuevas y se eliminan las que queden sin plantas.
+                Muestra un resumen antes de aplicar y SUSTITUYE el listado:
+                las plantas que no vienen en el archivo se quitan (se pueden restaurar). Las plantas se
+                reconocen por Folio (o nombre), así conservan sus cuadrillas fijas y montos capturados.
+                "Deshacer última carga" regresa al listado anterior. La ubicación se toma de la ciudad.
+                Los días de traslado no se capturan: los calcula el simulador.
+    Reglas      traslado, calendario y criterio de la simulación automática:
+                  Cercanía  = (el de inicio desde el 12 nov) cada cuadrilla sale de su punto de partida
+                              (su base, o su última planta fija) y al terminar cada planta va al sitio
+                              pendiente más cercano: menos km y menor traslado. La que se desocupa primero
+                              escoge primero. Respeta zonas, plantas fijas y "solo sus fijas".
+                              Con Cercanía los escenarios precargados se recalculan así y su descripción
+                              muestra la ruta de cada cuadrilla; con Tiempo vuelven a sus rutas originales.
+                              Selector "Siguiente punto de la ruta" (12 nov): cómo escoge la cuadrilla el
+                              siguiente sitio desde donde está:
+                                Por distancia                  el más cercano primero (de inicio; también es
+                                                               el de menor tiempo de traslado).
+                                Por tiempo de instalación      de menor a mayor o de mayor a menor (días de
+                                                               instalación); si empatan, el más cercano.
+                                Por tiempo de traslado         de mayor a menor: el más lejano primero.
+                              Con los datos del 12 nov, Escenario 1/2/3/Referencia terminan: distancia
+                              44/43/42/65, instalación menor a mayor 49/48/47/71, mayor a menor 45/46/46/67,
+                              traslado mayor a menor 57/57/58/83.
+                              En Asignación manual, el botón ordena la ruta de la cuadrilla con esa regla.
+                  Tiempo    = terminar lo antes posible (desempata por días de traslado y km).
+                  Distancia = menos km totales, siempre que no pase la meta de días.
+                Las simulaciones que ya tenías guardadas conservan sus rutas.
+                Botón para simular la ruta automática.
+
+CONTENIDO
+- rutas-instalacion-eum.html  El simulador.
+- plantilla-plantas-actuales.xlsx  La plantilla con la que se cargó el simulador (50 plantas, 2 nov).
+- modelo/  (opcional, para regenerar escenarios con Node.js 18+: en la carpeta modelo ejecuta  node gen.js)
+    sim.js      Motor de asignación y secuenciación (el mismo de la página; objective 'near' = cercanía).
+    sites.json  Plantas con días, coordenadas y zona.
+    cities.json Catálogo de ciudades para ubicar plantas nuevas.
+    gen.js / scen.json  Escenarios precargados (node gen.js).
+
+ESCENARIOS PRECARGADOS (plantilla del 2 nov: 50 plantas, 150 días de trabajo; meta 15 dic = día 32;
+inicio lunes 9 nov, lunes a sábado; configurable)
+- La versión del 2 nov borró los datos guardados de versiones anteriores (simulaciones, ediciones,
+  capturas y asignación manual); el simulador arrancó limpio con la plantilla.
+  Esta versión conserva lo que ya tengas guardado.
+- Versión del 5 nov (control LOTO y DS-3): al abrirla se agrega el grupo "Bloqueo LOTO" al kit que ya
+  tengas guardado, sin borrar nada (fichas, simulaciones, capturas y asignación manual siguen igual).
+- Externos fijos en todos: Tijuana, Mérida, Chihuahua y Piedras Negras (solo su planta) y partner de
+  Nayarit desde el 16 nov (Tepic y las 3 de Mazatlán). Su cadena termina el día 29.
+- Escenario 1: 3 propias. Termina día 38 (22 dic).
+- Escenario 2: 2 propias + externo de ruta en Monterrey. Termina día 38 (22 dic).
+- Escenario 3: 1 propia + externos de ruta en Monterrey y Guadalajara. Termina día 38 (22 dic).
+- Referencia 2 propias sin externos de ruta: día 57.
+  Esos días son con el criterio Tiempo. Con Cercanía (12 nov, mismos datos): Escenario 1 día 44,
+  Escenario 2 día 43, Escenario 3 día 42 y Referencia día 65; hay más traslados y km porque ir siempre
+  al más cercano puede dejar plantas lejanas para el final.
+
+SUPUESTOS
+1 cuadrilla = 1 planta a la vez; km carretera = línea recta × 1.25; hasta 200 km sin día de traslado;
+1 día por cada 600 km. Los días de traslado los calcula el
+simulador con esas reglas; no hace falta capturarlos (el dato del Excel queda solo como referencia).
