@@ -749,7 +749,12 @@
         "etapa": "En Ejecución",
         "fecha": "2026-12-22"
       }
-    ]
+    ],
+    "cuadrilla": [
+      "Alfredo Godinez",
+      "Jose Luis Godinez"
+    ],
+    "historial": []
   },
   "C00599": {
     "etapas": [
