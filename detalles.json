@@ -1027,5 +1027,13 @@
         "fecha": "2026-12-23"
       }
     ]
+  },
+  "C00959": {
+    "etapas": [
+      {
+        "etapa": "Detenido por el cliente",
+        "fecha": "2026-12-23"
+      }
+    ]
   }
 }
