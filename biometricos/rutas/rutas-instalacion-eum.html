@@ -94,10 +94,19 @@ aside{min-width:0;background:var(--paper);border:1px solid var(--line);max-heigh
 .gdrop{stroke:var(--ink);stroke-width:3;stroke-linecap:round;pointer-events:none}.gtip{font-size:13px;color:var(--muted);margin:0 0 8px}
 .gl{stroke:var(--line);stroke-width:1}
 .gt{font:500 11px var(--body);fill:var(--muted);font-variant-numeric:tabular-nums}
-.gname{font:600 13px var(--display);fill:var(--ink);letter-spacing:.02em}
-.gsub{font:500 11px var(--body);fill:var(--muted)}
-.gbar{cursor:default}
-.glbl{font:600 10.5px var(--body);pointer-events:none}
+.gname{font:700 16px var(--display);fill:var(--ink);letter-spacing:.01em}
+.gsub{font:500 13px var(--display);fill:var(--muted)}.gsub.f{font-weight:600;fill:var(--ink)}
+.glbl{font:700 14px var(--display);pointer-events:none}.gdur{font:600 12px var(--display);opacity:.92;pointer-events:none}
+.gfec{font:600 12.5px var(--display);fill:var(--ink);pointer-events:none;font-variant-numeric:tabular-nums}.gfec.m{fill:var(--muted)}.gfl{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.gic{stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}.gini{font:600 12px var(--display);fill:var(--muted);pointer-events:none}.gfint{font:500 11.5px var(--display);fill:var(--muted)}
+.gfila{fill:var(--muted);opacity:.06}.gnolab{fill:var(--muted);opacity:.13}.gmesf{fill:var(--ink)}.gmes{font:700 14px var(--display);fill:var(--paper);letter-spacing:.06em}.gsemf{fill:var(--sea)}.gsem{font:600 12px var(--display);fill:var(--muted);letter-spacing:.02em}
+.gdia{font:600 13px var(--display);fill:var(--ink);font-variant-numeric:tabular-nums}.gdia.l{font-size:11px;fill:var(--muted)}.gdia.no{opacity:.45}.gdia.hoy{fill:#fff;opacity:1}.ghoyc{fill:var(--ok)}
+:root[data-theme="dark"] .gdia.hoy{fill:#10171d}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gdia.hoy{fill:#10171d}}
+.gmesl{stroke:var(--muted);stroke-width:1.2;opacity:.6}.gcolf{fill:var(--paper)}.gcoll{stroke:var(--line);stroke-width:2}.gpausa{fill:var(--paper);opacity:.32;pointer-events:none}.gbri{pointer-events:none}
+.metaf{fill:var(--bad)}.ghoy{stroke:var(--ok);stroke-width:2}.ghoyf{fill:var(--ok)}.gchip{font:700 13px var(--display);fill:var(--paper);letter-spacing:.02em}.meta,.ghoy{pointer-events:none}
+.gbanda{opacity:0;transition:opacity .18s;pointer-events:none}.gbanda.on{opacity:1}.gbanda rect:first-child{opacity:.12}.gbanda rect:last-child{opacity:.3}
+.gub,.gtras{transform-box:fill-box;transform-origin:left center}.gub .gbar{transition:filter .15s}.gub:hover .gbar{filter:brightness(1.1) drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+.gbarra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin:0 0 10px}.gbarra .gtip{margin:0;flex:1 1 420px}.gley svg{vertical-align:-3px;color:var(--muted)}.gley span{-webkit-print-color-adjust:exact;print-color-adjust:exact}.gley .sw2{display:inline-block;width:16px;height:12px;vertical-align:-1px}
 .meta{stroke:var(--bad);stroke-width:2;stroke-dasharray:5 4}
 .metat{font:600 12px var(--display);fill:var(--bad);letter-spacing:.04em}
 .gnote{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;align-items:center}
@@ -329,7 +338,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 .repcrews .crewcard{cursor:default}
 #rep-chart{min-height:20px}
 #rp-map{width:100%;height:auto;display:block}
-#rp-gantt{display:block}
+#rp-gantt{display:block;width:100%;height:auto}
 #rep .repsec:first-of-type th,#rep table th{white-space:normal}
 #rep-chart svg{display:block;overflow:visible;max-width:100%;height:auto}
 @media print{
@@ -415,10 +424,10 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt por cuadrilla</h2><p id="ganttsub"></p></div>
-  <p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p>
+  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
   <div class="ganttbox"><svg id="gantt" role="group" aria-label="Diagrama de Gantt por cuadrilla"></svg></div>
   <div id="orden" aria-live="polite"></div>
-  <div class="gnote"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> Traslado</span><span>Gris: la cuadrilla aún no inicia</span><span>Línea roja: meta de días</span></div>
+  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
 </section>
 <section id="costos">
   <div class="sechead"><h2>Costos por planta: parámetros contra captura</h2><p id="cost-sub"></p></div>
@@ -473,8 +482,9 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt de la asignación manual</h2><p id="mganttsub"></p></div>
-  <p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p>
+  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
   <div class="ganttbox"><svg id="mgantt" role="group" aria-label="Gantt de la asignación manual"></svg></div>
+  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
 </section>
 </div>
 
@@ -1242,12 +1252,12 @@ function arrastrable(svg,g,bars,ci,i,c,onMove){
   const X=e=>e.clientX-svg.getBoundingClientRect().left;
   const place=()=>{const x=X(st.e),oth=bars.filter((b,k)=>k!==i);st.to=oth.filter(b=>x>b.x+b.w/2).length;
     q.g.setAttribute('transform',`translate(${x-st.x0},0)`);
-    const nx=oth[st.to],pv=oth[st.to-1],lx=nx?nx.x-(nx.l.travelDays?nx.l.travelDays*c.PD:0)-1:pv.x+pv.w+1;
+    const nx=oth[st.to],pv=oth[st.to-1],lx=nx?nx.xt-.5:pv.x+pv.w+1;
     ['x1','x2'].forEach(a=>st.line.setAttribute(a,lx));
     tip(st.e,`<b>${esc(name)}</b>${st.to===i?'Se queda en su lugar':nx?'Antes de '+esc(nx.l.site.ciudad)+' · visita '+(st.to+1):'Al final de la ruta · visita '+(st.to+1)}`)};
-  const start=()=>{if(bars.length<2)return;clearTimeout(st.hold);st.on=true;hideTip();q.g.classList.add('dragging');g.appendChild(q.g);
+  const start=()=>{if(bars.length<2)return;clearTimeout(st.hold);st.on=true;hideTip();c.quita();svg.getAnimations({subtree:true}).forEach(a=>a.finish());q.g.classList.add('dragging');g.appendChild(q.g);
     st.line=svgEl('line',{class:'gdrop',y1:c.y+2,y2:c.y+c.RH-2,x1:0,x2:0});g.appendChild(st.line);
-    st.scroll=setInterval(()=>{const b=box.getBoundingClientRect(),d=st.e.clientX>b.right-36?10:st.e.clientX<b.left+36?-10:0;if(d){box.scrollLeft+=d;place()}},30);place()};
+    st.scroll=setInterval(()=>{const b=box.getBoundingClientRect(),d=st.e.clientX>b.right-36?10:st.e.clientX<b.left+c.LW+20?-10:0;if(d){box.scrollLeft+=d;place()}},30);place()};
   const move=e=>{if(e.pointerId!==st.id)return;st.e=e;const d=Math.hypot(e.clientX-st.cx,e.clientY-st.cy);
     if(st.on)place();else if(e.pointerType==='touch'){if(d>8)end()}else if(d>5)start()};
   const touch=e=>{if(st&&st.on)e.preventDefault()};
@@ -1264,50 +1274,143 @@ function arrastrable(svg,g,bars,ci,i,c,onMove){
   q.g.addEventListener('keydown',e=>{const to=i+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);if(to===i)return;e.preventDefault();if(to<0||to>=bars.length)return;
     onMove(ci,i,to);const n=svg.querySelector(`.mv[data-idx="${q.l.site.idx}"]`);if(n)n.focus()});
 }
-function drawGantt(svg,sc,r,subEl,onMove){
+// ---- Gantt con calendario ----
+// Un día del modelo es un día hábil. El eje muestra días naturales, de lunes a domingo; los no laborables van sombreados.
+const G_ICON={ // trazos en una caja de 16 × 16
+  truck:'M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z',
+  lock:'M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3',
+  pin:'M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14',
+  flag:'M4 14.5V2h8.5l-2 3 2 3H4',
+  cal:'M2 3.5h12V14H2zM2 6.8h12M5.2 1.8v3M10.8 1.8v3'};
+const gIcon=(n,x,y,s,col,fill)=>svgEl('path',{class:'gic',d:G_ICON[n],transform:`translate(${x},${y}) scale(${s/16})`,stroke:col,fill:fill||'none'});
+const calma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fMes=d=>d.toLocaleDateString('es-MX',{month:'short'}).replace('.',''),fDia=d=>d.getDate()+' '+fMes(d);
+let GV=store.get('eum-gantt','dias')==='todo'?'todo':'dias';
+const mideCtx=document.createElement('canvas').getContext('2d');
+const COND='"Barlow Condensed","Arial Narrow",sans-serif';
+function mide(t,peso,px){mideCtx.font=`${peso} ${px}px ${COND}`;return mideCtx.measureText(t).width}
+function recorta(t,ancho,peso,px){if(mide(t,peso,px)<=ancho)return t;let s=t;while(s.length>1&&mide(s+'…',peso,px)>ancho)s=s.slice(0,-1);return s.trimEnd()+'…'}
+// días naturales del eje para n días hábiles; col[k] = columna del día hábil k
+function ejeCal(n){
+  const ini=new Date(P.projectStart+'T12:00:00'),d=new Date(ini);d.setDate(d.getDate()-(d.getDay()+6)%7);
+  const dias=[],col=[];let k=0;
+  while(k<n||d.getDay()!==1){const wk=d>=ini&&isWork(d);if(wk)col[++k]=dias.length;dias.push({d:new Date(d),wk});d.setDate(d.getDate()+1)}
+  return {dias,col}}
+function drawGantt(svg,sc,r,subEl,onMove,vista){
+  const box=svg.parentNode,prev=svg._pos,ver=vista||GV;
   svg.innerHTML='';hideTip();
-  const target=sc.params.target;
-  const D=Math.max(target,r.makespan)+2, LW=170, PD=Math.max(16,Math.min(26,1000/D)), RH=40, TOP=34;
-  const rows=r.routes;
-  const W=LW+D*PD+20, H=TOP+rows.length*RH+10;
+  const target=sc.params.target,rows=r.routes,{dias,col}=ejeCal(Math.max(target,r.makespan)+1),N=dias.length;
+  const ancho=box.clientWidth||$('#origen').clientWidth||1200,chico=ancho<600;
+  const LW=chico?112:190,FIN=74,PD=ver==='todo'?Math.max(10,(ancho-LW-FIN-2)/N):34;
+  const Y0=24,HM=24,HS=20,HD=PD>=24?34:20,TOP=Y0+HM+HS+HD,RH=70,BH=36;
+  const W=LW+N*PD+FIN,H=TOP+rows.length*RH+8;
   svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const defs=svgEl('defs');svg.appendChild(defs);
-  const pid=svg.id;
-  rows.forEach(rt=>{const p=svgEl('pattern',{id:pid+'-h-'+rt.crew.id,width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
-    p.appendChild(svgEl('rect',{width:6,height:6,fill:'var(--paper)'}));p.appendChild(svgEl('rect',{width:2.2,height:6,fill:color(rt.crew.id)}));defs.appendChild(p)});
-  const X=d=>LW+(d-1)*PD;
-  for(let d=1;d<=D;d++){
-    if(d===1||d%5===0){svg.appendChild(svgEl('line',{class:'gl',x1:X(d),x2:X(d),y1:TOP-6,y2:H-6}));svg.appendChild(svgEl('text',{class:'gt',x:X(d)+PD/2,y:TOP-12,'text-anchor':'middle'},d))}
-  }
-  svg.appendChild(svgEl('text',{class:'gt',x:8,y:TOP-12},'Día de proyecto'));
+  const pid=svg.id,add=(p,n,a,t)=>{const e=svgEl(n,a,t);p.appendChild(e);return e};
+  const XC=c=>LW+c*PD,X=k=>XC(col[k]),XF=k=>XC(col[k]+1),fecha=k=>dias[col[k]].d;
+  const defs=add(svg,'defs',{});
+  rows.forEach(rt=>{const p=add(defs,'pattern',{id:pid+'-h-'+rt.crew.id,width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+    add(p,'rect',{width:7,height:7,fill:'var(--paper)'});add(p,'rect',{width:2.4,height:7,fill:color(rt.crew.id),opacity:.55})});
+  const br=add(defs,'linearGradient',{id:pid+'-brillo',x1:0,y1:0,x2:0,y2:1});
+  add(br,'stop',{offset:0,'stop-color':'#fff','stop-opacity':.26});add(br,'stop',{offset:.55,'stop-color':'#fff','stop-opacity':0});add(br,'stop',{offset:1,'stop-color':'#000','stop-opacity':.1});
+  // --- fondo: filas alternas, días no laborables y semanas
+  rows.forEach((rt,i)=>{if(i%2)add(svg,'rect',{x:0,y:TOP+i*RH,width:W,height:RH,class:'gfila'})});
+  dias.forEach((q,c)=>{if(!q.wk)add(svg,'rect',{x:XC(c),y:TOP,width:PD,height:rows.length*RH,class:'gnolab'})});
+  // --- encabezado: mes, semana y día
+  add(svg,'rect',{x:0,y:Y0,width:W,height:HM,class:'gmesf'});add(svg,'rect',{x:0,y:Y0+HM,width:W,height:HS+HD,class:'gsemf'});
+  let c0=0;for(let c=1;c<=N;c++)if(c===N||dias[c].d.getMonth()!==dias[c0].d.getMonth()){
+    const d=dias[c0].d,w=(c-c0)*PD,largo=d.toLocaleDateString('es-MX',{month:'long'}).toUpperCase()+' '+d.getFullYear();
+    if(c0)[[Y0,Y0+HM],[Y0+HM+HS,H-8]].forEach(([a,b])=>add(svg,'line',{class:'gmesl',x1:XC(c0),x2:XC(c0),y1:a,y2:b}));
+    add(svg,'text',{class:'gmes',x:XC(c0)+9,y:Y0+17},recorta(largo,w-14,700,14));c0=c}
+  for(let c=0,s=1;c<N;c+=7,s++){const a=dias[c].d,b=dias[c+6].d,w=7*PD-10;
+    add(svg,'line',{class:'gl',x1:XC(c),x2:XC(c),y1:Y0+HM,y2:H-8});
+    const rango=a.getMonth()===b.getMonth()?`${a.getDate()}–${fDia(b)}`:`${fDia(a)} – ${fDia(b)}`,op=[`Semana ${s} · ${rango}`,`Sem ${s} · ${rango}`,rango,'S'+s];
+    add(svg,'text',{class:'gsem',x:XC(c)+6,y:Y0+HM+14},op.find(t=>mide(t,600,12)<=w)||'')}
+  add(svg,'line',{class:'gl',x1:0,x2:W,y1:Y0+HM+HS,y2:Y0+HM+HS});
+  const hoy=dias.findIndex(q=>isoOf(q.d)===todayISO());
+  if(hoy>=0)add(svg,'rect',{x:XC(hoy)+1.5,y:Y0+HM+HS+2,width:PD-3,height:HD-4,rx:4,class:'ghoyc'});
+  const banda=add(svg,'g',{class:'gbanda'}),bf=add(banda,'rect',{y:Y0+HM+HS,height:H-8-Y0-HM-HS}),bb=add(banda,'rect',{y:Y0+HM+HS,height:HD});
+  dias.forEach((q,c)=>{const x=XC(c)+PD/2,cl='gdia'+(q.wk?'':' no')+(c===hoy?' hoy':'');
+    if(PD>=24){add(svg,'text',{class:cl+' l',x,y:TOP-21,'text-anchor':'middle'},'DLMMJVS'[q.d.getDay()]);add(svg,'text',{class:cl,x,y:TOP-7,'text-anchor':'middle'},q.d.getDate())}
+    else if(PD>=14||c%7===0)add(svg,'text',{class:cl,x,y:TOP-6,'text-anchor':'middle'},q.d.getDate())});
+  add(svg,'line',{class:'gmesl',x1:0,x2:W,y1:TOP,y2:TOP});
+  const marca=(x0,w,id)=>{bf.setAttribute('fill',color(id));bb.setAttribute('fill',color(id));[bf,bb].forEach(b=>{b.setAttribute('x',x0);b.setAttribute('width',w)});banda.classList.add('on')},quita=()=>banda.classList.remove('on');
+  // --- meta y hoy: van detrás de los bloques; la etiqueta de cada línea va hacia afuera para que no se encimen
+  const xm=XF(target),xh=hoy>=0?XC(hoy)+PD/2:null,linea=(x,cls,txt,izq)=>{const w=mide(txt,700,13)+14,x0=izq?x-w:x;add(svg,'line',{class:cls,x1:x,x2:x,y1:Y0-2,y2:H-8});add(svg,'rect',{class:cls+'f',x:x0,y:3,width:w,height:19,rx:4});add(svg,'text',{class:'gchip',x:x0+w/2,y:17,'text-anchor':'middle'},txt)};
+  linea(xm,'meta','Meta · '+fDia(fecha(target)),xh!==null&&xh>xm);
+  if(xh!==null)linea(xh,'ghoy','Hoy · '+fDia(dias[hoy].d),xh<=xm);
+  // --- cuadrillas
+  const pos={},anima=[];
   rows.forEach((rt,ri)=>{
-    const y=TOP+ri*RH, g=svgEl('g',{class:'crew','data-crew':rt.crew.id});svg.appendChild(g);
-    g.appendChild(svgEl('line',{class:'gl',x1:0,x2:W,y1:y+RH,y2:y+RH}));
-    g.appendChild(svgEl('text',{class:'gname',x:8,y:y+17},rt.crew.name));
-    g.appendChild(svgEl('text',{class:'gsub',x:8,y:y+31},rt.legs.length?`fin día ${rt.end} · ${rt.legs.length} planta${rt.legs.length===1?'':'s'}`:'sin asignación'));
-    const by=y+7,bh=RH-14;
-    if(rt.crew.startDay>0){const pr=svgEl('rect',{class:'prestart',x:X(1),y:by,width:rt.crew.startDay*PD,height:bh});
-      const tt=`<b>${rt.crew.name}</b>Inicia el día ${rt.crew.startDay+1} (${dayDate(rt.crew.startDay+1)})`;pr.addEventListener('mousemove',e=>tip(e,tt));pr.addEventListener('mouseleave',hideTip);g.appendChild(pr)}
+    const y=TOP+ri*RH,by=y+9,id=rt.crew.id,cc=color(id),tx=LIGHTINK[slotOf(id)]?'#18232c':'#ffffff',g=add(svg,'g',{class:'crew','data-crew':id});
+    add(g,'line',{class:'gl',x1:0,x2:W,y1:y+RH,y2:y+RH});
+    if(rt.crew.startDay>0&&col[rt.crew.startDay]!==undefined){const k=rt.crew.startDay,w=XF(k)-X(1),pr=add(g,'rect',{class:'prestart',x:X(1)+1,y:by+6,width:w-2,height:BH-12,rx:4});
+      const t='Inicia el '+fDia(fecha(k+1));if(mide(t,600,12)<w-12)add(g,'text',{class:'gini',x:X(1)+w/2,y:by+BH/2+4,'text-anchor':'middle'},t);
+      const tt=`<b>${esc(rt.crew.name)}</b>Inicia el día ${k+1} (${dayDate(k+1)})`;pr.addEventListener('mousemove',e=>tip(e,tt));pr.addEventListener('mouseleave',hideTip)}
     const bars=[];
     rt.legs.forEach((l,i)=>{
-      if(l.travelDays>0){const t=svgEl('rect',{class:'gbar',x:X(l.travelStart)+1,y:by+4,width:l.travelDays*PD-2,height:bh-8,fill:`url(#${pid}-h-${rt.crew.id})`,stroke:color(rt.crew.id),'stroke-width':1});
-        t.addEventListener('mousemove',e=>tip(e,`<b>Traslado a ${esc(l.site.ciudad)}</b>${rt.crew.name}<br>${l.travelDays} d · ${fmt(l.km)} km<br>Días ${l.travelStart}–${l.travelStart+l.travelDays-1}`));t.addEventListener('mouseleave',hideTip);g.appendChild(t)}
-      const w=l.site.dias*PD-2, x=X(l.start)+1;
-      const b=svgEl('rect',{class:'gbar',x,y:by,width:w,height:bh,rx:3,fill:color(rt.crew.id)});
-      const tt=`<b>${esc(l.site.planta)}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${rt.crew.name} · visita ${i+1}<br>Días ${l.start}–${l.end} (${dayDate(l.start)} a ${dayDate(l.end)})<br>${l.site.dias} d de instalación`;b.addEventListener('mousemove',e=>{if(!svg.querySelector('.dragging'))tip(e,tt)});
-      const m=svgEl('g',onMove?{class:'mv',tabindex:0,role:'button','data-idx':l.site.idx,'aria-label':`${l.site.ciudad}, visita ${i+1} de ${rt.legs.length}, ${rt.crew.name}. Flechas izquierda y derecha para cambiar el orden`}:{});
-      b.addEventListener('mouseleave',hideTip);m.appendChild(b);g.appendChild(m);bars.push({g:m,l,x,w});
-      const lab=l.site.ciudad.replace(/ \(.*\)/,'').replace('Monterrey, ','').replace('Zona ','').replace('San Nicolás de los Garza','San Nicolás').replace('Área Monterrey 5020 JDV','5020 JDV');
-      const fit=w>=lab.length*5.6+6?lab:(w>=22?String(i+1):'');
-      if(fit)m.appendChild(svgEl('text',{class:'glbl',x:x+w/2,y:by+bh/2+4,'text-anchor':'middle',fill:LIGHTINK[slotOf(rt.crew.id)]?'#18232c':'#ffffff'},fit));
-    });
-    if(onMove)bars.forEach((b,i)=>arrastrable(svg,g,bars,ri,i,{y,RH,PD},onMove));
+      let xt=X(l.start);
+      if(l.travelDays>0){const a=l.travelStart,b=a+l.travelDays-1,w=XF(b)-X(a)-2;xt=X(a);
+        const t=add(g,'g',{class:'gtras'});add(t,'rect',{x:xt+1,y:by+6,width:w,height:BH-12,rx:4,fill:`url(#${pid}-h-${id})`,stroke:cc,'stroke-width':1});
+        if(w>=22){add(t,'circle',{cx:xt+1+w/2,cy:by+BH/2,r:10,fill:'var(--paper)',stroke:cc});t.appendChild(gIcon('truck',xt+1+w/2-6.5,by+BH/2-7,13,cc))}
+        if(w>=16)add(t,'text',{class:'gfec m',x:xt+1+w/2,y:by+BH+14,'text-anchor':'middle'},l.travelDays+' d');
+        t.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(xt,w+2,id);tip(e,`<b>Traslado a ${esc(l.site.ciudad)}</b>${esc(rt.crew.name)}<br>${fDia(fecha(a))}${b>a?' a '+fDia(fecha(b)):''} · ${l.travelDays} d · ${fmt(l.km)} km`)});
+        t.addEventListener('mouseleave',()=>{hideTip();quita()});anima.push({el:t,ri,i})}
+      const x=X(l.start)+1,w=XF(l.end)-X(l.start)-2,d0=fecha(l.start),d1=fecha(l.end),n=l.site.dias,loto=lotoOf(l.site.idx);
+      const m=add(g,'g',onMove?{class:'gub mv',tabindex:0,role:'button','data-idx':l.site.idx,'aria-label':`${l.site.ciudad}, visita ${i+1} de ${rt.legs.length}, ${rt.crew.name}, del ${fDia(d0)} al ${fDia(d1)}, ${n} días. Flechas izquierda y derecha para cambiar el orden`}:{class:'gub'});
+      add(m,'rect',{class:'gbar',x,y:by,width:w,height:BH,rx:5,fill:cc});add(m,'rect',{class:'gbri',x,y:by,width:w,height:BH,rx:5,fill:`url(#${pid}-brillo)`});
+      for(let c=col[l.start];c<=col[l.end];c++)if(!dias[c].wk)add(m,'rect',{class:'gpausa',x:XC(c),y:by,width:PD,height:BH});
+      // nombre y duración dentro del bloque
+      const izq=w>=84,ic=[loto&&'lock',l.fixed&&'pin'].filter(Boolean).slice(0,w>=150?2:w>=100?1:0),lib=w-(izq?16:4)-ic.length*16;
+      const du=[`${n} día${n===1?'':'s'}`,n+' d',''].find(t=>mide(t,600,12)<=w-6),nom=l.site.ciudad.replace(/ \(.*\)/,'').replace('San Nicolás de los Garza','San Nicolás'),at=izq?{x:x+9}:{x:x+w/2,'text-anchor':'middle'};
+      if(w>=26)add(m,'text',Object.assign({class:'glbl',y:by+15.5,fill:tx},at),recorta(nom,lib,700,14));
+      if(du)add(m,'text',Object.assign({class:'gdur',y:w>=26?by+29:by+BH/2+4,fill:tx},at),du);
+      ic.forEach((q,k)=>m.appendChild(gIcon(q,x+w-19-k*16,by+5,12,tx)));
+      // fecha inicial y final debajo
+      const f0=fDia(d0),f1=fDia(d1),fy=by+BH+14;
+      if(n>1&&mide(f0+f1,600,12.5)+26<=w){add(m,'text',{class:'gfec',x:x+1,y:fy},f0);add(m,'text',{class:'gfec',x:x+w-1,y:fy,'text-anchor':'end'},f1);
+        add(m,'line',{class:'gfl',x1:x+mide(f0,600,12.5)+7,x2:x+w-mide(f1,600,12.5)-7,y1:fy-4,y2:fy-4})}
+      else{const mm=d0.getMonth()===d1.getMonth(),t=(n>1?[mm?`${d0.getDate()}–${f1}`:`${f0}–${f1}`,`${d0.getDate()}–${d1.getDate()}`]:[f0,''+d0.getDate()]).find(t=>mide(t,600,12.5)<=w-(n>1?3:1));
+        if(t)add(m,'text',{class:'gfec',x:x+w/2,y:fy,'text-anchor':'middle'},t)}
+      const dl=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
+      const tt=`<b>${esc(l.site.planta)}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
+      m.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(x-1,w+2,id);tip(e,tt)});m.addEventListener('mouseleave',()=>{hideTip();quita()});
+      m.addEventListener('focus',()=>marca(x-1,w+2,id));m.addEventListener('blur',quita);
+      bars.push({g:m,l,x,w,xt});pos[l.site.idx]=x;anima.push({el:m,ri,i,idx:l.site.idx,x})});
+    if(rt.legs.length){const x=XF(rt.end)+7,f=add(g,'g',{class:'gfin'});f.appendChild(gIcon('flag',x,by+3,14,cc,cc));add(f,'text',{class:'gfint',x:x+17,y:by+15},'Termina');add(f,'text',{class:'gfec',x:x+17,y:by+29},fDia(fecha(rt.end)));anima.push({el:f,ri,i:rt.legs.length})}
+    if(onMove)bars.forEach((b,i)=>arrastrable(svg,g,bars,ri,i,{y,RH,LW,quita},onMove));
   });
-  svg.appendChild(svgEl('line',{class:'meta',x1:X(target+1),x2:X(target+1),y1:TOP-6,y2:H-6}));
-  svg.appendChild(svgEl('text',{class:'metat',x:X(target+1)+4,y:TOP-2},'Meta '+target));
+  // --- columna de nombres: se queda a la vista al desplazar el calendario
+  const fijo=add(svg,'g',{class:'gfijo'});
+  add(fijo,'rect',{x:0,y:0,width:LW,height:H,class:'gcolf'});add(fijo,'rect',{x:0,y:Y0,width:LW,height:TOP-Y0,class:'gmesf'});
+  fijo.appendChild(gIcon('cal',10,Y0+(TOP-Y0)/2-9,18,'var(--paper)'));add(fijo,'text',{class:'gmes',x:36,y:Y0+(TOP-Y0)/2+5},'CUADRILLA');
+  rows.forEach((rt,ri)=>{const y=TOP+ri*RH,g=add(fijo,'g',{class:'crew','data-crew':rt.crew.id}),n=rt.legs.length,L=LW-22;
+    if(ri%2)add(g,'rect',{x:0,y,width:LW,height:RH,class:'gfila'});
+    add(g,'rect',{x:0,y:y+1,width:5,height:RH-2,fill:color(rt.crew.id)});add(g,'line',{class:'gl',x1:0,x2:LW,y1:y+RH,y2:y+RH});
+    add(g,'text',{class:'gname',x:14,y:y+22},recorta(rt.crew.name,L,700,16));
+    add(g,'text',{class:'gsub',x:14,y:y+40},n?recorta(`${n} planta${n===1?'':'s'} · ${rt.installDays} d${rt.travelDays&&!chico?' + '+rt.travelDays+' d traslado':''}`,L,500,13):'Sin asignación');
+    if(n)add(g,'text',{class:'gsub f',x:14,y:y+57},recorta(`${fDia(fecha(rt.legs[0].travelStart))} – ${fDia(fecha(rt.end))}`,L,600,13))});
+  add(fijo,'line',{class:'gcoll',x1:LW,x2:LW,y1:Y0,y2:H-8});
+  svg._fijo=fijo;const pega=()=>svg._fijo.setAttribute('transform',`translate(${box.scrollLeft},0)`);pega();
+  if(!svg._scroll){svg._scroll=true;box.addEventListener('scroll',()=>svg._pega(),{passive:true})}svg._pega=pega;
   if(subEl)subEl.textContent=`Día 1 = ${dayDate(1)}. Con ${P.wk} días laborables por semana, el día ${r.makespan} cae el ${dayDate(Math.max(1,r.makespan))} y la meta (día ${target}) el ${dayDate(target)}.`;
+  svg._pos={id:sc.id,ver,pos};
+  if(!vista){if(prev&&prev.id===sc.id&&prev.ver===ver&&!svg._ojo)desliza(anima,prev.pos);else entrada(svg,anima)}
   applyFocus();
 }
+// al reordenar, cada bloque se desliza de su lugar anterior al nuevo
+function desliza(anima,antes){if(calma())return;
+  const mov=anima.filter(a=>a.idx!==undefined&&antes[a.idx]!==undefined&&Math.abs(antes[a.idx]-a.x)>.5);if(!mov.length)return;
+  mov.forEach(a=>a.el.animate([{transform:`translate(${antes[a.idx]-a.x}px,0)`},{transform:'translate(0,0)'}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'}));
+  const filas=new Set(mov.map(a=>a.ri));anima.filter(a=>a.idx===undefined&&filas.has(a.ri)).forEach(a=>a.el.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:520}))}
+// al abrir un escenario, los bloques entran en orden cuando el Gantt queda a la vista
+function entrada(svg,anima){
+  if(svg._ojo){svg._ojo.disconnect();svg._ojo=null}if(calma()||!window.IntersectionObserver)return;
+  svg._ojo=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;svg._ojo.disconnect();svg._ojo=null;
+    anima.forEach(a=>{if(a.el.isConnected)a.el.animate(a.idx!==undefined?[{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}]:[{opacity:0},{opacity:1}],{duration:380,delay:Math.min(900,a.ri*40+a.i*55),easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'})})},{threshold:.15});
+  svg._ojo.observe(svg)}
+function pintaGantt(){const sc=scen.find(s=>s.id===cur);if(sc)withSc(sc,()=>{const r=res(sc);drawGantt($('#gantt'),sc,r,$('#ganttsub'),(c,a,b)=>moverEnGantt(sc,c,a,b))})}
+function vistaGantt(v){if(v){GV=v;store.set('eum-gantt',v)}document.querySelectorAll('[data-gv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===GV));if(v){pintaGantt();renderManual()}}
+document.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>vistaGantt(b.dataset.gv));vistaGantt();
 function setFocus(id){focus=focus===id?null:id;applyFocus()}
 function applyFocus(){
   ['#map','#gantt'].forEach(s=>{const svg=$(s);svg.classList.toggle('focus',!!focus);svg.querySelectorAll('.crew').forEach(g=>g.classList.toggle('hl',g.dataset.crew===focus))});
@@ -1404,7 +1507,7 @@ document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{costView=b.data
 $('#cap-clear').onclick=()=>{stashComun();const n=Object.keys(COMUN.cap).length;if(!n){toast('No hay montos capturados.');return}COMUN.cap={};store.set('eum-comun',COMUN);P.cap={};saveP();refreshCosts();toast(`Se limpiaron los montos capturados de ${n} planta${n===1?'':'s'}.`)};
 function cloneSvg(el,pre){ // solo renombra los id definidos dentro del SVG; las referencias externas (#states) se conservan
   const own=new Set([el.id,...[...el.querySelectorAll('[id]')].map(e=>e.id)]),re=x=>own.has(x)?pre+x:x;
-  return el.outerHTML.replace(/ (tabindex|role|aria-label)="[^"]*"/g,'').replace(/\bid="([^"]+)"/g,(m,x)=>`id="${re(x)}"`).replace(/url\(#([^)]+)\)/g,(m,x)=>`url(#${re(x)})`).replace(/href="#([^"]+)"/g,(m,x)=>`href="#${re(x)}"`)}
+  return el.outerHTML.replace(/\bid="([^"]+)"/g,(m,x)=>`id="${re(x)}"`).replace(/url\(#([^)]+)\)/g,(m,x)=>`url(#${re(x)})`).replace(/href="#([^"]+)"/g,(m,x)=>`href="#${re(x)}"`)}
 function renderReport(){
   let sc=scen.find(s=>s.id===cur);if(!sc){sc=scen[0];cur=sc.id}
   focus=null;renderScen();withSc(sc,()=>reportBody(sc,res(sc)));
@@ -1418,13 +1521,14 @@ function reportBody(sc,r){
   let h=`<header class="rephead"><div><div class="eyebrow">Biométricos EUM · Reporte de escenario · ${today}</div><h1>${esc(sc.name)}</h1><p class="lede">${pl} plantas programadas (${inst} días de trabajo). Día 1 del proyecto: ${dayDate(1)}. Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.</p></div><div class="kpis">${$('#kpis').innerHTML}</div>${lotoReportBox(r)}${withSc(sc,()=>auditBox(sc,r))}</header>`;
   h+=`<section class="repsec"><div class="sechead"><h2>1 · Comparativo del escenario</h2></div><div class="tblwrap"><table>${$('#cmp thead').outerHTML}<tbody>${row?row.outerHTML.replace(' class="on"',''):''}</tbody></table></div><p class="scdesc">${$('#scdesc').innerHTML}</p></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>2 · Mapa de rutas</h2><p>Cada color es una cuadrilla. El número en cada punto es el orden de visita.</p></div><div class="grid repgrid"><div style="min-width:0"><div class="mapbox">${cloneSvg($('#map'),'rp-')}</div><div class="legend">${$('#legend').innerHTML}</div></div><div class="repcrews">${$('#crews').innerHTML}</div></div></section>`;
-  h+=`<section class="repsec"><div class="sechead"><h2>3 · Gantt por cuadrilla</h2><p>${$('#ganttsub').innerHTML}</p></div><div class="ganttbox">${cloneSvg($('#gantt'),'rp-')}</div><div class="gnote">${document.querySelector('#v-escenarios .gnote').innerHTML}</div></section>`;
+  h+=`<section class="repsec"><div class="sechead"><h2>3 · Gantt por cuadrilla</h2><p>${$('#ganttsub').innerHTML}</p></div><div class="ganttbox"><svg id="rp-gantt" role="img" aria-label="Diagrama de Gantt por cuadrilla"></svg></div><div class="gnote">${document.querySelector('#v-escenarios .gnote').innerHTML}</div></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>4 · Costos por planta</h2><p>${capd.length?`Parámetros contra captura: ${capd.length} de ${rows.length} plantas con montos capturados.`:'Sin montos capturados: se muestran los montos de parámetros.'}</p></div><div class="kpis costkpis">${$('#cost-kpis').innerHTML}</div>
     <div class="costchart"><div class="chead"><h3>${capd.length?'Proyectado por cuadrilla: parámetros contra capturado':'Proyectado por cuadrilla (parámetros)'}</h3></div>${capd.length?'<div class="clegend"><span><i style="background:var(--s-par)"></i>Parámetros</span><span><i style="background:var(--s-cap)"></i>Capturado</span><span class="cnote">Solo se comparan las plantas con captura.</span></div>':''}<div id="rep-chart"></div></div>
     <div class="tblwrap"><table id="rep-captbl">${$('#captbl').innerHTML}</table></div></section>`;
   if($('#rep-fichas').checked)h+=fichasReport(sc,r);
   $('#rep').innerHTML=h;
   $('#rep').querySelectorAll('[id]').forEach(e=>{if(!e.id.startsWith('rp-')&&e.id!=='rep-chart'&&e.id!=='rep-captbl')e.removeAttribute('id')});
+  drawGantt($('#rp-gantt'),sc,r,null,null,'dias');
   // tabla de costos de solo lectura
   const t=$('#rep-captbl');
   t.querySelectorAll('input[data-cap]').forEach(inp=>{const td=inp.parentElement;td.textContent=inp.value===''?'—':money(inp.value)});
@@ -1434,7 +1538,7 @@ function reportBody(sc,r){
 $('#to-report').onclick=()=>go('reporte');
 $('#rep-back').onclick=()=>{document.title=DOC_TITLE;go('escenarios')};
 $('#rep-print').onclick=()=>{try{window.print()}catch(e){toast('Tu navegador no permite imprimir desde aquí. Usa Ctrl+P.')}};
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$('#v-escenarios').hidden)refreshCosts();else if(!$('#v-reporte').hidden)renderReport()},150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$('#v-escenarios').hidden){refreshCosts();if(GV==='todo')pintaGantt()}else if(!$('#v-manual').hidden){if(GV==='todo')renderManual()}else if(!$('#v-reporte').hidden)renderReport()},150)});
 function select(id){cur=id;store.set('eum-cur',id);focus=null;const sc=scen.find(s=>s.id===id),b0=BOR,ch=sc&&loadData(sc);renderScen();syncDelBtns();
   if(ch)toast(`Se cargaron los datos de ${esc(sc.name)} en Parámetros.${BOR!==b0?' Tus cambios sin simular quedaron guardados: puedes recuperarlos arriba.':''}`,'ok')}
 function renderScen(){
@@ -2285,5 +2389,6 @@ function drawAssume(){$('#assume').innerHTML=[
 ].map(x=>'<li>'+x+'</li>').join('')}
 
 fillRules();drawCrewEditor();drawZones();drawPlants();fillNewPlantForm();renderScen();go(location.hash.slice(1)||'escenarios');
+if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{pintaGantt();if(!$('#v-manual').hidden)renderManual()}); // los textos se miden con la tipografía ya cargada
 </script>
 </body></html>
