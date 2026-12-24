@@ -40,6 +40,10 @@ PESTAÑAS
   mapa y término se recalculan. En Escenarios se compara antes y después, y se elige guardar en esa simulación, guardar como
   simulación nueva, deshacer o descartar. Los escenarios base solo permiten guardar como nueva. Una simulación guardada con
   otro orden puede volver al orden calculado. En Asignación manual el cambio se guarda al soltar.
+- Gantt con calendario (24 dic): encabezado con mes, semana y día; los días no laborables van sombreados. Cada bloque muestra
+  ciudad, duración y fechas de inicio y fin; el camión marca los traslados y la bandera, el fin de cada cuadrilla. Líneas de
+  meta y de hoy. Al pasar el mouse se resaltan sus fechas en el calendario. "Ver por días" muestra todo el detalle y se
+  desplaza (la columna de cuadrillas queda fija); "Ver todo" ajusta el proyecto a la pantalla. El reporte usa la vista por días.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.
