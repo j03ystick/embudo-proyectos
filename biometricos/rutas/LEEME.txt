@@ -25,6 +25,16 @@ PESTAÑAS
   Los escenarios base se calculan siempre con sus datos originales. Los montos capturados y las fichas de cuadrilla
   (personal, vehículo, kit) son comunes a todas. Las simulaciones hechas antes del 21 dic no tenían guardados el
   calendario, los costos ni LOTO: se toman una sola vez de los parámetros que hubiera al abrir esta versión.
+- Revisión de parámetros (24 dic):
+    En Parámetros    el recuadro "Con esto se va a simular" lista las plantas fijas de cada cuadrilla y avisa si una fija
+                     tiene 0 días, si su cuadrilla está deshabilitada, si solo parte de las plantas de una ciudad está fija
+                     o si hay plantas que ninguna cuadrilla puede atender.
+    Al simular       si los datos en pantalla no son los últimos que capturaste (porque consultaste otro escenario), si
+                     se perderían plantas fijas o si son idénticos a los de otra simulación, pregunta antes de calcular.
+    En Escenarios    el recuadro "Revisión de parámetros" confirma si el resultado respetó fijas, "solo sus fijas" y zonas.
+                     También sale en el reporte y revisa las simulaciones anteriores.
+    Zonas            una planta que ninguna cuadrilla puede atender ya no se asigna fuera de regla: queda sin programar y el
+                     escenario se marca "Incompleta". Las simulaciones anteriores conservan sus rutas.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.
