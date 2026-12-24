@@ -89,6 +89,9 @@ aside{min-width:0;background:var(--paper);border:1px solid var(--line);max-heigh
 .crewcard .idle{font-size:13px;color:var(--muted);font-style:italic}
 .ganttbox{overflow-x:auto;background:var(--paper);border:1px solid var(--line)}
 #gantt{display:block}
+#gantt .mv,#mgantt .mv{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#gantt .mv:focus,#mgantt .mv:focus{outline:none}#gantt .mv:focus-visible .gbar,#mgantt .mv:focus-visible .gbar{stroke:var(--ink);stroke-width:2.5}
+#gantt .mv.dragging,#mgantt .mv.dragging{cursor:grabbing;opacity:.85;pointer-events:none}#gantt .mv.dragging .gbar,#mgantt .mv.dragging .gbar{stroke:var(--ink);stroke-width:2}
+.gdrop{stroke:var(--ink);stroke-width:3;stroke-linecap:round;pointer-events:none}.gtip{font-size:13px;color:var(--muted);margin:0 0 8px}
 .gl{stroke:var(--line);stroke-width:1}
 .gt{font:500 11px var(--body);fill:var(--muted);font-variant-numeric:tabular-nums}
 .gname{font:600 13px var(--display);fill:var(--ink);letter-spacing:.02em}
@@ -412,7 +415,9 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt por cuadrilla</h2><p id="ganttsub"></p></div>
-  <div class="ganttbox"><svg id="gantt" role="img" aria-label="Diagrama de Gantt por cuadrilla"></svg></div>
+  <p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p>
+  <div class="ganttbox"><svg id="gantt" role="group" aria-label="Diagrama de Gantt por cuadrilla"></svg></div>
+  <div id="orden" aria-live="polite"></div>
   <div class="gnote"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> Traslado</span><span>Gris: la cuadrilla aún no inicia</span><span>Línea roja: meta de días</span></div>
 </section>
 <section id="costos">
@@ -468,7 +473,8 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt de la asignación manual</h2><p id="mganttsub"></p></div>
-  <div class="ganttbox"><svg id="mgantt" role="img" aria-label="Gantt de la asignación manual"></svg></div>
+  <p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p>
+  <div class="ganttbox"><svg id="mgantt" role="group" aria-label="Gantt de la asignación manual"></svg></div>
 </section>
 </div>
 
@@ -1039,7 +1045,7 @@ function askFirst(){
   const last=lastRun();
   if(last&&P.src&&P.src!==last.id){const l=lostFixed(coreOfSc(last),last.cfg.crews);
     if(l.length)return {last,txt:`${name(last)}, tu última simulación, tenía plantas fijas que ahora no están igual en Parámetros: ${l.map(esc).join(', ')}.${de}`}}
-  const eq=scen.slice().reverse().find(x=>!x.manual&&sigSc(x)===s);
+  const eq=scen.slice().reverse().find(x=>!x.manual&&!x.reord&&sigSc(x)===s);
   if(eq)return {txt:`Los datos de Parámetros son idénticos a los de ${name(eq)}, así que el resultado será el mismo. Si querías cambiar algo, por ejemplo las plantas fijas, revisa que esté capturado arriba.`};
   return null}
 // compara el resultado de un escenario con las reglas con las que se pidió (se llama dentro de withSc)
@@ -1047,10 +1053,11 @@ function audit(sc,r){
   const li=[],ok=m=>li.push([1,m]),no=m=>li.push([0,m]),av=m=>li.push([2,m]);const lbl=i=>SITES[i]?esc(plantLabel(i)):'?';
   const cr=r.routes.map(rt=>({rt,ids:rt.legs.map(l=>l.site.idx),f:(rt.crew.fixed||[]).filter(i=>eff(i)>0)}));
   if(!sc.manual){
-    const nf=cr.reduce((a,c)=>a+c.f.length,0),bad=cr.filter(c=>c.f.some((i,k)=>c.ids[k]!==i));
+    const nf=cr.reduce((a,c)=>a+c.f.length,0),mv=c=>c.f.some((i,k)=>c.ids[k]!==i),re=conOrden(sc),bad=cr.filter(c=>re?c.f.some(i=>!c.ids.includes(i)):mv(c)),mov=re?cr.filter(mv):[];
     if(!nf)av('Se calculó <b>sin plantas fijas</b>.');
-    else if(bad.length)no(`Plantas fijas que no quedaron como se pidió: ${bad.map(c=>esc(c.rt.crew.name)+' ('+c.f.filter((i,k)=>c.ids[k]!==i).map(lbl).join(', ')+')').join('; ')}.`);
-    else ok(`${nf===1?'La planta fija quedó':`Las ${nf} plantas fijas quedaron`} con su cuadrilla y en su orden: ${cr.filter(c=>c.f.length).map(c=>`<b>${esc(c.rt.crew.name)}</b>: ${c.f.map(lbl).join(' → ')}`).join('; ')}.`);
+    else if(bad.length)no(`Plantas fijas que no quedaron como se pidió: ${bad.map(c=>esc(c.rt.crew.name)+' ('+c.f.filter((i,k)=>re?!c.ids.includes(i):c.ids[k]!==i).map(lbl).join(', ')+')').join('; ')}.`);
+    else ok(`${nf===1?'La planta fija quedó':`Las ${nf} plantas fijas quedaron`} con su cuadrilla${mov.length?'':' y en su orden'}: ${cr.filter(c=>c.f.length).map(c=>`<b>${esc(c.rt.crew.name)}</b>: ${c.f.map(lbl).join(' → ')}`).join('; ')}.`);
+    if(mov.length)av(`En el Gantt cambiaste el orden de las fijas de ${mov.map(c=>esc(c.rt.crew.name)).join(', ')}.`);
     const z0=cr.flatMap(c=>(c.rt.crew.fixed||[]).filter(i=>SITES[i]&&!(eff(i)>0)));if(z0.length)av(`Fijas sin programar por tener 0 días o estar quitadas: ${z0.map(lbl).join(', ')}.`);
     const so=cr.filter(c=>c.rt.crew.fixedOnly);if(so.length){const b=so.filter(c=>c.ids.some(i=>!c.f.includes(i)));
       b.length?no(`Tenían "solo sus fijas" y recibieron más plantas: ${b.map(c=>esc(c.rt.crew.name)+' ('+c.ids.filter(i=>!c.f.includes(i)).map(lbl).join(', ')+')').join('; ')}.`):ok(`${nPl(so.length,'cuadrilla')} con "solo sus fijas" sin plantas de más.`)}
@@ -1072,8 +1079,45 @@ function drawOrigen(){
   const b=$('#or-back'),d=$('#or-draft');if(b)b.onclick=()=>select(sc.id);if(d)d.onclick=recoverDraft}
 let cur=store.get('eum-cur','A');
 let focus=null;
-function res(sc){return results[sc.id]||(results[sc.id]=withSc(sc,()=>evaluate(sc)))}
-function addRun(sc,r){runs.push(sc);if(!store.set('eum-runs',runs))setTimeout(()=>toast('El navegador ya no tiene espacio y esta simulación no quedó guardada. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);scen=scenList();results[sc.id]=r}
+// ---- orden ajustado a mano en el Gantt ----
+// ORDEN[id]={routes,hist}: movimientos sin guardar de cada escenario. Al guardar pasan a sc.routeIdx (sc.routeOrig conserva el calculado).
+let ORDEN=store.get('eum-orden',null)||{};
+const saveOrden=()=>store.set('eum-orden',ORDEN);
+const conOrden=sc=>!!(sc.reord||ORDEN[sc.id]);
+function calc(sc){const base=evaluate(sc),o=ORDEN[sc.id];if(!o)return base;
+  const r=RutaSim.solve(sitesWith(sc.days||effDays(),sc.geo||geoArr()),buildCrews(sc.cfg),Object.assign({},sc.params,{fixedRoutes:o.routes}));
+  r.near=base.near;r.live=base.live;r.antes=base;return r}
+function res(sc){return results[sc.id]||(results[sc.id]=withSc(sc,()=>calc(sc)))}
+const movida=(a,from,to)=>{const b=a.slice();b.splice(to,0,b.splice(from,1)[0]);return b};
+function moverEnGantt(sc,ci,from,to){
+  const now=res(sc).routeIdx.map(a=>a.slice()),o=ORDEN[sc.id]||{hist:[]};
+  ORDEN[sc.id]={routes:now.map((a,k)=>k===ci?movida(a,from,to):a),hist:o.hist.concat([now]).slice(-30)};
+  aplicaOrden(sc)}
+function aplicaOrden(sc){const o=ORDEN[sc.id];delete results[sc.id];
+  if(o&&JSON.stringify(o.routes)===JSON.stringify(withSc(sc,()=>evaluate(sc)).routeIdx))delete ORDEN[sc.id];
+  saveOrden();renderScen();renderManual()}
+function drawOrden(sc,r){
+  const el=$('#orden'),o=ORDEN[sc.id],own=!PRESETS.includes(sc);
+  if(!o){el.innerHTML=sc.reord&&sc.routeOrig?`<div class="revbox"><p><b>El orden de este escenario se ajustó a mano en el Gantt.</b></p><div class="actions"><button type="button" class="btn sec sm" id="od-orig">Volver al orden calculado</button></div></div>`:'';
+    if($('#od-orig'))$('#od-orig').onclick=()=>{sc.routeIdx=sc.routeOrig;delete sc.routeOrig;delete sc.reord;store.set('eum-runs',runs);aplicaOrden(sc);toast('Regresó el orden calculado de '+esc(sc.name)+'.','ok')};
+    return}
+  const a=r.antes,ch=(x,y,u='')=>x===y?`${fmt(y)}${u} (igual)`:`${fmt(x)} → <b>${fmt(y)}${u}</b>`;
+  el.innerHTML=`<div class="revbox ojo"><p><b>Cambiaste el orden y todavía no lo guardas.</b> Término: día ${ch(a.makespan,r.makespan)} · Traslado: ${ch(a.totalTravelDays,r.totalTravelDays,' d')} · Km: ${ch(a.totalKm,r.totalKm)}.</p>
+    <div class="actions">${own?`<button type="button" class="btn sm" id="od-save">Guardar en ${esc(sc.short||sc.name)}</button>`:''}<button type="button" class="btn ${own?'sec ':''}sm" id="od-new">Guardar como simulación nueva</button><button type="button" class="btn sec sm" id="od-undo">Deshacer último movimiento</button><button type="button" class="btn sec sm" id="od-drop">Descartar cambios</button></div></div>`;
+  $('#od-undo').onclick=()=>{const h=o.hist.slice(),prev=h.pop();if(h.length)ORDEN[sc.id]={routes:prev,hist:h};else delete ORDEN[sc.id];aplicaOrden(sc)};
+  $('#od-drop').onclick=()=>{delete ORDEN[sc.id];aplicaOrden(sc);toast('Se descartaron los movimientos.')};
+  if(own)$('#od-save').onclick=()=>{
+    if(!sc.routeOrig)sc.routeOrig=sc.routeIdx;sc.routeIdx=o.routes;sc.reord=true;
+    if(JSON.stringify(sc.routeOrig)===JSON.stringify(sc.routeIdx)){delete sc.routeOrig;delete sc.reord}
+    const ok=store.set('eum-runs',runs);aplicaOrden(sc);
+    toast(ok?`Orden guardado en ${esc(sc.name)}.`:'El navegador ya no tiene espacio y el orden no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')};
+  $('#od-new').onclick=()=>{
+    const pre=sc.manual?'M':'S',n=nextId(pre),orig=a.routeIdx;
+    const out=withSc(sc,()=>({id:pre+n,short:(sc.manual?'Manual ':'Sim ')+n,name:(sc.manual?'Manual ':'Simulación ')+n,cfg:copy(sc.cfg),params:own?copy(sc.params):paramsFromP(),days:effDays(),geo:geoArr(),snap:coreOf(P),
+      routeIdx:o.routes,routeOrig:sc.routeOrig||orig,reord:true,desc:`Parte de ${sc.name} con el orden ajustado a mano en el Gantt. ${own?sc.desc||'':(sc.desc||'').split('. ')[0]+'.'}`}));
+    if(sc.manual)out.manual=true;
+    delete ORDEN[sc.id];delete results[sc.id];saveOrden();addRun(out);select(out.id);renderManual();toast(`Guardado como ${out.name}. ${esc(sc.name)} conserva su orden.`,'ok')}}
+function addRun(sc,r){runs.push(sc);if(!store.set('eum-runs',runs))setTimeout(()=>toast('El navegador ya no tiene espacio y esta simulación no quedó guardada. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);scen=scenList();if(r)results[sc.id]=r}
 function nextId(prefix){const ns=runs.filter(x=>x.id[0]===prefix).map(x=>+x.id.slice(1));return ns.length?Math.max(...ns)+1:1}
 
 // ---- guardar archivos: en claude.ai usa la capacidad downloads; en el archivo local, un enlace normal ----
@@ -1082,8 +1126,8 @@ async function saveFile(blob,name){
   if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){if(e&&e.code==='declined')return false;toast('No se pudo descargar el archivo en esta vista.','bad');return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
 // ---- respaldo: todo lo guardado (parámetros, plantas, zonas, cuadrillas, capturas, simulaciones, manual) ----
-const BK_KEYS=['eum-p4','eum-runs','eum-hidden','eum-cur','eum-man4','eum-comun','eum-borrador'];
-function backupData(){stashComun();return {app:'rutas-instalacion-eum',v:9,fecha:new Date().toISOString(),datos:{'eum-p4':P,'eum-runs':runs,'eum-hidden':hiddenP,'eum-cur':cur,'eum-man4':M,'eum-comun':COMUN,'eum-borrador':BOR}}}
+const BK_KEYS=['eum-p4','eum-runs','eum-hidden','eum-cur','eum-man4','eum-comun','eum-borrador','eum-orden'];
+function backupData(){stashComun();return {app:'rutas-instalacion-eum',v:9,fecha:new Date().toISOString(),datos:{'eum-p4':P,'eum-runs':runs,'eum-hidden':hiddenP,'eum-cur':cur,'eum-man4':M,'eum-comun':COMUN,'eum-borrador':BOR,'eum-orden':ORDEN}}}
 // ---- toast ----
 let toastT=null;
 function toast(msg,kind){const t=$('#toast');t.className=kind||'';t.setAttribute('role',kind==='bad'?'alert':'status');t.innerHTML=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,kind==='bad'?6000:3500)}
@@ -1192,8 +1236,36 @@ function drawCrews(r){
 }
 
 
-function drawGantt(svg,sc,r,subEl){
-  svg.innerHTML='';
+// arrastrar ubicaciones dentro de su cuadrilla. bars: grupos de esa fila en orden; onMove(cuadrilla, de, a)
+function arrastrable(svg,g,bars,ci,i,c,onMove){
+  const box=svg.parentNode,q=bars[i],name=q.l.site.ciudad;let st=null;
+  const X=e=>e.clientX-svg.getBoundingClientRect().left;
+  const place=()=>{const x=X(st.e),oth=bars.filter((b,k)=>k!==i);st.to=oth.filter(b=>x>b.x+b.w/2).length;
+    q.g.setAttribute('transform',`translate(${x-st.x0},0)`);
+    const nx=oth[st.to],pv=oth[st.to-1],lx=nx?nx.x-(nx.l.travelDays?nx.l.travelDays*c.PD:0)-1:pv.x+pv.w+1;
+    ['x1','x2'].forEach(a=>st.line.setAttribute(a,lx));
+    tip(st.e,`<b>${esc(name)}</b>${st.to===i?'Se queda en su lugar':nx?'Antes de '+esc(nx.l.site.ciudad)+' · visita '+(st.to+1):'Al final de la ruta · visita '+(st.to+1)}`)};
+  const start=()=>{if(bars.length<2)return;clearTimeout(st.hold);st.on=true;hideTip();q.g.classList.add('dragging');g.appendChild(q.g);
+    st.line=svgEl('line',{class:'gdrop',y1:c.y+2,y2:c.y+c.RH-2,x1:0,x2:0});g.appendChild(st.line);
+    st.scroll=setInterval(()=>{const b=box.getBoundingClientRect(),d=st.e.clientX>b.right-36?10:st.e.clientX<b.left+36?-10:0;if(d){box.scrollLeft+=d;place()}},30);place()};
+  const move=e=>{if(e.pointerId!==st.id)return;st.e=e;const d=Math.hypot(e.clientX-st.cx,e.clientY-st.cy);
+    if(st.on)place();else if(e.pointerType==='touch'){if(d>8)end()}else if(d>5)start()};
+  const touch=e=>{if(st&&st.on)e.preventDefault()};
+  const key=e=>{if(e.key==='Escape')end()};
+  const end=()=>{if(!st)return;const s=st;st=null;clearTimeout(s.hold);clearInterval(s.scroll);
+    removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',end);removeEventListener('keydown',key);removeEventListener('touchmove',touch);
+    if(s.on){hideTip();s.line.remove();q.g.classList.remove('dragging');q.g.removeAttribute('transform')}return s};
+  const up=e=>{if(e.pointerId!==st.id)return;const s=end();if(s.on&&s.to!==i)onMove(ci,i,s.to)};
+  q.g.addEventListener('pointerdown',e=>{if(e.button||st||!e.isPrimary)return;
+    st={id:e.pointerId,e,cx:e.clientX,cy:e.clientY,x0:X(e),to:i};
+    if(e.pointerType==='touch')st.hold=setTimeout(start,350);
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',end);addEventListener('keydown',key);addEventListener('touchmove',touch,{passive:false})});
+  q.g.addEventListener('contextmenu',e=>{if(st)e.preventDefault()});
+  q.g.addEventListener('keydown',e=>{const to=i+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);if(to===i)return;e.preventDefault();if(to<0||to>=bars.length)return;
+    onMove(ci,i,to);const n=svg.querySelector(`.mv[data-idx="${q.l.site.idx}"]`);if(n)n.focus()});
+}
+function drawGantt(svg,sc,r,subEl,onMove){
+  svg.innerHTML='';hideTip();
   const target=sc.params.target;
   const D=Math.max(target,r.makespan)+2, LW=170, PD=Math.max(16,Math.min(26,1000/D)), RH=40, TOP=34;
   const rows=r.routes;
@@ -1216,17 +1288,20 @@ function drawGantt(svg,sc,r,subEl){
     const by=y+7,bh=RH-14;
     if(rt.crew.startDay>0){const pr=svgEl('rect',{class:'prestart',x:X(1),y:by,width:rt.crew.startDay*PD,height:bh});
       const tt=`<b>${rt.crew.name}</b>Inicia el día ${rt.crew.startDay+1} (${dayDate(rt.crew.startDay+1)})`;pr.addEventListener('mousemove',e=>tip(e,tt));pr.addEventListener('mouseleave',hideTip);g.appendChild(pr)}
+    const bars=[];
     rt.legs.forEach((l,i)=>{
       if(l.travelDays>0){const t=svgEl('rect',{class:'gbar',x:X(l.travelStart)+1,y:by+4,width:l.travelDays*PD-2,height:bh-8,fill:`url(#${pid}-h-${rt.crew.id})`,stroke:color(rt.crew.id),'stroke-width':1});
         t.addEventListener('mousemove',e=>tip(e,`<b>Traslado a ${esc(l.site.ciudad)}</b>${rt.crew.name}<br>${l.travelDays} d · ${fmt(l.km)} km<br>Días ${l.travelStart}–${l.travelStart+l.travelDays-1}`));t.addEventListener('mouseleave',hideTip);g.appendChild(t)}
       const w=l.site.dias*PD-2, x=X(l.start)+1;
       const b=svgEl('rect',{class:'gbar',x,y:by,width:w,height:bh,rx:3,fill:color(rt.crew.id)});
-      const tt=`<b>${esc(l.site.planta)}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${rt.crew.name} · visita ${i+1}<br>Días ${l.start}–${l.end} (${dayDate(l.start)} a ${dayDate(l.end)})<br>${l.site.dias} d de instalación`;b.addEventListener('mousemove',e=>tip(e,tt));
-      b.addEventListener('mouseleave',hideTip);g.appendChild(b);
+      const tt=`<b>${esc(l.site.planta)}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${rt.crew.name} · visita ${i+1}<br>Días ${l.start}–${l.end} (${dayDate(l.start)} a ${dayDate(l.end)})<br>${l.site.dias} d de instalación`;b.addEventListener('mousemove',e=>{if(!svg.querySelector('.dragging'))tip(e,tt)});
+      const m=svgEl('g',onMove?{class:'mv',tabindex:0,role:'button','data-idx':l.site.idx,'aria-label':`${l.site.ciudad}, visita ${i+1} de ${rt.legs.length}, ${rt.crew.name}. Flechas izquierda y derecha para cambiar el orden`}:{});
+      b.addEventListener('mouseleave',hideTip);m.appendChild(b);g.appendChild(m);bars.push({g:m,l,x,w});
       const lab=l.site.ciudad.replace(/ \(.*\)/,'').replace('Monterrey, ','').replace('Zona ','').replace('San Nicolás de los Garza','San Nicolás').replace('Área Monterrey 5020 JDV','5020 JDV');
       const fit=w>=lab.length*5.6+6?lab:(w>=22?String(i+1):'');
-      if(fit)g.appendChild(svgEl('text',{class:'glbl',x:x+w/2,y:by+bh/2+4,'text-anchor':'middle',fill:LIGHTINK[slotOf(rt.crew.id)]?'#18232c':'#ffffff'},fit));
+      if(fit)m.appendChild(svgEl('text',{class:'glbl',x:x+w/2,y:by+bh/2+4,'text-anchor':'middle',fill:LIGHTINK[slotOf(rt.crew.id)]?'#18232c':'#ffffff'},fit));
     });
+    if(onMove)bars.forEach((b,i)=>arrastrable(svg,g,bars,ri,i,{y,RH,PD},onMove));
   });
   svg.appendChild(svgEl('line',{class:'meta',x1:X(target+1),x2:X(target+1),y1:TOP-6,y2:H-6}));
   svg.appendChild(svgEl('text',{class:'metat',x:X(target+1)+4,y:TOP-2},'Meta '+target));
@@ -1263,7 +1338,7 @@ function drawHeader(sc,r){
   const pl=r.routes.reduce((a,x)=>a+x.legs.length,0);
   $('#lede').textContent=`${pl} plantas programadas (${r.routes.reduce((a,x)=>a+x.installDays,0)} días de trabajo). Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.`;
   const noFix=!PRESETS.includes(sc)&&!sc.manual&&!sc.cfg.crews.some(c=>c.fixed&&c.fixed.length);
-  $('#scdesc').innerHTML=`${noFix?'<span class="pill bad">Esta simulación se calculó sin plantas fijas: todas las plantas entraron al ruteo automático.</span> ':''}<b>${esc(sc.name)}.</b> ${r.near?esc(nearDesc(sc,r)):esc(r.live?(sc.desc||'').replace(/\s*Termina el día \d+\.?/g,''):(sc.desc||''))}${r.near?' <span class="pill edit">Rutas por cercanía: desde su punto de partida, cada cuadrilla escoge el siguiente sitio '+NEXT_TXT[P.nextBy||'km']+'.</span>':r.live?' <span class="pill edit">Recalculado con los datos actuales de Parámetros (duraciones, zonas y plantas).</span>':''}`;
+  $('#scdesc').innerHTML=`${noFix?'<span class="pill bad">Esta simulación se calculó sin plantas fijas: todas las plantas entraron al ruteo automático.</span> ':''}<b>${esc(sc.name)}.</b> ${r.near?esc(nearDesc(sc,r)):esc(r.live?(sc.desc||'').replace(/\s*Termina el día \d+\.?/g,''):(sc.desc||''))}${r.near?' <span class="pill edit">Rutas por cercanía: desde su punto de partida, cada cuadrilla escoge el siguiente sitio '+NEXT_TXT[P.nextBy||'km']+'.</span>':r.live?' <span class="pill edit">Recalculado con los datos actuales de Parámetros (duraciones, zonas y plantas).</span>':''}${conOrden(sc)?' <span class="pill edit">Orden ajustado a mano en el Gantt'+(ORDEN[sc.id]?' (sin guardar)':'')+'.</span>':''}`;
 }
 const NEXT_TXT={km:'por distancia (el más cercano primero)','dias-asc':'por tiempo de instalación, de menor a mayor','dias-desc':'por tiempo de instalación, de mayor a menor','tt-desc':'por tiempo de traslado, de mayor a menor (el más lejano primero)'};
 function nearDesc(sc,r){const first=(sc.desc||'').split('. ')[0];
@@ -1329,7 +1404,7 @@ document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{costView=b.data
 $('#cap-clear').onclick=()=>{stashComun();const n=Object.keys(COMUN.cap).length;if(!n){toast('No hay montos capturados.');return}COMUN.cap={};store.set('eum-comun',COMUN);P.cap={};saveP();refreshCosts();toast(`Se limpiaron los montos capturados de ${n} planta${n===1?'':'s'}.`)};
 function cloneSvg(el,pre){ // solo renombra los id definidos dentro del SVG; las referencias externas (#states) se conservan
   const own=new Set([el.id,...[...el.querySelectorAll('[id]')].map(e=>e.id)]),re=x=>own.has(x)?pre+x:x;
-  return el.outerHTML.replace(/\bid="([^"]+)"/g,(m,x)=>`id="${re(x)}"`).replace(/url\(#([^)]+)\)/g,(m,x)=>`url(#${re(x)})`).replace(/href="#([^"]+)"/g,(m,x)=>`href="#${re(x)}"`)}
+  return el.outerHTML.replace(/ (tabindex|role|aria-label)="[^"]*"/g,'').replace(/\bid="([^"]+)"/g,(m,x)=>`id="${re(x)}"`).replace(/url\(#([^)]+)\)/g,(m,x)=>`url(#${re(x)})`).replace(/href="#([^"]+)"/g,(m,x)=>`href="#${re(x)}"`)}
 function renderReport(){
   let sc=scen.find(s=>s.id===cur);if(!sc){sc=scen[0];cur=sc.id}
   focus=null;renderScen();withSc(sc,()=>reportBody(sc,res(sc)));
@@ -1365,7 +1440,7 @@ function select(id){cur=id;store.set('eum-cur',id);focus=null;const sc=scen.find
 function renderScen(){
   let sc=scen.find(s=>s.id===cur);if(!sc){sc=scen[0];cur=sc.id}
   const r=res(sc);
-  drawCompare();withSc(sc,()=>{drawHeader(sc,r);$('#revision').innerHTML=auditBox(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'));drawCosts(sc,r);drawAssume()});drawOrigen();
+  drawCompare();withSc(sc,()=>{drawHeader(sc,r);$('#revision').innerHTML=auditBox(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'),(c,a,b)=>moverEnGantt(sc,c,a,b));drawOrden(sc,r);drawCosts(sc,r);drawAssume()});drawOrigen();
 }
 
 // ================= PARÁMETROS =================
@@ -1769,14 +1844,14 @@ $('#bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   BK_KEYS.forEach(k=>{try{if(b.datos[k]!==undefined)localStorage.setItem(k,JSON.stringify(b.datos[k]));else localStorage.removeItem(k)}catch(x){}});
   toast('Respaldo del '+new Date(b.fecha).toLocaleString('es-MX')+' cargado. Recargando…','ok');setTimeout(()=>location.reload(),900)};
 $('#reset').onclick=()=>{stashComun();const cat=P.cat;P=defaultParams();P.vNear=1;P.cap=capFor(P);if(cat)P.cat=cat;fillRules();changed(true);toast('Parámetros restablecidos.','ok')};
-$('#clear').onclick=()=>{const un=!isSaved(sigP());runs=[];store.set('eum-runs',runs);scen=scenList();if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}Object.keys(results).filter(k=>k[0]==='S'||k[0]==='M').forEach(k=>delete results[k]);if(!scen.find(s=>s.id===cur)){cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}store.set('eum-cur',cur);renderScen();renderManual();syncDelBtns();toast('Simulaciones borradas.')};
+$('#clear').onclick=()=>{const un=!isSaved(sigP());runs.forEach(x=>delete ORDEN[x.id]);saveOrden();runs=[];store.set('eum-runs',runs);scen=scenList();if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}Object.keys(results).filter(k=>k[0]==='S'||k[0]==='M').forEach(k=>delete results[k]);if(!scen.find(s=>s.id===cur)){cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}store.set('eum-cur',cur);renderScen();renderManual();syncDelBtns();toast('Simulaciones borradas.')};
 let delArm=null,delTimer=0;
 function syncDelBtns(){$('#restore-sc').hidden=!hiddenP.length;const b=$('#del-sc');if(delArm!==cur){delArm=null;b.textContent='Eliminar escenario';b.classList.remove('danger')}}
 $('#del-sc').onclick=()=>{const sc=scen.find(s=>s.id===cur);if(!sc)return;const b=$('#del-sc');
   if(scen.length<=1){toast('No puedes eliminar el único escenario que queda.','bad');return}
   if(delArm!==sc.id){delArm=sc.id;b.textContent='¿Eliminar «'+(sc.short||sc.name)+'»? Clic de nuevo';b.classList.add('danger');clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;syncDelBtns()},5000);return}
   clearTimeout(delTimer);delArm=null;const i=scen.indexOf(sc),un=!isSaved(sigP());
-  if(PRESETS.includes(sc)){hiddenP.push(sc.id);store.set('eum-hidden',hiddenP)}else{runs=runs.filter(x=>x.id!==sc.id);store.set('eum-runs',runs);delete results[sc.id]}
+  if(PRESETS.includes(sc)){hiddenP.push(sc.id);store.set('eum-hidden',hiddenP)}else{runs=runs.filter(x=>x.id!==sc.id);store.set('eum-runs',runs)}delete ORDEN[sc.id];saveOrden();delete results[sc.id];
   scen=scenList();cur=(scen[i]||scen[i-1]||scen[0]).id;store.set('eum-cur',cur);focus=null;loadData(scen.find(x=>x.id===cur),un||!BOR&&!isSaved(sigP()));renderScen();renderManual();syncDelBtns();
   toast('Escenario «'+esc(sc.short||sc.name)+'» eliminado.'+(PRESETS.includes(sc)?' Es un escenario base: puedes traerlo de vuelta con «Restaurar escenarios base».':''),'ok')};
 $('#restore-sc').onclick=()=>{const n=hiddenP.length;hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList();renderScen();renderManual();syncDelBtns();toast(`Se restauraron ${n} escenario${n===1?'':'s'} base.`,'ok')};
@@ -1825,7 +1900,8 @@ function renderManual(){
   }
   $('#m-opt').disabled=!rt||rt.legs.length<2;$('#m-opt').textContent=P.objective==='near'?((P.nextBy||'km')==='km'?'Ordenar por cercanía':'Ordenar con la regla de Parámetros'):'Ordenar para menos traslado';
   drawPicker(built,owner);
-  drawGantt($('#mgantt'),sc,r,$('#mganttsub'));
+  drawGantt($('#mgantt'),sc,r,$('#mganttsub'),(c,a,b)=>{const id=r.routes[c].crew.id,seq=movida(r.routeIdx[c],a,b);
+    M.routes[id]=seq.concat((M.routes[id]||[]).filter(i=>!seq.includes(i)));M.sel=id;saveM();renderManual()});
   // escenarios para "partir de"
   const sel=$('#m-from'),v=sel.value;sel.innerHTML=scen.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');sel.value=scen.find(s=>s.id===v)?v:cur;
 }

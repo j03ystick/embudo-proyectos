@@ -35,6 +35,11 @@ PESTAÑAS
                      También sale en el reporte y revisa las simulaciones anteriores.
     Zonas            una planta que ninguna cuadrilla puede atender ya no se asigna fuera de regla: queda sin programar y el
                      escenario se marca "Incompleta". Las simulaciones anteriores conservan sus rutas.
+- Cambiar el orden en el Gantt (24 dic): arrastra una ubicación antes o después de otra; siempre se queda en su misma cuadrilla
+  (celular: mantener presionada y arrastrar; teclado: Tab y flechas). Los días de instalación no cambian; traslados, fechas,
+  mapa y término se recalculan. En Escenarios se compara antes y después, y se elige guardar en esa simulación, guardar como
+  simulación nueva, deshacer o descartar. Los escenarios base solo permiten guardar como nueva. Una simulación guardada con
+  otro orden puede volver al orden calculado. En Asignación manual el cambio se guarda al soltar.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.
