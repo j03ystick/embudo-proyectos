@@ -70,6 +70,8 @@
       if (c.zones && c.zones.length && !c.zones.includes(s.geo)) return false; // ataque por zona
       return !(c.maxKm > 0) || KM[n + ci][si] <= c.maxKm;
     }));
+    // plantas que alguna cuadrilla puede atender sin romper zonas ni "solo sus fijas"; las demás no se programan (noCrew)
+    const auto = sites.map((_, i) => i).filter(i => !taken.has(i) && allowed.some(a => a[i]));
 
     function routeStats(ci, r) {
       let prev = n + ci, day = crews[ci].startDay || 0, td = 0, km = 0;
@@ -89,7 +91,7 @@
     }
     function greedy(rnd) {
       const routes = crews.map(() => []);
-      const order = sites.map((_, i) => i).filter(i => !taken.has(i)).sort((a, b) => sites[b].dias - sites[a].dias + (rnd() - 0.5) * 3);
+      const order = auto.slice().sort((a, b) => sites[b].dias - sites[a].dias + (rnd() - 0.5) * 3);
       for (const s of order) {
         let best = null;
         for (let ci = 0; ci < m; ci++) {
@@ -100,7 +102,6 @@
             if (!best || e < best.e) best = { e, ci, pos };
           }
         }
-        if (!best) best = { ci: 0, pos: 0 };
         routes[best.ci].splice(best.pos, 0, s);
       }
       return routes;
@@ -143,7 +144,7 @@
     // y, cada vez que termina una planta, toma el sitio pendiente más cercano a donde está (menos km, que también es
     // el menor traslado). La cuadrilla que se desocupa primero es la que escoge primero.
     function nearest() {
-      const routes = crews.map(() => []), left = new Set(sites.map((_, i) => i).filter(i => !taken.has(i)));
+      const routes = crews.map(() => []), left = new Set(auto);
       const pos = crews.map((c, ci) => pre[ci].length ? pre[ci][pre[ci].length - 1] : n + ci);
       const free = crews.map((c, ci) => routeStats(ci, []).end), done = crews.map(() => false);
       // nextBy: cómo se escoge el siguiente punto. 'km' menor distancia (= menor tiempo de traslado);
@@ -160,13 +161,6 @@
         const s = closest(ci, x => allowed[ci][x]);
         if (s < 0) { done[ci] = true; continue; }
         routes[ci].push(s); left.delete(s); free[ci] += TD[pos[ci]][s] + sites[s].dias; pos[ci] = s;
-      }
-      // sitios que ninguna cuadrilla puede atender por sus zonas: van con la cuadrilla más cercana (fuera de regla)
-      while (left.size) {
-        let bc = -1, bs = -1;
-        for (let ci = 0; ci < m; ci++) { if (crews[ci].fixedOnly && crews.some(c => !c.fixedOnly)) continue; const s = closest(ci, () => true); if (s >= 0 && (bc < 0 || KM[pos[ci]][s] < KM[pos[bc]][bs])) { bc = ci; bs = s; } }
-        if (bc < 0) bc = 0, bs = [...left][0];
-        routes[bc].push(bs); left.delete(bs); pos[bc] = bs;
       }
       return { routes };
     }
@@ -197,14 +191,16 @@
     });
     const used = out.filter(r => r.legs.length);
     const makespan = Math.max(0, ...out.map(r => r.end));
+    const done = new Set(full.flat());
     return {
       params: p, routes: out, routeIdx: full.map(r => r.map(i => sites[i].idx)), makespan, meetsTarget: makespan <= p.target,
       totalTravelDays: out.reduce((a, r) => a + r.travelDays, 0),
       totalKm: out.reduce((a, r) => a + r.km, 0),
-      installDays: sites.reduce((a, s) => a + s.dias, 0),
+      installDays: out.reduce((a, r) => a + r.installDays, 0),
       crewsUsed: used.length,
       crewDays: used.reduce((a, r) => a + r.end - r.startDay, 0),
       violations: out.reduce((a, r) => a + r.outside, 0),
+      noCrew: sites.filter((s, i) => !done.has(i)).map(s => s.idx), // con días, pero sin cuadrilla que las atienda
       unscheduled: sitesAll.filter(s => !(s.dias > 0))
     };
   }

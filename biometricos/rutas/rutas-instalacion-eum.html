@@ -238,6 +238,8 @@ dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:
 .dtags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .ftbl input.dsmiss{border-color:var(--warn)}
 .lotosum{margin-top:12px}.lotosum:empty{display:none}
+.revbox{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:6px;background:var(--paper);padding:10px 14px;margin:12px 0;font-size:14px}.revbox.mal{border-left-color:var(--bad)}.revbox.ojo{border-left-color:var(--warn)}
+.revbox p{margin:0 0 6px}.revbox ul{margin:6px 0 0;padding-left:18px}.revbox li{margin:3px 0}.revbox .no{color:var(--bad);font-weight:600}.revbox .av{color:var(--warn);font-weight:600}.revbox .actions{margin:10px 0 0}
 .lotobox{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:6px;padding:10px 14px;margin-top:12px;font-size:14px}.lotobox.okb{border-left-color:var(--ok)}.lotobox ul{margin:6px 0 0;padding-left:18px}
 .plantbl td.c{text-align:center}.plantbl input[type=checkbox]{width:18px;height:18px}
 .npchk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
@@ -395,6 +397,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div class="tabs" id="tabs" role="group" aria-label="Escenarios"></div>
   <div class="tblwrap" style="margin-top:10px"><table id="cmp"></table></div>
   <p class="scdesc" id="scdesc"></p>
+  <div id="revision"></div>
   <div class="actions" style="margin-top:10px"><button type="button" class="btn sm" id="to-report">Generar reporte</button><button type="button" class="btn sec sm" id="to-manual">Editar este escenario a mano</button><button type="button" class="btn sec sm" id="del-sc">Eliminar escenario</button><button type="button" class="btn sec sm" id="clear">Borrar mis simulaciones</button><button type="button" class="btn sec sm" id="restore-sc" hidden>Restaurar escenarios base</button><button type="button" class="btn sec sm" id="bk-save2">Descargar respaldo</button><label class="btn sec sm" for="bk-file" style="cursor:pointer">Cargar respaldo</label></div>
 </section>
 <section>
@@ -553,6 +556,8 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 <section class="panel">
   <h3>Simular</h3>
   <p>Calcula la mejor ruta automática con todos los parámetros de esta pestaña y la agrega al comparativo. La simulación guarda una copia de estos datos: lo que cambies después no la modifica.</p>
+  <div id="previo" aria-live="polite"></div>
+  <div id="confirma" role="alert"></div>
   <div class="actions"><button type="button" class="btn" id="run">Simular escenario automático</button><button type="button" class="btn sec" id="reset">Restablecer todos los parámetros</button><button type="button" class="btn sec" id="bk-save">Descargar respaldo</button><label class="btn sec" for="bk-file" style="cursor:pointer">Cargar respaldo</label><input type="file" id="bk-file" accept=".json" hidden><span id="status" role="status"></span></div>
 </section>
 </div>
@@ -672,6 +677,8 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
       if (c.zones && c.zones.length && !c.zones.includes(s.geo)) return false; // ataque por zona
       return !(c.maxKm > 0) || KM[n + ci][si] <= c.maxKm;
     }));
+    // plantas que alguna cuadrilla puede atender sin romper zonas ni "solo sus fijas"; las demás no se programan (noCrew)
+    const auto = sites.map((_, i) => i).filter(i => !taken.has(i) && allowed.some(a => a[i]));
 
     function routeStats(ci, r) {
       let prev = n + ci, day = crews[ci].startDay || 0, td = 0, km = 0;
@@ -691,7 +698,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
     }
     function greedy(rnd) {
       const routes = crews.map(() => []);
-      const order = sites.map((_, i) => i).filter(i => !taken.has(i)).sort((a, b) => sites[b].dias - sites[a].dias + (rnd() - 0.5) * 3);
+      const order = auto.slice().sort((a, b) => sites[b].dias - sites[a].dias + (rnd() - 0.5) * 3);
       for (const s of order) {
         let best = null;
         for (let ci = 0; ci < m; ci++) {
@@ -702,7 +709,6 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
             if (!best || e < best.e) best = { e, ci, pos };
           }
         }
-        if (!best) best = { ci: 0, pos: 0 };
         routes[best.ci].splice(best.pos, 0, s);
       }
       return routes;
@@ -745,7 +751,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
     // y, cada vez que termina una planta, toma el sitio pendiente más cercano a donde está (menos km, que también es
     // el menor traslado). La cuadrilla que se desocupa primero es la que escoge primero.
     function nearest() {
-      const routes = crews.map(() => []), left = new Set(sites.map((_, i) => i).filter(i => !taken.has(i)));
+      const routes = crews.map(() => []), left = new Set(auto);
       const pos = crews.map((c, ci) => pre[ci].length ? pre[ci][pre[ci].length - 1] : n + ci);
       const free = crews.map((c, ci) => routeStats(ci, []).end), done = crews.map(() => false);
       // nextBy: cómo se escoge el siguiente punto. 'km' menor distancia (= menor tiempo de traslado);
@@ -762,13 +768,6 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
         const s = closest(ci, x => allowed[ci][x]);
         if (s < 0) { done[ci] = true; continue; }
         routes[ci].push(s); left.delete(s); free[ci] += TD[pos[ci]][s] + sites[s].dias; pos[ci] = s;
-      }
-      // sitios que ninguna cuadrilla puede atender por sus zonas: van con la cuadrilla más cercana (fuera de regla)
-      while (left.size) {
-        let bc = -1, bs = -1;
-        for (let ci = 0; ci < m; ci++) { if (crews[ci].fixedOnly && crews.some(c => !c.fixedOnly)) continue; const s = closest(ci, () => true); if (s >= 0 && (bc < 0 || KM[pos[ci]][s] < KM[pos[bc]][bs])) { bc = ci; bs = s; } }
-        if (bc < 0) bc = 0, bs = [...left][0];
-        routes[bc].push(bs); left.delete(bs); pos[bc] = bs;
       }
       return { routes };
     }
@@ -799,14 +798,16 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
     });
     const used = out.filter(r => r.legs.length);
     const makespan = Math.max(0, ...out.map(r => r.end));
+    const done = new Set(full.flat());
     return {
       params: p, routes: out, routeIdx: full.map(r => r.map(i => sites[i].idx)), makespan, meetsTarget: makespan <= p.target,
       totalTravelDays: out.reduce((a, r) => a + r.travelDays, 0),
       totalKm: out.reduce((a, r) => a + r.km, 0),
-      installDays: sites.reduce((a, s) => a + s.dias, 0),
+      installDays: out.reduce((a, r) => a + r.installDays, 0),
       crewsUsed: used.length,
       crewDays: used.reduce((a, r) => a + r.end - r.startDay, 0),
       violations: out.reduce((a, r) => a + r.outside, 0),
+      noCrew: sites.filter((s, i) => !done.has(i)).map(s => s.idx), // con días, pero sin cuadrilla que las atienda
       unscheduled: sitesAll.filter(s => !(s.dias > 0))
     };
   }
@@ -867,7 +868,10 @@ if(P.crews.some(c=>c.kind)){ // v10: ids P1/E1 → C1..; la asignación manual s
   P.crews=legacyCrews(P.crews);store.set('eum-p4',P)}
 P.crews.forEach(c=>{c.fixed=c.fixed||[];c.fixedOnly=!!c.fixedOnly});P.objective=P.objective||'near';P.nextBy=P.nextBy||'km';
 if(!P.vNear){P.vNear=1;P.objective='near';store.set('eum-p4',P)} // 12 nov: las rutas se calculan por cercanía
-function saveP(){store.set('eum-p4',P)}
+let sinEspacio=false;
+function saveP(){const ok=store.set('eum-p4',P);
+  if(!ok&&!sinEspacio)setTimeout(()=>toast('El navegador ya no tiene espacio: tus cambios de Parámetros no se están guardando y se perderán al cerrar. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);
+  sinEspacio=!ok}
 P.cap=P.cap||{};
 // ---- plantas que requieren LOTO (bloqueo y etiquetado) ----
 // Por omisión todas las de zona R6 (FEMSA). P.loto guarda solo lo que se cambia a mano: {índice de planta: true/false}.
@@ -994,15 +998,73 @@ function useData(core,crews){
 function loadData(sc,draft){
   const s=sigP();if(s===sigSc(sc))return false;
   if(draft===undefined?!isSaved(s):draft)saveDraft();
-  useData(coreOfSc(sc),sc.cfg.crews);return true}
+  useData(coreOfSc(sc),sc.cfg.crews);P.src=sc.id;saveP();return true}
 function recoverDraft(){const b=BOR;if(!b)return;if(!isSaved(sigP()))saveDraft();else{BOR=null;store.set('eum-borrador',null)}
-  useData(b.core,b.crews);renderScen();toast('Recuperaste tus cambios sin simular. Ya puedes lanzar la simulación con ellos.','ok')}
+  useData(b.core,b.crews);delete P.src;saveP();renderScen();toast('Recuperaste tus cambios sin simular. Ya puedes lanzar la simulación con ellos.','ok')}
+// ---- revisión de parámetros ----
+const nPl=(n,s='planta')=>`${n} ${s}${n===1?'':'s'}`;
+// plantas fijas de las cuadrillas habilitadas: {clave de planta: {i, crew}}
+function fixedMap(core,crews){const m={};legacyCrews(crews).forEach((c,k)=>{if(c.enabled!==false)(c.fixed||[]).forEach(i=>{if(!(core.removed||[]).includes(i))m[plantKey(core,i)]={i,crew:c.name||'Cuadrilla '+(k+1)}})});return m}
+// fijas que estaban en otros datos (una simulación o los cambios sin simular) y que en Parámetros faltan o están en otra cuadrilla
+function lostFixed(core,crews){const now=fixedMap(P,P.crews),was=fixedMap(core,crews);
+  return Object.keys(was).filter(k=>!now[k]||nrmName(now[k].crew)!==nrmName(was[k].crew)).map(k=>{const i=was[k].i;
+    const s=i<NB?Object.assign({},BASE_SITES[i],(core.edits||{})[i]||{}):(core.added||[])[i-NB]||{ciudad:'?',planta:''};
+    return `${s.ciudad} · ${short(s.planta)} (${was[k].crew})`})}
+const lastRun=()=>runs.filter(x=>!x.manual).slice(-1)[0];
+// lo que se va a usar al presionar Simular, con lo que puede no salir como se espera
+function precheck(){
+  const built=buildCrews(cfgFromP()),geo=geoArr(),av=[],no=[];
+  const fixed=built.filter(c=>c.fixed.length),own={};fixed.forEach(c=>c.fixed.forEach(i=>own[i]=c));
+  const zero=fixed.flatMap(c=>c.fixed.filter(i=>SITES[i]&&!(eff(i)>0)));
+  if(zero.length)av.push(`Fijas que no se programan porque tienen 0 días o están quitadas: ${zero.map(i=>esc(plantLabel(i))).join(', ')}.`);
+  P.crews.forEach((c,k)=>{const f=(c.fixed||[]).filter(i=>eff(i)>0);if(c.enabled===false&&f.length)av.push(`${esc(c.name||'Cuadrilla '+(k+1))} está deshabilitada: sus fijas (${f.map(i=>esc(plantLabel(i))).join(', ')}) se reparten entre las demás cuadrillas.`)});
+  const part={};SITES.forEach((s,i)=>{if(eff(i)>0)(part[keyOf(i)]=part[keyOf(i)]||[]).push(i)});
+  Object.values(part).forEach(ids=>{const f=ids.filter(i=>own[i]);if(f.length&&f.length<ids.length)av.push(`${esc(SITES[ids[0]].ciudad)} tiene ${ids.length} plantas y solo ${f.length} ${f.length===1?'está fija':'están fijas'}. Se fija planta por planta: ${ids.filter(i=>!own[i]).map(i=>esc(short(SITES[i].planta))).join(', ')} se asigna${ids.length-f.length===1?'':'n'} en automático.`)});
+  const sin=SITES.map((s,i)=>i).filter(i=>eff(i)>0&&!own[i]&&!built.some(c=>!c.fixedOnly&&(!c.zones.length||c.zones.includes(geo[i]))));
+  if(sin.length)no.push(`${nPl(sin.length)} sin cuadrilla que ${sin.length===1?'la':'las'} pueda atender por zona o por "solo sus fijas"; no se ${sin.length===1?'programará':'programarán'}: ${sin.map(i=>esc(plantLabel(i))+(geo[i]?' ('+esc(geo[i])+')':'')).join(', ')}.`);
+  return {built,fixed,av,no}}
+function drawPrevio(){
+  const x=precheck(),el=$('#previo');
+  el.innerHTML=`<div class="revbox${x.no.length?' mal':x.av.length?' ojo':''}"><p><b>Con esto se va a simular:</b> ${nPl(x.built.length,'cuadrilla')} y ${nPl(SITES.filter((s,i)=>eff(i)>0).length)}. ${x.fixed.length?'Plantas fijas:':'<span class="av">Ninguna planta fija.</span>'}</p>
+    ${x.fixed.length?`<ul>${x.fixed.map(c=>`<li><b>${esc(c.name)}</b>${c.fixedOnly?' (solo sus fijas)':''}: ${c.fixed.map(i=>SITES[i]?esc(plantLabel(i)):'?').join(' → ')}</li>`).join('')}</ul>`:''}
+    ${x.no.length+x.av.length?`<ul>${x.no.map(m=>`<li><span class="no">Falta:</span> ${m}</li>`).join('')}${x.av.map(m=>`<li><span class="av">Ojo:</span> ${m}</li>`).join('')}</ul>`:''}</div>`}
+// motivo para preguntar antes de simular: los datos en pantalla no son los que la persona capturó al último
+function askFirst(){
+  const s=sigP(),name=x=>'<b>'+esc(x.name)+'</b>',src=scen.find(x=>x.id===P.src),de=src?` Los datos en pantalla vienen de ${name(src)}, que consultaste después.`:'';
+  if(BOR&&!BOR.visto&&sigOf(BOR.core,BOR.crews)!==s){const l=lostFixed(BOR.core,BOR.crews);
+    return {draft:true,txt:`Tienes cambios sin simular que <b>no</b> están en Parámetros en este momento.${de}${l.length?` Se quedarían fuera estas plantas fijas: ${l.map(esc).join(', ')}.`:''}`}}
+  const last=lastRun();
+  if(last&&P.src&&P.src!==last.id){const l=lostFixed(coreOfSc(last),last.cfg.crews);
+    if(l.length)return {last,txt:`${name(last)}, tu última simulación, tenía plantas fijas que ahora no están igual en Parámetros: ${l.map(esc).join(', ')}.${de}`}}
+  const eq=scen.slice().reverse().find(x=>!x.manual&&sigSc(x)===s);
+  if(eq)return {txt:`Los datos de Parámetros son idénticos a los de ${name(eq)}, así que el resultado será el mismo. Si querías cambiar algo, por ejemplo las plantas fijas, revisa que esté capturado arriba.`};
+  return null}
+// compara el resultado de un escenario con las reglas con las que se pidió (se llama dentro de withSc)
+function audit(sc,r){
+  const li=[],ok=m=>li.push([1,m]),no=m=>li.push([0,m]),av=m=>li.push([2,m]);const lbl=i=>SITES[i]?esc(plantLabel(i)):'?';
+  const cr=r.routes.map(rt=>({rt,ids:rt.legs.map(l=>l.site.idx),f:(rt.crew.fixed||[]).filter(i=>eff(i)>0)}));
+  if(!sc.manual){
+    const nf=cr.reduce((a,c)=>a+c.f.length,0),bad=cr.filter(c=>c.f.some((i,k)=>c.ids[k]!==i));
+    if(!nf)av('Se calculó <b>sin plantas fijas</b>.');
+    else if(bad.length)no(`Plantas fijas que no quedaron como se pidió: ${bad.map(c=>esc(c.rt.crew.name)+' ('+c.f.filter((i,k)=>c.ids[k]!==i).map(lbl).join(', ')+')').join('; ')}.`);
+    else ok(`${nf===1?'La planta fija quedó':`Las ${nf} plantas fijas quedaron`} con su cuadrilla y en su orden: ${cr.filter(c=>c.f.length).map(c=>`<b>${esc(c.rt.crew.name)}</b>: ${c.f.map(lbl).join(' → ')}`).join('; ')}.`);
+    const z0=cr.flatMap(c=>(c.rt.crew.fixed||[]).filter(i=>SITES[i]&&!(eff(i)>0)));if(z0.length)av(`Fijas sin programar por tener 0 días o estar quitadas: ${z0.map(lbl).join(', ')}.`);
+    const so=cr.filter(c=>c.rt.crew.fixedOnly);if(so.length){const b=so.filter(c=>c.ids.some(i=>!c.f.includes(i)));
+      b.length?no(`Tenían "solo sus fijas" y recibieron más plantas: ${b.map(c=>esc(c.rt.crew.name)+' ('+c.ids.filter(i=>!c.f.includes(i)).map(lbl).join(', ')+')').join('; ')}.`):ok(`${nPl(so.length,'cuadrilla')} con "solo sus fijas" sin plantas de más.`)}
+    const zo=cr.filter(c=>c.rt.crew.zones.length);if(zo.length){const out=c=>c.rt.legs.filter(l=>!c.f.includes(l.site.idx)&&!c.rt.crew.zones.includes(l.site.geo)).map(l=>l.site.idx),b=zo.filter(c=>out(c).length);
+      b.length?no(`Plantas asignadas fuera de la zona de la cuadrilla: ${b.map(c=>esc(c.rt.crew.name)+' ('+out(c).map(lbl).join(', ')+')').join('; ')}.`):ok(`${nPl(zo.length,'cuadrilla')} con zonas asignadas, sin plantas automáticas fuera de su zona.`)}
+    legacyCrews(sc.cfg.crews).forEach((c,k)=>{const f=(c.fixed||[]).filter(i=>eff(i)>0);if(c.enabled===false&&f.length)av(`${esc(c.name||'Cuadrilla '+(k+1))} estaba deshabilitada: sus fijas (${f.map(lbl).join(', ')}) se repartieron entre las demás.`)})}
+  r.noCrew.length?no(`${nPl(r.noCrew.length)} sin programar${sc.manual?'':' porque ninguna cuadrilla podía atenderlas sin romper las reglas'}: ${r.noCrew.map(lbl).join(', ')}. El día de término no las incluye.`):ok('Todas las plantas con días están programadas.');
+  return li}
+function auditBox(sc,r){const li=audit(sc,r),bad=li.some(x=>!x[0]),av=li.some(x=>x[0]===2);
+  return `<div class="revbox${bad?' mal':av?' ojo':''}"><p><b>Revisión de parámetros:</b> ${bad?'<span class="no">hay reglas que no se cumplieron.</span> Corrige Parámetros y vuelve a simular.':'la simulación respeta lo que pediste.'}</p><ul>${li.map(([k,m])=>`<li><span class="${k===1?'':k?'av':'no'}">${k===1?'✓':k?'Ojo:':'✕'}</span> ${m}</li>`).join('')}</ul></div>`}
 function drawOrigen(){
+  drawPrevio();$('#confirma').innerHTML='';
   const el=$('#origen'),sc=scen.find(s=>s.id===cur);if(!sc)return;const s=sigP(),same=s===sigSc(sc),n='<b>'+esc(sc.name)+'</b>';
   if(BOR&&isSaved(sigOf(BOR.core,BOR.crews))){BOR=null;store.set('eum-borrador',null)}
   const bor=BOR&&sigOf(BOR.core,BOR.crews)!==s;
-  el.className='origen'+(same?'':' mod');
-  el.innerHTML=`<p>${same?`Estás viendo ${n}. Parámetros y Cuadrillas muestran los datos con los que se calculó.`:`Los datos de Parámetros son distintos a los de ${n}. Su resultado no cambia; para usar los datos nuevos, lanza otra simulación.`}${sc.snapOld?' <span class="cnote">Esta simulación se guardó antes de que se conservaran todos los datos: su calendario, costos y marcas LOTO se tomaron de los parámetros que había al actualizar.</span>':''}</p>
+  el.className='origen'+(same&&!bor?'':' mod');
+  el.innerHTML=`<p>${same?`Estás viendo ${n}. Parámetros y Cuadrillas muestran los datos con los que se calculó.`:`Los datos de Parámetros son distintos a los de ${n}. Su resultado no cambia; para usar los datos nuevos, lanza otra simulación.`}${bor?' <b>Tus cambios sin simular no están en Parámetros en este momento.</b> Recupéralos antes de simular.':''}${sc.snapOld?' <span class="cnote">Esta simulación se guardó antes de que se conservaran todos los datos: su calendario, costos y marcas LOTO se tomaron de los parámetros que había al actualizar.</span>':''}</p>
     ${!same||bor?`<div class="actions">${same?'':`<button type="button" class="btn sec sm" id="or-back">Volver a los datos de ${esc(sc.short||sc.name)}</button>`}${bor?`<button type="button" class="btn sec sm" id="or-draft">Recuperar mis cambios sin simular (${esc(new Date(BOR.fecha).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))})</button>`:''}</div>`:''}`;
   const b=$('#or-back'),d=$('#or-draft');if(b)b.onclick=()=>select(sc.id);if(d)d.onclick=recoverDraft}
 let cur=store.get('eum-cur','A');
@@ -1186,7 +1248,7 @@ function drawCompare(){
   const t=$('#cmp');
   let h='<thead><tr><th>Escenario</th><th>Cuadrillas</th><th>Asignación</th><th class="n">Término (día)</th><th class="n">Holgura vs meta</th><th>Fecha fin</th><th class="n">Días-cuadrilla</th><th class="n">Días traslado</th><th class="n">Km estimados</th><th class="n">Ocupación</th><th class="n">Proyectado plantas programadas</th><th>Meta</th></tr></thead><tbody>';
   scen.forEach(sc=>withSc(sc,()=>{const r=res(sc);const occ=Math.round(100*r.installDays/(r.crewDays||1));const slack=sc.params.target-r.makespan;
-    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b></td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
+    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b></td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.noCrew.length?`<span class="pill bad">Incompleta: ${r.noCrew.length} sin programar</span>`:r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
   t.innerHTML=h+'</tbody>';
   t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>select(tr.dataset.id));
   const tb=$('#tabs');tb.innerHTML='';
@@ -1275,7 +1337,7 @@ function reportBody(sc,r){
   const pl=r.routes.reduce((a,x)=>a+x.legs.length,0),inst=r.routes.reduce((a,x)=>a+x.installDays,0);
   const row=$(`#cmp tbody tr[data-id="${sc.id}"]`);
   const rows=costRows(r),capd=rows.filter(x=>x.c);
-  let h=`<header class="rephead"><div><div class="eyebrow">Biométricos EUM · Reporte de escenario · ${today}</div><h1>${esc(sc.name)}</h1><p class="lede">${pl} plantas programadas (${inst} días de trabajo). Día 1 del proyecto: ${dayDate(1)}. Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.</p></div><div class="kpis">${$('#kpis').innerHTML}</div>${lotoReportBox(r)}</header>`;
+  let h=`<header class="rephead"><div><div class="eyebrow">Biométricos EUM · Reporte de escenario · ${today}</div><h1>${esc(sc.name)}</h1><p class="lede">${pl} plantas programadas (${inst} días de trabajo). Día 1 del proyecto: ${dayDate(1)}. Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.</p></div><div class="kpis">${$('#kpis').innerHTML}</div>${lotoReportBox(r)}${withSc(sc,()=>auditBox(sc,r))}</header>`;
   h+=`<section class="repsec"><div class="sechead"><h2>1 · Comparativo del escenario</h2></div><div class="tblwrap"><table>${$('#cmp thead').outerHTML}<tbody>${row?row.outerHTML.replace(' class="on"',''):''}</tbody></table></div><p class="scdesc">${$('#scdesc').innerHTML}</p></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>2 · Mapa de rutas</h2><p>Cada color es una cuadrilla. El número en cada punto es el orden de visita.</p></div><div class="grid repgrid"><div style="min-width:0"><div class="mapbox">${cloneSvg($('#map'),'rp-')}</div><div class="legend">${$('#legend').innerHTML}</div></div><div class="repcrews">${$('#crews').innerHTML}</div></div></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>3 · Gantt por cuadrilla</h2><p>${$('#ganttsub').innerHTML}</p></div><div class="ganttbox">${cloneSvg($('#gantt'),'rp-')}</div><div class="gnote">${document.querySelector('#v-escenarios .gnote').innerHTML}</div></section>`;
@@ -1300,7 +1362,7 @@ function select(id){cur=id;store.set('eum-cur',id);focus=null;const sc=scen.find
 function renderScen(){
   let sc=scen.find(s=>s.id===cur);if(!sc){sc=scen[0];cur=sc.id}
   const r=res(sc);
-  drawCompare();withSc(sc,()=>{drawHeader(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'));drawCosts(sc,r);drawAssume()});drawOrigen();
+  drawCompare();withSc(sc,()=>{drawHeader(sc,r);$('#revision').innerHTML=auditBox(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'));drawCosts(sc,r);drawAssume()});drawOrigen();
 }
 
 // ================= PARÁMETROS =================
@@ -1667,6 +1729,16 @@ for(const id in RULES)$('#'+id).addEventListener('change',e=>{const k=RULES[id];
 function changed(cal){ensureUids();saveP();rebuildSites();pruneManual();drawCrewEditor();drawZones();drawPlants();fillNewPlantForm();renderManual();renderScen()}
 
 $('#run').onclick=()=>{
+  const q=askFirst();if(!q)return simular();
+  const el=$('#confirma');
+  el.innerHTML=`<div class="revbox ojo"><p><b>Antes de simular, revisa esto.</b> ${q.txt}</p><div class="actions">${q.draft?'<button type="button" class="btn" id="cf-draft">Recuperar mis cambios</button>':q.last?`<button type="button" class="btn" id="cf-last">Volver a los datos de ${esc(q.last.short||q.last.name)}</button>`:''}<button type="button" class="btn sec" id="cf-go">Simular con lo que está en pantalla</button><button type="button" class="btn sec" id="cf-no">Cancelar</button></div></div>`;
+  if(q.draft)$('#cf-draft').onclick=recoverDraft;
+  if(q.last)$('#cf-last').onclick=()=>select(q.last.id);
+  $('#cf-no').onclick=()=>{el.innerHTML=''};
+  $('#cf-go').onclick=()=>{el.innerHTML='';if(q.draft){BOR.visto=true;store.set('eum-borrador',BOR)}simular()};
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+};
+function simular(){
   const cfg=cfgFromP(),params=paramsFromP(),days=effDays(),geo=geoArr(),snap=coreOf(P);
   if(!cfg.crews.some(c=>c.enabled)){$('#status').textContent='Habilita al menos una cuadrilla.';return}
   $('#run').disabled=true;$('#status').textContent='Calculando rutas…';
@@ -1679,12 +1751,12 @@ $('#run').onclick=()=>{
     const crewTxt=built.map(c=>`${c.name} (base ${city(c.base)})${c.zones.length?': '+c.zones.join(', '):''}${c.fixed.length?', fijas: '+c.fixed.map(i=>SITES[i]?SITES[i].ciudad:'?').join(' → ')+(c.fixedOnly?' (solo esas)':''):''}${c.startDay?', inicia '+fdate(c.start):''}`).join('; ');
     const sc={id:'S'+n,short:'Sim '+n,name:'Simulación '+n,cfg,params,days,geo,snap,routeIdx:r.routeIdx,
       desc:`${crewSummary({cfg})}. ${crewTxt}. Criterio: ${params.objective==='km'?'distancia (menos km cumpliendo la meta)':params.objective==='near'?'cercanía (desde su punto de partida, cada cuadrilla escoge el siguiente sitio '+NEXT_TXT[params.nextBy||'km']+')':'tiempo (terminar lo antes posible)'}. Traslado: factor ${params.circuity}, ${params.sameDayKm} km sin día de traslado, ${params.kmPerDay} km/día${params.flyOverKm?', avión arriba de '+fmt(params.flyOverKm)+' km':''}${ch?'; '+ch+(ch===1?' planta con días modificados':' plantas con días modificados'):''}${chg?'; '+chg+(chg===1?' planta en zona distinta a la original':' plantas en zona distinta a la original'):''}${nadd?'; '+nadd+' planta(s) nueva(s)':''}${nrem?'; '+nrem+' planta(s) quitada(s)':''}.`};
-    if(r.violations)sc.desc+=` Atención: ${r.violations} plantas no tenían cuadrilla que pudiera atenderlas (por zona) y se asignaron fuera de regla. Revisa que todas las zonas con plantas tengan cuadrilla.`;
     addRun(sc,r);
     $('#run').disabled=false;$('#status').textContent=`Listo en ${Math.round(performance.now()-t0)} ms: la simulación termina el día ${r.makespan}.`;
+    P.src=sc.id;saveP();
     select(sc.id);go('escenarios');
   },30);
-};
+}
 $('#bk-save').onclick=async()=>{const b=backupData();const n=(b.datos['eum-runs']||[]).length;
   if(await saveFile(new Blob([JSON.stringify(b)],{type:'application/json'}),'respaldo-simulador-eum-'+new Date().toISOString().slice(0,10)+'.json'))toast(`Respaldo descargado: parámetros, plantas, zonas, cuadrillas, capturas y ${n} simulaci${n===1?'ón':'ones'}.`,'ok')};
 $('#bk-save2').onclick=()=>$('#bk-save').click();
