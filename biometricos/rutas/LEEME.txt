@@ -47,6 +47,17 @@ PESTAÑAS
 - Nombre de cada simulación (24 dic): al simular, guardar un orden como simulación nueva o guardar una asignación manual se
   pide el nombre, con el número consecutivo como sugerencia. Se cambia después con el lápiz del comparativo o "Cambiar
   nombre". El número se conserva como referencia y no se aceptan nombres repetidos. Los escenarios base no se renombran.
+- Simulaciones compartidas (25 dic), solo al abrir el simulador desde el menú del Embudo:
+    Nuevas           cada simulación o asignación manual que guardas se sube sola y aparece en los demás equipos (al abrir
+                     Rutas, cada minuto o con "Actualizar"). El comparativo dice quién la hizo, en qué equipo y cuándo.
+    Las de antes     quedan marcadas "Solo en este equipo" hasta que presiones "Compartir".
+    Mismo número     si dos equipos usaron el mismo, lo conserva la que se subió primero; la otra toma el siguiente libre.
+    Cambios          nombre, orden guardado y eliminar aplican para todos y se anotan en el Log de cambios. "Borrar mis
+                     simulaciones" solo quita las hechas en este equipo.
+    Quién puede      ver, cualquiera; subir, los equipos que tienen la clave de GitHub. Sin clave o sin internet quedan "Por subir".
+    No se comparten  fichas de cuadrilla (personas, teléfonos, NSS, vehículos, kit), montos capturados, cambios sin simular
+                     ni la asignación manual sin guardar. El repositorio es público: rutas, plantas y costos sí se pueden ver.
+    Archivo suelto   abierto desde el ZIP, todo se queda en ese navegador, como antes.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.

@@ -7,7 +7,7 @@ Página web que muestra el estatus de los proyectos de la compañía en forma de
 - `parametros.json`: etapas (en orden) y coordinadores. Se edita desde la página con el botón ⚙ Parámetros.
 - `log/AAAA-MM.json`: log de cambios de cada mes (quién, equipo, sección, qué cambió y cuándo). La página lo escribe sola en cada guardado y se consulta en **Parámetros › Log de cambios**; el código está en `log-cambios.js`.
 - `index.html`, `styles.css`: la página y su diseño.
-- `biometricos/`: proyecto de instalaciones biométricas EUM (mapa de plantas, rutas de instalación, modelo y Excel). Se abre desde la opción **Biométricos** del menú lateral; sus pantallas salen del arreglo `BIOMETRICOS` de `index.html`.
+- `biometricos/`: proyecto de instalaciones biométricas EUM (mapa de plantas, rutas de instalación, modelo y Excel). Se abre desde la opción **Biométricos** del menú lateral; sus pantallas salen del arreglo `BIOMETRICOS` de `index.html`. Las simulaciones de Rutas se comparten entre equipos en `biometricos/rutas/simulaciones.json`, que escribe la página sola (sin fichas de personal).
 - `lib/xlsx.full.min.js`: librería (SheetJS) para leer archivos de Excel.
 
 ## Actualizar proyectos (desde la página)
