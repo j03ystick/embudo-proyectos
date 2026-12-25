@@ -1065,12 +1065,21 @@ async function cambiarRepo(tok,mensaje,armar){const blobs={};
     const u=await gh(tok,`/git/refs/heads/${RAMA}`,{method:"PATCH",body:{sha:(await n.json()).sha}});
     if(u.ok)return;if(u.status!==422)throw new Error("no se pudo guardar ("+u.status+")")}
   throw new Error("otra persona estaba guardando al mismo tiempo; intenta de nuevo")}
+// Log de cambios del embudo (Parámetros › Log de cambios): quién, desde qué equipo y qué reporte se guardó
+async function pedirQuienLog(){const e=embudo();if(!e||e.quienSoy())return;if(!await e.pedirQuien())throw new Error("falta decir quién usa este equipo")}
+function anotarEnLog(accion,r,cambios){const ev={seccion:"Avance diario",accion,donde:r.folio||r.nombre||"",nombre:r.folio?r.nombre||"":"",cambios};
+  try{const e=embudo();if(e){e.registrarCambios([ev]);return}
+    // abierto fuera del embudo: queda anotado en este navegador y el embudo lo sube la próxima vez que se abra
+    let q=null;try{q=JSON.parse(lsGet("embudo_quien"))}catch(x){}let l=[];try{l=JSON.parse(lsGet("embudo_log_pendiente"))||[]}catch(x){}
+    l.push({id:uid(),ts:new Date().toISOString(),quien:(q&&q.nombre)||"Sin identificar",equipo:(q&&q.equipo)||"Sin identificar",...ev,cambios:cambios.map(c=>({campo:c.campo,antes:c.antes||"",despues:c.despues||""}))});
+    lsSet("embudo_log_pendiente",JSON.stringify(l))}catch(x){}}
+const resumenRep=r=>`${fmt(r.fecha)} · ${(r.tareas||[]).length} actividad(es) · ${(r.fotos||[]).length} foto(s)`;
 const SIN_LOCAL=["data","compartido","pendiente","subido","subidoEn"];
 // Sube (o actualiza) un reporte con sus fotos
-async function subirReporte(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;let limpio;
+async function subirReporte(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;let limpio,previo=null;await pedirQuienLog();
   await cambiarRepo(tok,`Reporte de avance ${r.folio} ${r.fecha} desde la página`,async()=>{
     const lista=await leerDelRepo(tok,archivo,[]),ind=await leerDelRepo(tok,"reportes/indice.json",{});
-    const prev=lista.find(x=>x.id===r.id),antes=new Set(((prev&&prev.fotos)||[]).map(f=>f.ruta));const fotos={};
+    const prev=lista.find(x=>x.id===r.id);previo=prev||null;const antes=new Set(((prev&&prev.fotos)||[]).map(f=>f.ruta));const fotos={};
     limpio={...r};for(const x of SIN_LOCAL)delete limpio[x];
     limpio.fotos=(r.fotos||[]).map(f=>{const ruta=f.ruta||`reportes/fotos/${k}/${fk(r.id)}-${fk(f.id)}.jpg`;
       if(!antes.has(ruta)){if(!f.data)throw new Error("falta una foto en este equipo");fotos[ruta]=f.data.split(",")[1]}
@@ -1082,9 +1091,10 @@ async function subirReporte(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.js
     return {archivos:{[archivo]:JSON.stringify(nueva,null,1),"reportes/indice.json":JSON.stringify(ind,null,1)},fotos,borrar}});
   // en este equipo queda marcado como subido (con las rutas de sus fotos)
   const loc={...r,fotos:(r.fotos||[]).map((f,i)=>({...f,ruta:limpio.fotos[i].ruta})),subido:r.ts,subidoEn:new Date().toISOString()};
-  for(const x of ["compartido","pendiente"])delete loc[x];await put("reportes",loc)}
+  for(const x of ["compartido","pendiente"])delete loc[x];
+  anotarEnLog(previo?"Editó":"Agregó",r,[{campo:"Reporte del día",antes:previo?resumenRep(previo):"",despues:resumenRep(r)}]);await put("reportes",loc)}
 // Quita un reporte (y sus fotos) del repositorio
-async function borrarCompartido(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;
+async function borrarCompartido(r,tok){const k=fk(r.folio),archivo=`reportes/${k}.json`;await pedirQuienLog();
   await cambiarRepo(tok,`Eliminar reporte de avance ${r.folio} ${r.fecha} desde la página`,async()=>{
     const lista=await leerDelRepo(tok,archivo,[]),ind=await leerDelRepo(tok,"reportes/indice.json",{});
     const prev=lista.find(x=>x.id===r.id);if(!prev)return {};
@@ -1093,7 +1103,8 @@ async function borrarCompartido(r,tok){const k=fk(r.folio),archivo=`reportes/${k
     if(nueva.length){archivos[archivo]=JSON.stringify(nueva,null,1);ind[k]={folio:r.folio,n:nueva.length,ultimo:nueva[nueva.length-1].fecha}}
     else{borrar.push(archivo);delete ind[k]}
     archivos["reportes/indice.json"]=JSON.stringify(ind,null,1);
-    return {archivos,borrar}})}
+    return {archivos,borrar}});
+  anotarEnLog("Eliminó",r,[{campo:"Reporte del día",antes:resumenRep(r),despues:"Eliminado"}])}
 // Para el PDF: las fotos compartidas se descargan para meterlas al documento
 const aDatos=url=>fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}));
 async function conDatos(reps){return Promise.all(reps.map(async r=>({...r,fotos:(await Promise.all((r.fotos||[]).map(async f=>{if(f.data)return f;try{return {...f,data:await aDatos(f.ruta)}}catch(e){return null}}))).filter(Boolean)})))}
