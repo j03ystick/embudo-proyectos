@@ -44,6 +44,9 @@ PESTAÑAS
   ciudad, duración y fechas de inicio y fin; el camión marca los traslados y la bandera, el fin de cada cuadrilla. Líneas de
   meta y de hoy. Al pasar el mouse se resaltan sus fechas en el calendario. "Ver por días" muestra todo el detalle y se
   desplaza (la columna de cuadrillas queda fija); "Ver todo" ajusta el proyecto a la pantalla. El reporte usa la vista por días.
+- Nombre de cada simulación (24 dic): al simular, guardar un orden como simulación nueva o guardar una asignación manual se
+  pide el nombre, con el número consecutivo como sugerencia. Se cambia después con el lápiz del comparativo o "Cambiar
+  nombre". El número se conserva como referencia y no se aceptan nombres repetidos. Los escenarios base no se renombran.
 - Respaldo: en Escenarios (y también en Parámetros), "Descargar respaldo" guarda en un archivo .json todo lo del simulador
   (parámetros, plantas, zonas, cuadrillas con sus fichas y catálogos, montos capturados, simulaciones, escenarios ocultos y
   asignación manual). "Cargar respaldo" lo restaura tal cual y reemplaza lo que haya en ese navegador.

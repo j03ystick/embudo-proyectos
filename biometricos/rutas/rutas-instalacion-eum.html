@@ -37,6 +37,7 @@ header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content
 .sechead p{margin:0;color:var(--muted);font-size:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tab{font:600 15px var(--display);letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer}
+.tab{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 .tblwrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line)}
@@ -229,6 +230,10 @@ dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:
 .repficha{border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:6px;padding:12px 14px;display:grid;gap:10px;break-inside:avoid}.repficha h3{margin:0;font:600 20px var(--display);display:flex;gap:8px;align-items:center}.repficha h3 .sw{width:12px;height:12px;border-radius:2px}.repficha h3 small{font:13px var(--body);color:var(--muted)}
 .repficha p.cnote{margin:0 0 8px}
 .cname{display:flex;align-items:center;gap:6px}.cname input{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:190px;max-width:100%}
+.cnum{display:block;font-size:12px;color:var(--muted);font-weight:500}.ren{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:2px 5px;margin-left:4px;vertical-align:-2px}.ren:hover{color:var(--ink)}#rep .ren{display:none}
+#dlg-nombre{border:1px solid var(--line);border-top:5px solid var(--c1);border-radius:8px;background:var(--paper);color:var(--ink);padding:20px 22px;width:min(460px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(0,0,0,.35)}#dlg-nombre::backdrop{background:rgba(10,16,22,.55)}
+#dlg-nombre form{display:grid;gap:12px}#dlg-nombre p{margin:0;font-size:14px;color:var(--muted)}#dlg-nombre label{font-weight:600;font-size:14px;display:grid;gap:6px}#dlg-nombre input{font:500 17px var(--body);padding:10px 12px;width:100%;border:1px solid var(--muted);border-radius:4px;background:var(--bg);color:var(--ink)}#dlg-nombre .err{color:var(--bad);font-weight:600}#dlg-nombre .actions{margin-top:4px}
+@media (prefers-reduced-motion:no-preference){#dlg-nombre[open]{animation:dlgin .2s cubic-bezier(.2,.8,.25,1)}@keyframes dlgin{from{opacity:0;transform:translateY(10px)}}}
 .btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(560px,calc(100vw - 32px));padding:12px 16px;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.2);display:flex;gap:10px;align-items:start}
 #toast.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
@@ -410,7 +415,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div class="tblwrap" style="margin-top:10px"><table id="cmp"></table></div>
   <p class="scdesc" id="scdesc"></p>
   <div id="revision"></div>
-  <div class="actions" style="margin-top:10px"><button type="button" class="btn sm" id="to-report">Generar reporte</button><button type="button" class="btn sec sm" id="to-manual">Editar este escenario a mano</button><button type="button" class="btn sec sm" id="del-sc">Eliminar escenario</button><button type="button" class="btn sec sm" id="clear">Borrar mis simulaciones</button><button type="button" class="btn sec sm" id="restore-sc" hidden>Restaurar escenarios base</button><button type="button" class="btn sec sm" id="bk-save2">Descargar respaldo</button><label class="btn sec sm" for="bk-file" style="cursor:pointer">Cargar respaldo</label></div>
+  <div class="actions" style="margin-top:10px"><button type="button" class="btn sm" id="to-report">Generar reporte</button><button type="button" class="btn sec sm" id="to-manual">Editar este escenario a mano</button><button type="button" class="btn sec sm" id="ren-sc">Cambiar nombre</button><button type="button" class="btn sec sm" id="del-sc">Eliminar escenario</button><button type="button" class="btn sec sm" id="clear">Borrar mis simulaciones</button><button type="button" class="btn sec sm" id="restore-sc" hidden>Restaurar escenarios base</button><button type="button" class="btn sec sm" id="bk-save2">Descargar respaldo</button><label class="btn sec sm" for="bk-file" style="cursor:pointer">Cargar respaldo</label></div>
 </section>
 <section>
   <div class="sechead"><h2>Mapa de rutas</h2><p>Cada color es una cuadrilla. El número en cada punto es el orden de visita.</p></div>
@@ -583,6 +588,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div id="rep"></div>
 </div>
 </div>
+<dialog id="dlg-nombre" aria-labelledby="dn-tit"><form method="dialog"><h2 id="dn-tit"></h2><p id="dn-txt"></p><label>Nombre<input type="text" id="dn-inp" maxlength="60" autocomplete="off" aria-describedby="dn-err"></label><p class="err" id="dn-err" role="alert" hidden></p><div class="actions"><button type="submit" class="btn" id="dn-ok"></button><button type="button" class="btn sec" id="dn-no">Cancelar</button></div></form></dialog>
 <div id="tip" hidden></div>
 <div id="toast" hidden></div>
 
@@ -1085,7 +1091,7 @@ function drawOrigen(){
   const bor=BOR&&sigOf(BOR.core,BOR.crews)!==s;
   el.className='origen'+(same&&!bor?'':' mod');
   el.innerHTML=`<p>${same?`Estás viendo ${n}. Parámetros y Cuadrillas muestran los datos con los que se calculó.`:`Los datos de Parámetros son distintos a los de ${n}. Su resultado no cambia; para usar los datos nuevos, lanza otra simulación.`}${bor?' <b>Tus cambios sin simular no están en Parámetros en este momento.</b> Recupéralos antes de simular.':''}${sc.snapOld?' <span class="cnote">Esta simulación se guardó antes de que se conservaran todos los datos: su calendario, costos y marcas LOTO se tomaron de los parámetros que había al actualizar.</span>':''}</p>
-    ${!same||bor?`<div class="actions">${same?'':`<button type="button" class="btn sec sm" id="or-back">Volver a los datos de ${esc(sc.short||sc.name)}</button>`}${bor?`<button type="button" class="btn sec sm" id="or-draft">Recuperar mis cambios sin simular (${esc(new Date(BOR.fecha).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))})</button>`:''}</div>`:''}`;
+    ${!same||bor?`<div class="actions">${same?'':`<button type="button" class="btn sec sm" id="or-back">Volver a los datos de ${esc(corto(sc))}</button>`}${bor?`<button type="button" class="btn sec sm" id="or-draft">Recuperar mis cambios sin simular (${esc(new Date(BOR.fecha).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))})</button>`:''}</div>`:''}`;
   const b=$('#or-back'),d=$('#or-draft');if(b)b.onclick=()=>select(sc.id);if(d)d.onclick=recoverDraft}
 let cur=store.get('eum-cur','A');
 let focus=null;
@@ -1113,7 +1119,7 @@ function drawOrden(sc,r){
     return}
   const a=r.antes,ch=(x,y,u='')=>x===y?`${fmt(y)}${u} (igual)`:`${fmt(x)} → <b>${fmt(y)}${u}</b>`;
   el.innerHTML=`<div class="revbox ojo"><p><b>Cambiaste el orden y todavía no lo guardas.</b> Término: día ${ch(a.makespan,r.makespan)} · Traslado: ${ch(a.totalTravelDays,r.totalTravelDays,' d')} · Km: ${ch(a.totalKm,r.totalKm)}.</p>
-    <div class="actions">${own?`<button type="button" class="btn sm" id="od-save">Guardar en ${esc(sc.short||sc.name)}</button>`:''}<button type="button" class="btn ${own?'sec ':''}sm" id="od-new">Guardar como simulación nueva</button><button type="button" class="btn sec sm" id="od-undo">Deshacer último movimiento</button><button type="button" class="btn sec sm" id="od-drop">Descartar cambios</button></div></div>`;
+    <div class="actions">${own?`<button type="button" class="btn sm" id="od-save">Guardar en ${esc(corto(sc))}</button>`:''}<button type="button" class="btn ${own?'sec ':''}sm" id="od-new">Guardar como simulación nueva</button><button type="button" class="btn sec sm" id="od-undo">Deshacer último movimiento</button><button type="button" class="btn sec sm" id="od-drop">Descartar cambios</button></div></div>`;
   $('#od-undo').onclick=()=>{const h=o.hist.slice(),prev=h.pop();if(h.length)ORDEN[sc.id]={routes:prev,hist:h};else delete ORDEN[sc.id];aplicaOrden(sc)};
   $('#od-drop').onclick=()=>{delete ORDEN[sc.id];aplicaOrden(sc);toast('Se descartaron los movimientos.')};
   if(own)$('#od-save').onclick=()=>{
@@ -1121,13 +1127,36 @@ function drawOrden(sc,r){
     if(JSON.stringify(sc.routeOrig)===JSON.stringify(sc.routeIdx)){delete sc.routeOrig;delete sc.reord}
     const ok=store.set('eum-runs',runs);aplicaOrden(sc);
     toast(ok?`Orden guardado en ${esc(sc.name)}.`:'El navegador ya no tiene espacio y el orden no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')};
-  $('#od-new').onclick=()=>{
-    const pre=sc.manual?'M':'S',n=nextId(pre),orig=a.routeIdx;
-    const out=withSc(sc,()=>({id:pre+n,short:(sc.manual?'Manual ':'Sim ')+n,name:(sc.manual?'Manual ':'Simulación ')+n,cfg:copy(sc.cfg),params:own?copy(sc.params):paramsFromP(),days:effDays(),geo:geoArr(),snap:coreOf(P),
-      routeIdx:o.routes,routeOrig:sc.routeOrig||orig,reord:true,desc:`Parte de ${sc.name} con el orden ajustado a mano en el Gantt. ${own?sc.desc||'':(sc.desc||'').split('. ')[0]+'.'}`}));
+  $('#od-new').onclick=()=>{const pre=sc.manual?'M':'S',id=pre+nextId(pre);pideNombre({id,titulo:'Nombre de la simulación',texto:`Se guarda como simulación nueva a partir de ${sc.name}. Escribe un nombre o deja el sugerido.`,boton:'Guardar'},v=>{
+    const orig=a.routeIdx;
+    const out=withSc(sc,()=>nombra({id,cfg:copy(sc.cfg),params:own?copy(sc.params):paramsFromP(),days:effDays(),geo:geoArr(),snap:coreOf(P),
+      routeIdx:o.routes,routeOrig:sc.routeOrig||orig,reord:true,desc:`Parte de ${sc.name} con el orden ajustado a mano en el Gantt. ${own?sc.desc||'':(sc.desc||'').split('. ')[0]+'.'}`},v));
     if(sc.manual)out.manual=true;
-    delete ORDEN[sc.id];delete results[sc.id];saveOrden();addRun(out);select(out.id);renderManual();toast(`Guardado como ${out.name}. ${esc(sc.name)} conserva su orden.`,'ok')}}
+    delete ORDEN[sc.id];delete results[sc.id];saveOrden();addRun(out);select(out.id);renderManual();toast(`Guardado como ${esc(out.name)}. ${esc(sc.name)} conserva su orden.`,'ok')})}}
 function addRun(sc,r){runs.push(sc);if(!store.set('eum-runs',runs))setTimeout(()=>toast('El navegador ya no tiene espacio y esta simulación no quedó guardada. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);scen=scenList();if(r)results[sc.id]=r}
+// ---- nombre de cada simulación ----
+// El id (S21, M3) no cambia. Sin nombre propio se llama «Simulación 21»; con nombre propio, el número queda como referencia.
+const numDe=id=>(id[0]==='M'?'Manual ':'Sim ')+id.slice(1),sugerido=id=>(id[0]==='M'?'Manual ':'Simulación ')+id.slice(1);
+const conNombre=sc=>!PRESETS.includes(sc)&&sc.name!==sugerido(sc.id);
+function nombra(sc,v){const s=sugerido(sc.id);v=(v||'').replace(/\s+/g,' ').trim();if(!v||[s,numDe(sc.id)].some(x=>nrmName(x)===nrmName(v))){sc.name=s;sc.short=numDe(sc.id)}else sc.name=sc.short=v;return sc}
+const corto=sc=>{const n=sc.short||sc.name;return n.length>30?n.slice(0,29).trimEnd()+'…':n};
+function errNombre(v,id){const n=nrmName(v);if(!n||[sugerido(id),numDe(id)].some(x=>nrmName(x)===n))return '';
+  if(/^(simulacion|sim|manual) ?\d+$/.test(n))return 'Ese nombre con número se reserva para otra simulación. Escribe uno distinto.';
+  const o=scen.find(x=>x.id!==id&&[x.name,x.short].some(y=>nrmName(y)===n));return o?'Ya hay otro escenario con ese nombre. Escribe uno distinto para identificarlos.':''}
+// pide el nombre; al aceptar llama a fn(nombre). Vacío = nombre sugerido. Cancelar o Esc no hacen nada
+function pideNombre({id,valor,titulo,texto,boton},fn){
+  const d=$('#dlg-nombre'),inp=$('#dn-inp'),er=$('#dn-err');
+  $('#dn-tit').textContent=titulo;$('#dn-txt').textContent=texto;$('#dn-ok').textContent=boton;
+  inp.value=valor||sugerido(id);inp.placeholder=sugerido(id);
+  const val=()=>{const m=errNombre(inp.value,id);er.textContent=m;er.hidden=!m;inp.setAttribute('aria-invalid',!!m);return !m};val();
+  inp.oninput=val;$('#dn-no').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();if(!val()){inp.focus();return}d.close();fn(inp.value)};
+  d.showModal();inp.focus();inp.select()}
+function renombra(sc){if(!sc||PRESETS.includes(sc))return;
+  pideNombre({id:sc.id,valor:sc.name,titulo:'Cambiar nombre',texto:`${numDe(sc.id)}. Solo cambia el nombre; sus datos y resultados quedan igual. Si lo dejas vacío, vuelve a llamarse ${sugerido(sc.id)}.`,boton:'Guardar nombre'},v=>{
+    nombra(sc,v);const ok=store.set('eum-runs',runs);renderScen();renderManual();syncDelBtns();
+    toast(ok?`Ahora se llama «${esc(sc.name)}».`:'El navegador ya no tiene espacio y el nombre no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')})}
+$('#ren-sc').onclick=()=>renombra(scen.find(s=>s.id===cur));
 function nextId(prefix){const ns=runs.filter(x=>x.id[0]===prefix).map(x=>+x.id.slice(1));return ns.length?Math.max(...ns)+1:1}
 
 // ---- guardar archivos: en claude.ai usa la capacidad downloads; en el archivo local, un enlace normal ----
@@ -1429,11 +1458,12 @@ function drawCompare(){
   const t=$('#cmp');
   let h='<thead><tr><th>Escenario</th><th>Cuadrillas</th><th>Asignación</th><th class="n">Término (día)</th><th class="n">Holgura vs meta</th><th>Fecha fin</th><th class="n">Días-cuadrilla</th><th class="n">Días traslado</th><th class="n">Km estimados</th><th class="n">Ocupación</th><th class="n">Proyectado plantas programadas</th><th>Meta</th></tr></thead><tbody>';
   scen.forEach(sc=>withSc(sc,()=>{const r=res(sc);const occ=Math.round(100*r.installDays/(r.crewDays||1));const slack=sc.params.target-r.makespan;
-    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b></td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.noCrew.length?`<span class="pill bad">Incompleta: ${r.noCrew.length} sin programar</span>`:r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
+    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b>${PRESETS.includes(sc)?'':`<button type="button" class="ren" data-ren="${sc.id}" aria-label="Cambiar el nombre de ${esc(sc.name)}" title="Cambiar nombre"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3L11 2.7l2.3 2.3-7.8 7.8zM9.5 4.2l2.3 2.3"/></svg></button>`}${conNombre(sc)?`<span class="cnum">${numDe(sc.id)}</span>`:''}</td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.noCrew.length?`<span class="pill bad">Incompleta: ${r.noCrew.length} sin programar</span>`:r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
   t.innerHTML=h+'</tbody>';
   t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>select(tr.dataset.id));
+  t.querySelectorAll('.ren').forEach(b=>b.onclick=e=>{e.stopPropagation();renombra(scen.find(s=>s.id===b.dataset.ren))});
   const tb=$('#tabs');tb.innerHTML='';
-  scen.forEach(sc=>{const b=document.createElement('button');b.type='button';b.className='tab';b.textContent=sc.short||sc.id;b.setAttribute('aria-pressed',sc.id===cur);b.title=sc.name;b.onclick=()=>select(sc.id);tb.appendChild(b)});
+  scen.forEach(sc=>{const b=document.createElement('button');b.type='button';b.className='tab';b.textContent=sc.short||sc.id;b.setAttribute('aria-pressed',sc.id===cur);b.title=conNombre(sc)?`${sc.name} (${numDe(sc.id)})`:sc.name;b.onclick=()=>select(sc.id);tb.appendChild(b)});
 }
 function drawHeader(sc,r){
   const slack=sc.params.target-r.makespan;const n=counts(sc.cfg);
@@ -1518,7 +1548,7 @@ function reportBody(sc,r){
   const pl=r.routes.reduce((a,x)=>a+x.legs.length,0),inst=r.routes.reduce((a,x)=>a+x.installDays,0);
   const row=$(`#cmp tbody tr[data-id="${sc.id}"]`);
   const rows=costRows(r),capd=rows.filter(x=>x.c);
-  let h=`<header class="rephead"><div><div class="eyebrow">Biométricos EUM · Reporte de escenario · ${today}</div><h1>${esc(sc.name)}</h1><p class="lede">${pl} plantas programadas (${inst} días de trabajo). Día 1 del proyecto: ${dayDate(1)}. Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.</p></div><div class="kpis">${$('#kpis').innerHTML}</div>${lotoReportBox(r)}${withSc(sc,()=>auditBox(sc,r))}</header>`;
+  let h=`<header class="rephead"><div><div class="eyebrow">Biométricos EUM · Reporte de escenario · ${today}</div><h1>${esc(sc.name)}</h1><p class="lede">${conNombre(sc)?numDe(sc.id)+'. ':''}${pl} plantas programadas (${inst} días de trabajo). Día 1 del proyecto: ${dayDate(1)}. Cada cuadrilla atiende una planta a la vez; los traslados se calculan con distancias estimadas por carretera.</p></div><div class="kpis">${$('#kpis').innerHTML}</div>${lotoReportBox(r)}${withSc(sc,()=>auditBox(sc,r))}</header>`;
   h+=`<section class="repsec"><div class="sechead"><h2>1 · Comparativo del escenario</h2></div><div class="tblwrap"><table>${$('#cmp thead').outerHTML}<tbody>${row?row.outerHTML.replace(' class="on"',''):''}</tbody></table></div><p class="scdesc">${$('#scdesc').innerHTML}</p></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>2 · Mapa de rutas</h2><p>Cada color es una cuadrilla. El número en cada punto es el orden de visita.</p></div><div class="grid repgrid"><div style="min-width:0"><div class="mapbox">${cloneSvg($('#map'),'rp-')}</div><div class="legend">${$('#legend').innerHTML}</div></div><div class="repcrews">${$('#crews').innerHTML}</div></div></section>`;
   h+=`<section class="repsec"><div class="sechead"><h2>3 · Gantt por cuadrilla</h2><p>${$('#ganttsub').innerHTML}</p></div><div class="ganttbox"><svg id="rp-gantt" role="img" aria-label="Diagrama de Gantt por cuadrilla"></svg></div><div class="gnote">${document.querySelector('#v-escenarios .gnote').innerHTML}</div></section>`;
@@ -1913,7 +1943,7 @@ function changed(cal){ensureUids();saveP();rebuildSites();pruneManual();drawCrew
 $('#run').onclick=()=>{
   const q=askFirst();if(!q)return simular();
   const el=$('#confirma');
-  el.innerHTML=`<div class="revbox ojo"><p><b>Antes de simular, revisa esto.</b> ${q.txt}</p><div class="actions">${q.draft?'<button type="button" class="btn" id="cf-draft">Recuperar mis cambios</button>':q.last?`<button type="button" class="btn" id="cf-last">Volver a los datos de ${esc(q.last.short||q.last.name)}</button>`:''}<button type="button" class="btn sec" id="cf-go">Simular con lo que está en pantalla</button><button type="button" class="btn sec" id="cf-no">Cancelar</button></div></div>`;
+  el.innerHTML=`<div class="revbox ojo"><p><b>Antes de simular, revisa esto.</b> ${q.txt}</p><div class="actions">${q.draft?'<button type="button" class="btn" id="cf-draft">Recuperar mis cambios</button>':q.last?`<button type="button" class="btn" id="cf-last">Volver a los datos de ${esc(corto(q.last))}</button>`:''}<button type="button" class="btn sec" id="cf-go">Simular con lo que está en pantalla</button><button type="button" class="btn sec" id="cf-no">Cancelar</button></div></div>`;
   if(q.draft)$('#cf-draft').onclick=recoverDraft;
   if(q.last)$('#cf-last').onclick=()=>select(q.last.id);
   $('#cf-no').onclick=()=>{el.innerHTML=''};
@@ -1921,18 +1951,20 @@ $('#run').onclick=()=>{
   el.scrollIntoView({behavior:'smooth',block:'center'});
 };
 function simular(){
+  if(!P.crews.some(c=>c.enabled!==false)){$('#status').textContent='Habilita al menos una cuadrilla.';return}
+  const id='S'+nextId('S');
+  pideNombre({id,titulo:'Nombre de la simulación',texto:'Escribe un nombre que te ayude a distinguirla, o deja el sugerido. Podrás cambiarlo después.',boton:'Simular'},v=>calcula(id,v))}
+function calcula(id,nombre){
   const cfg=cfgFromP(),params=paramsFromP(),days=effDays(),geo=geoArr(),snap=coreOf(P);
-  if(!cfg.crews.some(c=>c.enabled)){$('#status').textContent='Habilita al menos una cuadrilla.';return}
   $('#run').disabled=true;$('#status').textContent='Calculando rutas…';
   setTimeout(()=>{
     const t0=performance.now();
     const built=buildCrews(cfg);
     const r=RutaSim.solve(sitesWith(days,geo),built,params);
-    const n=nextId('S');
     const ch=SITES.filter((s,i)=>!s.added&&!s.removed&&days[i]!==s.dias).length, chg=SITES.filter((s,i)=>!s.added&&!s.removed&&geo[i]!==s.geo).length, nadd=SITES.filter(s=>s.added&&!s.removed).length, nrem=SITES.filter(s=>s.removed).length;
     const crewTxt=built.map(c=>`${c.name} (base ${city(c.base)})${c.zones.length?': '+c.zones.join(', '):''}${c.fixed.length?', fijas: '+c.fixed.map(i=>SITES[i]?SITES[i].ciudad:'?').join(' → ')+(c.fixedOnly?' (solo esas)':''):''}${c.startDay?', inicia '+fdate(c.start):''}`).join('; ');
-    const sc={id:'S'+n,short:'Sim '+n,name:'Simulación '+n,cfg,params,days,geo,snap,routeIdx:r.routeIdx,
-      desc:`${crewSummary({cfg})}. ${crewTxt}. Criterio: ${params.objective==='km'?'distancia (menos km cumpliendo la meta)':params.objective==='near'?'cercanía (desde su punto de partida, cada cuadrilla escoge el siguiente sitio '+NEXT_TXT[params.nextBy||'km']+')':'tiempo (terminar lo antes posible)'}. Traslado: factor ${params.circuity}, ${params.sameDayKm} km sin día de traslado, ${params.kmPerDay} km/día${params.flyOverKm?', avión arriba de '+fmt(params.flyOverKm)+' km':''}${ch?'; '+ch+(ch===1?' planta con días modificados':' plantas con días modificados'):''}${chg?'; '+chg+(chg===1?' planta en zona distinta a la original':' plantas en zona distinta a la original'):''}${nadd?'; '+nadd+' planta(s) nueva(s)':''}${nrem?'; '+nrem+' planta(s) quitada(s)':''}.`};
+    const sc=nombra({id},nombre);Object.assign(sc,{cfg,params,days,geo,snap,routeIdx:r.routeIdx,
+      desc:`${crewSummary({cfg})}. ${crewTxt}. Criterio: ${params.objective==='km'?'distancia (menos km cumpliendo la meta)':params.objective==='near'?'cercanía (desde su punto de partida, cada cuadrilla escoge el siguiente sitio '+NEXT_TXT[params.nextBy||'km']+')':'tiempo (terminar lo antes posible)'}. Traslado: factor ${params.circuity}, ${params.sameDayKm} km sin día de traslado, ${params.kmPerDay} km/día${params.flyOverKm?', avión arriba de '+fmt(params.flyOverKm)+' km':''}${ch?'; '+ch+(ch===1?' planta con días modificados':' plantas con días modificados'):''}${chg?'; '+chg+(chg===1?' planta en zona distinta a la original':' plantas en zona distinta a la original'):''}${nadd?'; '+nadd+' planta(s) nueva(s)':''}${nrem?'; '+nrem+' planta(s) quitada(s)':''}.`});
     addRun(sc,r);
     $('#run').disabled=false;$('#status').textContent=`Listo en ${Math.round(performance.now()-t0)} ms: la simulación termina el día ${r.makespan}.`;
     P.src=sc.id;saveP();
@@ -1950,10 +1982,10 @@ $('#bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
 $('#reset').onclick=()=>{stashComun();const cat=P.cat;P=defaultParams();P.vNear=1;P.cap=capFor(P);if(cat)P.cat=cat;fillRules();changed(true);toast('Parámetros restablecidos.','ok')};
 $('#clear').onclick=()=>{const un=!isSaved(sigP());runs.forEach(x=>delete ORDEN[x.id]);saveOrden();runs=[];store.set('eum-runs',runs);scen=scenList();if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}Object.keys(results).filter(k=>k[0]==='S'||k[0]==='M').forEach(k=>delete results[k]);if(!scen.find(s=>s.id===cur)){cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}store.set('eum-cur',cur);renderScen();renderManual();syncDelBtns();toast('Simulaciones borradas.')};
 let delArm=null,delTimer=0;
-function syncDelBtns(){$('#restore-sc').hidden=!hiddenP.length;const b=$('#del-sc');if(delArm!==cur){delArm=null;b.textContent='Eliminar escenario';b.classList.remove('danger')}}
+function syncDelBtns(){$('#ren-sc').hidden=PRESETS.some(p=>p.id===cur);$('#restore-sc').hidden=!hiddenP.length;const b=$('#del-sc');if(delArm!==cur){delArm=null;b.textContent='Eliminar escenario';b.classList.remove('danger')}}
 $('#del-sc').onclick=()=>{const sc=scen.find(s=>s.id===cur);if(!sc)return;const b=$('#del-sc');
   if(scen.length<=1){toast('No puedes eliminar el único escenario que queda.','bad');return}
-  if(delArm!==sc.id){delArm=sc.id;b.textContent='¿Eliminar «'+(sc.short||sc.name)+'»? Clic de nuevo';b.classList.add('danger');clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;syncDelBtns()},5000);return}
+  if(delArm!==sc.id){delArm=sc.id;b.textContent='¿Eliminar «'+corto(sc)+'»? Clic de nuevo';b.classList.add('danger');clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;syncDelBtns()},5000);return}
   clearTimeout(delTimer);delArm=null;const i=scen.indexOf(sc),un=!isSaved(sigP());
   if(PRESETS.includes(sc)){hiddenP.push(sc.id);store.set('eum-hidden',hiddenP)}else{runs=runs.filter(x=>x.id!==sc.id);store.set('eum-runs',runs)}delete ORDEN[sc.id];saveOrden();delete results[sc.id];
   scen=scenList();cur=(scen[i]||scen[i-1]||scen[0]).id;store.set('eum-cur',cur);focus=null;loadData(scen.find(x=>x.id===cur),un||!BOR&&!isSaved(sigP()));renderScen();renderManual();syncDelBtns();
@@ -2049,11 +2081,11 @@ $('#m-copy').onclick=()=>{const sc=scen.find(s=>s.id===$('#m-from').value);if(!s
   saveM();renderManual();
   toast(miss.length?`Asignación copiada de ${esc(sc.name)}. ${miss.map(c=>c.name).join(', ')} no existe en tus cuadrillas actuales; sus plantas quedaron sin asignar.`:`Asignación copiada de ${esc(sc.name)}.`,miss.length?'bad':'ok')};
 $('#m-empty').onclick=()=>{M.routes={};saveM();renderManual();toast('Asignación vaciada.')};
-$('#m-save').onclick=()=>{const sc=manualSc();const r=evaluate(sc);const n=nextId('M');
+$('#m-save').onclick=()=>{const id='M'+nextId('M');pideNombre({id,titulo:'Nombre de la asignación',texto:'Escribe un nombre que te ayude a distinguirla, o deja el sugerido. Podrás cambiarlo después.',boton:'Guardar'},v=>{const sc=manualSc();const r=evaluate(sc);
   const pend=SITES.filter((s,i)=>eff(i)>0&&!sc.routeIdx.some(a=>a.includes(i))).length;
-  const out={id:'M'+n,short:'Manual '+n,name:'Manual '+n,manual:true,cfg:sc.cfg,params:sc.params,days:sc.days,geo:sc.geo,snap:coreOf(P),routeIdx:sc.routeIdx,
+  const out={id,manual:true,cfg:sc.cfg,params:sc.params,days:sc.days,geo:sc.geo,snap:coreOf(P),routeIdx:sc.routeIdx,
     desc:`Asignación manual. ${sc.built.map((c,k)=>`${c.name}: ${sc.routeIdx[k].length} plantas${c.startDay?' (inicia '+fdate(c.start)+')':''}`).join('; ')}.${pend?' Quedaron '+pend+' plantas sin asignar.':''}`};
-  addRun(out,r);select(out.id);go('escenarios');toast(`Guardado como ${out.name}.`,'ok')};
+  nombra(out,v);addRun(out,r);select(out.id);go('escenarios');toast(`Guardado como ${esc(out.name)}.`,'ok')})};
 $('#to-manual').onclick=()=>{$('#m-from').value=cur;$('#m-copy').click();go('manual')};
 
 // ================= vistas =================
