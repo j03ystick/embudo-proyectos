@@ -594,7 +594,7 @@
 
   <!-- Librería que permite leer archivos de Excel desde la página -->
   <script src="lib/xlsx.full.min.js"></script>
-  <script src="log-cambios.js?v=2026-12-25"></script>
+  <script src="log-cambios.js?v=2026-12-25b"></script>
   <script>
     // ===== Configuración =====
     var ARCHIVO_EXCEL = "proyectos.xlsx";
@@ -2303,6 +2303,7 @@
         ajustarMarcoAvance();
         marco.title = x.nombre;
         if (marco.getAttribute("src") !== x.pagina) marco.setAttribute("src", x.pagina);
+        else if (marco.contentWindow.sincroniza) marco.contentWindow.sincroniza();   // Rutas: trae las simulaciones de otros equipos
       }
       marcarMenuBiometricos();
       document.querySelector(".encabezado p").textContent = "Biométricos: " + x.nombre;

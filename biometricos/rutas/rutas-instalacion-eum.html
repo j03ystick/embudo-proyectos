@@ -255,6 +255,8 @@ dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:
 .dtags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .ftbl input.dsmiss{border-color:var(--warn)}
 .lotosum{margin-top:12px}.lotosum:empty{display:none}
+.comp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:6px;background:var(--paper);padding:10px 14px;margin:0 0 12px;font-size:14px}.comp[hidden]{display:none}.comp.ojo{border-left-color:var(--warn)}.comp.mal{border-left-color:var(--bad)}
+.comp>div:first-child{flex:1 1 320px;min-width:0}.comp p{margin:0}.comp p+p{margin-top:4px}.comp .actions{margin:0}.pill.solo{background:transparent;border:1px solid var(--warn);color:var(--warn);margin-top:3px}
 .revbox{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:6px;background:var(--paper);padding:10px 14px;margin:12px 0;font-size:14px}.revbox.mal{border-left-color:var(--bad)}.revbox.ojo{border-left-color:var(--warn)}
 .revbox p{margin:0 0 6px}.revbox ul{margin:6px 0 0;padding-left:18px}.revbox li{margin:3px 0}.revbox .no{color:var(--bad);font-weight:600}.revbox .av{color:var(--warn);font-weight:600}.revbox .actions{margin:10px 0 0}
 .lotobox{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:6px;padding:10px 14px;margin-top:12px;font-size:14px}.lotobox.okb{border-left-color:var(--ok)}.lotobox ul{margin:6px 0 0;padding-left:18px}
@@ -411,6 +413,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 <div class="view" id="v-escenarios" role="tabpanel" aria-labelledby="t-escenarios">
 <section>
   <div class="sechead"><h2>Comparativo de escenarios</h2><p>Haz clic en un escenario para ver su mapa y su Gantt. Cada uno conserva los datos con los que se calculó y, al abrirlo, esos datos regresan a Parámetros.</p></div>
+  <div class="comp" id="comp" role="status" hidden></div>
   <div class="tabs" id="tabs" role="group" aria-label="Escenarios"></div>
   <div class="tblwrap" style="margin-top:10px"><table id="cmp"></table></div>
   <p class="scdesc" id="scdesc"></p>
@@ -1002,6 +1005,20 @@ function snapOld(sc){
   ['target','circuity','sameDayKm','kmPerDay','flyOverKm','objective','nextBy'].forEach(k=>{if(sc.params[k]!==undefined)c[k]=sc.params[k]});
   sc.routeIdx=sc.routeIdx.map(a=>a.filter(i=>i<n));sc.snap=c;sc.snapOld=true}
 {const u=ensureUids(),old=runs.filter(x=>!x.snap);if(u)saveP();if(old.length){old.forEach(snapOld);store.set('eum-runs',runs)}}
+// ---- identidad de cada simulación ----
+// El número (S21) se puede repetir entre equipos; sc.uid no. sc.mod: último cambio. sc.solo: está solo en este equipo hasta que se pida compartirla.
+// A las guardadas antes de compartir se les calcula el uid con su contenido: la misma simulación pasada por respaldo a otro equipo no se duplica.
+function huella(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const nuevoUid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// COMP: lo último que se supo de las compartidas. base = {uid: mod}; borradas = {uid: fecha}
+// ventana del Embudo cuando el simulador se abre desde su menú; null si se abre suelto
+const EMB=(()=>{try{return parent!==window&&parent.pedirGitHub&&parent.registrarCambios?parent:null}catch(e){return null}})();
+let COMP=store.get('eum-comp',null)||{base:{},borradas:{}};
+{let n=false;const rest=store.get('eum-restaurado',false);runs.forEach(x=>{
+    if(!x.uid){x.uid='h'+huella(JSON.stringify([x.id,sigSc(x),x.routeIdx]));x.solo=true;n=true}
+    if(rest&&COMP.borradas[x.uid]){x.uid=nuevoUid();x.solo=true;n=true}}); // se había eliminado para todos y volvió con un respaldo
+  if(n)store.set('eum-runs',runs);if(rest)store.set('eum-restaurado',false)}
 const isSaved=sig=>runs.concat(PRESETS).some(x=>sigSc(x)===sig)||sig===sigOf(defaultParams(),defaultCrews());
 function saveDraft(){BOR={core:coreOf(P),crews:copy(P.crews),fecha:new Date().toISOString()};store.set('eum-borrador',BOR)}
 // pone como parámetros de trabajo los datos indicados
@@ -1035,7 +1052,7 @@ function lostFixed(core,crews){const now=fixedMap(P,P.crews),was=fixedMap(core,c
   return Object.keys(was).filter(k=>!now[k]||nrmName(now[k].crew)!==nrmName(was[k].crew)).map(k=>{const i=was[k].i;
     const s=i<NB?Object.assign({},BASE_SITES[i],(core.edits||{})[i]||{}):(core.added||[])[i-NB]||{ciudad:'?',planta:''};
     return `${s.ciudad} · ${short(s.planta)} (${was[k].crew})`})}
-const lastRun=()=>runs.filter(x=>!x.manual).slice(-1)[0];
+const lastRun=()=>runs.filter(x=>!x.manual&&esMia(x)).slice(-1)[0];
 // lo que se va a usar al presionar Simular, con lo que puede no salir como se espera
 function precheck(){
   const built=buildCrews(cfgFromP()),geo=geoArr(),av=[],no=[];
@@ -1115,7 +1132,7 @@ function aplicaOrden(sc){const o=ORDEN[sc.id];delete results[sc.id];
 function drawOrden(sc,r){
   const el=$('#orden'),o=ORDEN[sc.id],own=!PRESETS.includes(sc);
   if(!o){el.innerHTML=sc.reord&&sc.routeOrig?`<div class="revbox"><p><b>El orden de este escenario se ajustó a mano en el Gantt.</b></p><div class="actions"><button type="button" class="btn sec sm" id="od-orig">Volver al orden calculado</button></div></div>`:'';
-    if($('#od-orig'))$('#od-orig').onclick=()=>{sc.routeIdx=sc.routeOrig;delete sc.routeOrig;delete sc.reord;store.set('eum-runs',runs);aplicaOrden(sc);toast('Regresó el orden calculado de '+esc(sc.name)+'.','ok')};
+    if($('#od-orig'))$('#od-orig').onclick=()=>{sc.routeIdx=sc.routeOrig;delete sc.routeOrig;delete sc.reord;cambio(sc);store.set('eum-runs',runs);aplicaOrden(sc);comparte();toast('Regresó el orden calculado de '+esc(sc.name)+'.','ok')};
     return}
   const a=r.antes,ch=(x,y,u='')=>x===y?`${fmt(y)}${u} (igual)`:`${fmt(x)} → <b>${fmt(y)}${u}</b>`;
   el.innerHTML=`<div class="revbox ojo"><p><b>Cambiaste el orden y todavía no lo guardas.</b> Término: día ${ch(a.makespan,r.makespan)} · Traslado: ${ch(a.totalTravelDays,r.totalTravelDays,' d')} · Km: ${ch(a.totalKm,r.totalKm)}.</p>
@@ -1125,7 +1142,7 @@ function drawOrden(sc,r){
   if(own)$('#od-save').onclick=()=>{
     if(!sc.routeOrig)sc.routeOrig=sc.routeIdx;sc.routeIdx=o.routes;sc.reord=true;
     if(JSON.stringify(sc.routeOrig)===JSON.stringify(sc.routeIdx)){delete sc.routeOrig;delete sc.reord}
-    const ok=store.set('eum-runs',runs);aplicaOrden(sc);
+    cambio(sc);const ok=store.set('eum-runs',runs);aplicaOrden(sc);comparte();
     toast(ok?`Orden guardado en ${esc(sc.name)}.`:'El navegador ya no tiene espacio y el orden no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')};
   $('#od-new').onclick=()=>{const pre=sc.manual?'M':'S',id=pre+nextId(pre);pideNombre({id,titulo:'Nombre de la simulación',texto:`Se guarda como simulación nueva a partir de ${sc.name}. Escribe un nombre o deja el sugerido.`,boton:'Guardar'},v=>{
     const orig=a.routeIdx;
@@ -1133,7 +1150,7 @@ function drawOrden(sc,r){
       routeIdx:o.routes,routeOrig:sc.routeOrig||orig,reord:true,desc:`Parte de ${sc.name} con el orden ajustado a mano en el Gantt. ${own?sc.desc||'':(sc.desc||'').split('. ')[0]+'.'}`},v));
     if(sc.manual)out.manual=true;
     delete ORDEN[sc.id];delete results[sc.id];saveOrden();addRun(out);select(out.id);renderManual();toast(`Guardado como ${esc(out.name)}. ${esc(sc.name)} conserva su orden.`,'ok')})}}
-function addRun(sc,r){runs.push(sc);if(!store.set('eum-runs',runs))setTimeout(()=>toast('El navegador ya no tiene espacio y esta simulación no quedó guardada. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);scen=scenList();if(r)results[sc.id]=r}
+function addRun(sc,r){const q=quien();sc.uid=nuevoUid();sc.creada=new Date().toISOString();if(q){sc.quien=q.nombre;sc.equipo=q.equipo}if(!EMB)sc.solo=true;cambio(sc);runs.push(sc);if(!store.set('eum-runs',runs))setTimeout(()=>toast('El navegador ya no tiene espacio y esta simulación no quedó guardada. Descarga un respaldo y elimina simulaciones que no uses.','bad'),50);scen=scenList();if(r)results[sc.id]=r;comparte()}
 // ---- nombre de cada simulación ----
 // El id (S21, M3) no cambia. Sin nombre propio se llama «Simulación 21»; con nombre propio, el número queda como referencia.
 const numDe=id=>(id[0]==='M'?'Manual ':'Sim ')+id.slice(1),sugerido=id=>(id[0]==='M'?'Manual ':'Simulación ')+id.slice(1);
@@ -1154,7 +1171,7 @@ function pideNombre({id,valor,titulo,texto,boton},fn){
   d.showModal();inp.focus();inp.select()}
 function renombra(sc){if(!sc||PRESETS.includes(sc))return;
   pideNombre({id:sc.id,valor:sc.name,titulo:'Cambiar nombre',texto:`${numDe(sc.id)}. Solo cambia el nombre; sus datos y resultados quedan igual. Si lo dejas vacío, vuelve a llamarse ${sugerido(sc.id)}.`,boton:'Guardar nombre'},v=>{
-    nombra(sc,v);const ok=store.set('eum-runs',runs);renderScen();renderManual();syncDelBtns();
+    nombra(sc,v);cambio(sc);const ok=store.set('eum-runs',runs);comparte();renderScen();renderManual();syncDelBtns();
     toast(ok?`Ahora se llama «${esc(sc.name)}».`:'El navegador ya no tiene espacio y el nombre no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')})}
 $('#ren-sc').onclick=()=>renombra(scen.find(s=>s.id===cur));
 function nextId(prefix){const ns=runs.filter(x=>x.id[0]===prefix).map(x=>+x.id.slice(1));return ns.length?Math.max(...ns)+1:1}
@@ -1458,7 +1475,7 @@ function drawCompare(){
   const t=$('#cmp');
   let h='<thead><tr><th>Escenario</th><th>Cuadrillas</th><th>Asignación</th><th class="n">Término (día)</th><th class="n">Holgura vs meta</th><th>Fecha fin</th><th class="n">Días-cuadrilla</th><th class="n">Días traslado</th><th class="n">Km estimados</th><th class="n">Ocupación</th><th class="n">Proyectado plantas programadas</th><th>Meta</th></tr></thead><tbody>';
   scen.forEach(sc=>withSc(sc,()=>{const r=res(sc);const occ=Math.round(100*r.installDays/(r.crewDays||1));const slack=sc.params.target-r.makespan;
-    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b>${PRESETS.includes(sc)?'':`<button type="button" class="ren" data-ren="${sc.id}" aria-label="Cambiar el nombre de ${esc(sc.name)}" title="Cambiar nombre"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3L11 2.7l2.3 2.3-7.8 7.8zM9.5 4.2l2.3 2.3"/></svg></button>`}${conNombre(sc)?`<span class="cnum">${numDe(sc.id)}</span>`:''}</td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.noCrew.length?`<span class="pill bad">Incompleta: ${r.noCrew.length} sin programar</span>`:r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
+    h+=`<tr data-id="${sc.id}" class="${sc.id===cur?'on':''}"><td><b>${esc(sc.name)}</b>${PRESETS.includes(sc)?'':`<button type="button" class="ren" data-ren="${sc.id}" aria-label="Cambiar el nombre de ${esc(sc.name)}" title="Cambiar nombre"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5l.7-3L11 2.7l2.3 2.3-7.8 7.8zM9.5 4.2l2.3 2.3"/></svg></button>`}${conNombre(sc)?`<span class="cnum">${numDe(sc.id)}</span>`:''}${autorDe(sc)}</td><td>${crewSummary(sc)}</td><td>${assignText(sc)}</td><td class="n">${r.makespan}</td><td class="n">${slack>=0?'+'+slack:slack}</td><td>${dayDate(Math.max(1,r.makespan))}</td><td class="n">${r.crewDays}</td><td class="n">${r.totalTravelDays}</td><td class="n">${fmt(r.totalKm)}</td><td class="n">${occ}%</td><td class="n">${money(r.routes.reduce((a,rt)=>a+rt.legs.reduce((b,l)=>b+proj(SITES[l.site.idx]||l.site),0),0))}</td><td>${r.noCrew.length?`<span class="pill bad">Incompleta: ${r.noCrew.length} sin programar</span>`:r.meetsTarget?'<span class="pill ok">✓ Cumple</span>':'<span class="pill bad">✕ No cumple</span>'}</td></tr>`}));
   t.innerHTML=h+'</tbody>';
   t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>select(tr.dataset.id));
   t.querySelectorAll('.ren').forEach(b=>b.onclick=e=>{e.stopPropagation();renombra(scen.find(s=>s.id===b.dataset.ren))});
@@ -1977,19 +1994,23 @@ $('#bk-save2').onclick=()=>$('#bk-save').click();
 $('#bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b=null;try{b=JSON.parse(await f.text())}catch(x){}
   if(!b||b.app!=='rutas-instalacion-eum'||!b.datos||!b.datos['eum-p4']){toast('Ese archivo no es un respaldo del simulador.','bad');return}
   try{localStorage.setItem('eum-p4-prev',JSON.stringify(P))}catch(x){}
-  BK_KEYS.forEach(k=>{try{if(b.datos[k]!==undefined)localStorage.setItem(k,JSON.stringify(b.datos[k]));else localStorage.removeItem(k)}catch(x){}});
+  BK_KEYS.forEach(k=>{try{if(b.datos[k]!==undefined)localStorage.setItem(k,JSON.stringify(b.datos[k]));else localStorage.removeItem(k)}catch(x){}});store.set('eum-restaurado',true);
   toast('Respaldo del '+new Date(b.fecha).toLocaleString('es-MX')+' cargado. Recargando…','ok');setTimeout(()=>location.reload(),900)};
 $('#reset').onclick=()=>{stashComun();const cat=P.cat;P=defaultParams();P.vNear=1;P.cap=capFor(P);if(cat)P.cat=cat;fillRules();changed(true);toast('Parámetros restablecidos.','ok')};
-$('#clear').onclick=()=>{const un=!isSaved(sigP());runs.forEach(x=>delete ORDEN[x.id]);saveOrden();runs=[];store.set('eum-runs',runs);scen=scenList();if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}Object.keys(results).filter(k=>k[0]==='S'||k[0]==='M').forEach(k=>delete results[k]);if(!scen.find(s=>s.id===cur)){cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}store.set('eum-cur',cur);renderScen();renderManual();syncDelBtns();toast('Simulaciones borradas.')};
+let clrArm=false,clrTimer=0;const clrOff=()=>{clearTimeout(clrTimer);clrArm=false;const b=$('#clear');b.textContent='Borrar mis simulaciones';b.classList.remove('danger')};
+$('#clear').onclick=()=>{const mias=runs.filter(esMia),b=$('#clear');
+  if(!mias.length){toast(runs.length?'No hay simulaciones hechas en este equipo. Las de otros equipos se eliminan una por una.':'No hay simulaciones que borrar.');return}
+  if(!clrArm){clrArm=true;b.textContent=`¿Borrar ${mias.length===1?'la que hiciste':'las '+mias.length+' que hiciste'} en este equipo${mias.some(x=>!x.solo)&&EMB?', para todos':''}? Clic de nuevo`;b.classList.add('danger');clearTimeout(clrTimer);clrTimer=setTimeout(clrOff,5000);return}
+  clrOff();const un=!isSaved(sigP());mias.forEach(x=>{delete ORDEN[x.id];lapida(x)});saveOrden();runs=runs.filter(x=>!mias.includes(x));store.set('eum-runs',runs);scen=scenList();if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}Object.keys(results).filter(k=>k[0]==='S'||k[0]==='M').forEach(k=>delete results[k]);if(!scen.find(s=>s.id===cur)){cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}store.set('eum-cur',cur);renderScen();renderManual();syncDelBtns();toast('Simulaciones borradas.');comparte()};
 let delArm=null,delTimer=0;
 function syncDelBtns(){$('#ren-sc').hidden=PRESETS.some(p=>p.id===cur);$('#restore-sc').hidden=!hiddenP.length;const b=$('#del-sc');if(delArm!==cur){delArm=null;b.textContent='Eliminar escenario';b.classList.remove('danger')}}
 $('#del-sc').onclick=()=>{const sc=scen.find(s=>s.id===cur);if(!sc)return;const b=$('#del-sc');
   if(scen.length<=1){toast('No puedes eliminar el único escenario que queda.','bad');return}
-  if(delArm!==sc.id){delArm=sc.id;b.textContent='¿Eliminar «'+corto(sc)+'»? Clic de nuevo';b.classList.add('danger');clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;syncDelBtns()},5000);return}
+  if(delArm!==sc.id){delArm=sc.id;b.textContent='¿Eliminar «'+corto(sc)+'»'+(EMB&&!PRESETS.includes(sc)&&!sc.solo?' para todos':'')+'? Clic de nuevo';b.classList.add('danger');clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;syncDelBtns()},5000);return}
   clearTimeout(delTimer);delArm=null;const i=scen.indexOf(sc),un=!isSaved(sigP());
-  if(PRESETS.includes(sc)){hiddenP.push(sc.id);store.set('eum-hidden',hiddenP)}else{runs=runs.filter(x=>x.id!==sc.id);store.set('eum-runs',runs)}delete ORDEN[sc.id];saveOrden();delete results[sc.id];
+  if(PRESETS.includes(sc)){hiddenP.push(sc.id);store.set('eum-hidden',hiddenP)}else{lapida(sc);runs=runs.filter(x=>x.id!==sc.id);store.set('eum-runs',runs)}delete ORDEN[sc.id];saveOrden();delete results[sc.id];
   scen=scenList();cur=(scen[i]||scen[i-1]||scen[0]).id;store.set('eum-cur',cur);focus=null;loadData(scen.find(x=>x.id===cur),un||!BOR&&!isSaved(sigP()));renderScen();renderManual();syncDelBtns();
-  toast('Escenario «'+esc(sc.short||sc.name)+'» eliminado.'+(PRESETS.includes(sc)?' Es un escenario base: puedes traerlo de vuelta con «Restaurar escenarios base».':''),'ok')};
+  toast('Escenario «'+esc(sc.short||sc.name)+'» eliminado.'+(PRESETS.includes(sc)?' Es un escenario base: puedes traerlo de vuelta con «Restaurar escenarios base».':''),'ok');if(!PRESETS.includes(sc))comparte()};
 $('#restore-sc').onclick=()=>{const n=hiddenP.length;hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList();renderScen();renderManual();syncDelBtns();toast(`Se restauraron ${n} escenario${n===1?'':'s'} base.`,'ok')};
 syncDelBtns();
 
@@ -2422,5 +2443,141 @@ function drawAssume(){$('#assume').innerHTML=[
 
 fillRules();drawCrewEditor();drawZones();drawPlants();fillNewPlantForm();renderScen();go(location.hash.slice(1)||'escenarios');
 if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{pintaGantt();if(!$('#v-manual').hidden)renderManual()}); // los textos se miden con la tipografía ya cargada
+// ================= SIMULACIONES COMPARTIDAS =================
+// Dentro del Embudo, las simulaciones se guardan para todos en biometricos/rutas/simulaciones.json del repositorio:
+//   {v:1, sims:[simulación, ...], borradas:{uid: fecha}}
+// Cada equipo junta esa lista con la suya por uid: gana el cambio más reciente (mod) y lo eliminado no regresa. Si dos equipos
+// usaron el mismo número, lo conserva la que se subió primero y la otra toma el siguiente libre.
+// El repositorio es público: las fichas de cuadrilla (personas, teléfonos, NSS, vehículos) NUNCA se suben, ni los montos capturados.
+// Abierto como archivo suelto (ZIP) no hay con quién compartir y todo se queda en el navegador.
+const SIM_RUTA='biometricos/rutas/simulaciones.json';
+const quien=()=>EMB?EMB.quienSoy():null;
+const esMia=x=>{const q=quien();return !!x.solo||!x.quien||!!q&&x.quien===q.nombre&&x.equipo===q.equipo};
+function cambio(sc){const t=new Date().toISOString();sc.mod=sc.mod&&t<=sc.mod?new Date(+new Date(sc.mod)+1).toISOString():t}
+function lapida(sc){if(sc.solo)return;COMP.borradas[sc.uid]=new Date().toISOString();store.set('eum-comp',COMP)}
+const porSubir=()=>runs.filter(x=>!x.solo&&COMP.base[x.uid]!==x.mod).length+Object.keys(COMP.borradas).filter(u=>COMP.base[u]!==undefined).length;
+function autorDe(sc){if(PRESETS.includes(sc)||!EMB&&!sc.quien)return '';
+  const f=sc.creada?new Date(sc.creada).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'';
+  return (sc.quien?`<span class="cnum">${esc([sc.quien,sc.equipo,f].filter(Boolean).join(' · '))}</span>`:'')+(!EMB?'':sc.solo?'<span class="pill solo">Solo en este equipo</span>':COMP.base[sc.uid]!==sc.mod?'<span class="pill solo">Por subir</span>':'')}
+// lo que se sube de una simulación: sin fichas de cuadrilla
+function paraSubir(x){const o=copy(x);delete o.solo;o.cfg.crews.forEach(c=>{delete c.people;delete c.van;delete c.kit});return o}
+const simValida=x=>!!(x&&typeof x.uid==='string'&&/^[SM]\d+$/.test(x.id)&&typeof x.name==='string'&&x.cfg&&Array.isArray(x.cfg.crews)&&x.cfg.crews.every(c=>c&&c.base)&&x.params&&x.snap&&Array.isArray(x.snap.days)&&Array.isArray(x.snap.zones)&&Array.isArray(x.routeIdx)&&x.routeIdx.every(Array.isArray));
+// junta la lista compartida con la de este equipo, sin modificar ninguna de las dos
+function junta(rem){
+  const bor=Object.assign({},COMP.borradas,rem.borradas),mias={},enRem={},ids=new Set(),out=[],renum=[];
+  runs.forEach(x=>mias[x.uid]=x);
+  const conId=(l,id)=>{if(l.id===id)return l;const x=Object.assign({},l,{id});if(l.name===sugerido(l.id))nombra(x,'');renum.push([l,x]);return x};
+  rem.sims.forEach(r=>{if(bor[r.uid])return;enRem[r.uid]=true;ids.add(r.id);const l=mias[r.uid];
+    if(l&&!l.solo&&(l.mod||'')>=(r.mod||'')){let x=conId(l,r.id);if(l.mod===r.mod&&x.name!==r.name)x=Object.assign({},x,{name:r.name,short:r.short});out.push(x);return}
+    if(l){if(l.id!==r.id)renum.push([l,r]);const f={};l.cfg.crews.forEach(c=>f[nrmName(c.name)]=c); // las fichas de este equipo se conservan
+      r=copy(r);r.cfg.crews.forEach(c=>{const y=f[nrmName(c.name)];if(y)['people','van','kit'].forEach(k=>{if(y[k])c[k]=y[k]})})}
+    out.push(r)});
+  runs.forEach(l=>{if(enRem[l.uid]||bor[l.uid])return;let id=l.id;
+    if(ids.has(id))id=l.id[0]+(Math.max(...rem.sims.concat(runs,out).filter(x=>x.id[0]===l.id[0]).map(x=>+x.id.slice(1)))+1);
+    ids.add(id);let x=conId(l,id);
+    const usado=n=>out.some(y=>nrmName(y.name)===nrmName(n));
+    if(usado(x.name)){let k=2;while(usado(`${x.name} (${k})`))k++;x=Object.assign({},x);x.name=x.short=`${x.name} (${k})`}
+    out.push(x)});
+  return {out,bor,renum}}
+// lo que quedaría en el repositorio, y si hace falta subirlo
+function siguiente(rem){
+  const j=junta(rem),antes={};rem.sims.forEach(x=>antes[x.uid]=x);
+  const van=j.out.filter(x=>!x.solo),nuevas=van.filter(x=>!antes[x.uid]),editadas=van.filter(x=>antes[x.uid]&&x.mod>(antes[x.uid].mod||'')),quitadas=rem.sims.filter(x=>j.bor[x.uid]);
+  const listo=van.map(x=>nuevas.includes(x)||editadas.includes(x)?paraSubir(x):antes[x.uid]);
+  return {hay:!!(nuevas.length+editadas.length+quitadas.length),nuevas,editadas,quitadas,antes,rem:{sims:listo,raras:rem.raras,borradas:Object.assign({},rem.borradas,Object.fromEntries(quitadas.map(x=>[x.uid,j.bor[x.uid]])))}}}
+function leeLista(d,sha){if(!d||!Array.isArray(d.sims))throw new Error('La lista compartida está dañada. No se cambió nada.');
+  return {sims:d.sims.filter(simValida),raras:d.sims.filter(x=>!simValida(x)),borradas:d.borradas||{},sha}}
+const urlSim=()=>'https://api.github.com/repos/'+EMB.REPO+'/contents/'+SIM_RUTA;
+const VACIA={v:1,sims:[],borradas:{}};
+function errorGit(st){const e=new Error(st===401?'La clave de GitHub no es válida o ya venció. Cámbiala en ⚙ Parámetros.':st===403||st===404?'La clave de GitHub no tiene permiso para guardar.':'GitHub respondió con el error '+st+'.');e.st=st;return e}
+async function leeComp(token){
+  if(!token){const r=await fetch('simulaciones.json?v='+Date.now(),{cache:'no-store'});if(r.status===404)return leeLista(VACIA);if(!r.ok)throw errorGit(r.status);return leeLista(await r.json())}
+  const r=await EMB.pedirGitHub(urlSim(),token);if(r.status===404)return leeLista(VACIA);if(!r.ok)throw errorGit(r.status);
+  const a=await r.json();let t;
+  if(a.content)t=new TextDecoder().decode(Uint8Array.from(atob(a.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+  else{const x=await EMB.pedirGitHub(urlSim(),token,{crudo:true});if(!x.ok)throw errorGit(x.status);t=await x.text()} // más de 1 MB
+  return leeLista(JSON.parse(t),a.sha)}
+async function subeComp(token,rem){
+  for(let k=1;;k++){
+    const s=siguiente(rem);if(!s.hay)return rem;
+    const q=quien(),todas=s.rem.sims.concat(s.rem.raras);
+    const que=s.nuevas.length?'Agregar '+s.nuevas[0].name:s.editadas.length?'Actualizar '+s.editadas[0].name:'Eliminar '+s.quitadas[0].name,n=s.nuevas.length+s.editadas.length+s.quitadas.length;
+    const cuerpo={message:`Rutas de Biométricos: ${que}${n>1?` y ${n-1} más`:''} (${q.nombre})`,
+      content:EMB.textoABase64('{"v":1,"borradas":'+JSON.stringify(s.rem.borradas)+',"sims":[\n'+todas.map(x=>JSON.stringify(x)).join(',\n')+'\n]}\n')};
+    if(rem.sha)cuerpo.sha=rem.sha;
+    const r=await EMB.pedirGitHub(urlSim(),token,{method:'PUT',body:JSON.stringify(cuerpo)});
+    if(r.ok){try{EMB.registrarCambios(eventosSim(s))}catch(e){}return s.rem}
+    if(r.status!==409&&r.status!==422||k>=5)throw errorGit(r.status);
+    await new Promise(f=>setTimeout(f,400+Math.random()*900));rem=await leeComp(token)}} // otro equipo guardó al mismo tiempo: se lee y se junta otra vez
+function eventosSim(s){
+  const ev=(accion,x,cambios)=>({seccion:'Biométricos',accion,donde:x.name,nombre:'Rutas de instalación · '+numDe(x.id),cambios});
+  return s.nuevas.map(x=>ev('Agregó',x,[{campo:x.manual?'Asignación manual':'Simulación',despues:crewSummary(x)}]))
+    .concat(s.editadas.map(x=>{const a=s.antes[x.uid],c=[];if(a.name!==x.name)c.push({campo:'Nombre',antes:a.name,despues:x.name});
+      if(JSON.stringify(a.routeIdx)!==JSON.stringify(x.routeIdx))c.push({campo:'Orden de las rutas',despues:x.reord?'Ajustado a mano en el Gantt':'Regresó al orden calculado'});
+      return ev('Editó',x,c.length?c:[{campo:'Simulación',despues:'Actualizada'}])}))
+    .concat(s.quitadas.map(x=>ev('Eliminó',x,[{campo:'Simulación',antes:x.name,despues:'Eliminada'}])))}
+// pone en pantalla la lista ya junta
+function aplicaComp(rem){
+  const j=junta(rem),conocidas=new Set(runs.map(x=>x.uid)),igual=j.out.length===runs.length&&j.out.every((x,i)=>x===runs[i]);
+  COMP={base:Object.fromEntries(rem.sims.map(x=>[x.uid,x.mod])),borradas:j.bor,cuando:new Date().toISOString()};store.set('eum-comp',COMP);
+  if(igual){drawCompare();return}
+  const un=!isSaved(sigP()),uid=id=>(runs.find(x=>x.id===id)||{}).uid,uc=uid(cur),us=uid(P.src),ord={};
+  Object.keys(ORDEN).forEach(id=>{const u=uid(id);if(u)ord[u]=ORDEN[id];else if(PRESETS.some(p=>p.id===id))ord[id]=ORDEN[id]});
+  runs=j.out;const cabe=store.set('eum-runs',runs);scen=scenList();results={};
+  const id=u=>(runs.find(x=>x.uid===u)||{}).id;
+  ORDEN={};Object.keys(ord).forEach(k=>{const x=id(k)||(PRESETS.some(p=>p.id===k)?k:null);if(x)ORDEN[x]=ord[k]});saveOrden();
+  if(us){const x=id(us);if(x)P.src=x;else delete P.src;saveP()}
+  if(uc)cur=id(uc)||'';
+  let fuera=false;if(!scen.find(s=>s.id===cur)){fuera=true;if(!scen.length){hiddenP=[];store.set('eum-hidden',hiddenP);scen=scenList()}cur=scen[0].id;loadData(scen[0],un||!BOR&&!isSaved(sigP()))}
+  store.set('eum-cur',cur);delArm=null;renderScen();renderManual();syncDelBtns();
+  const llegan=runs.filter(x=>!conocidas.has(x.uid)).length,av=[];
+  if(llegan)av.push(llegan===1?'Llegó 1 simulación de otro equipo.':`Llegaron ${llegan} simulaciones de otros equipos.`);
+  if(fuera)av.push('El escenario que veías se eliminó desde otro equipo.');
+  if(j.renum.length)av.push(j.renum.slice(0,3).map(([a,b])=>`${esc(a.name===sugerido(a.id)?a.name:a.name+' ('+numDe(a.id)+')')} ahora es ${esc(numDe(b.id))}`).join('; ')+(j.renum.length>3?` y ${j.renum.length-3} más`:'')+', porque otro equipo ya usaba ese número.');
+  if(!cabe)av.push('El navegador ya no tiene espacio para guardar la copia de este equipo.');
+  if(av.length)toast(av.join(' '),cabe?'ok':'bad')}
+// no se cambia la lista mientras se arrastra en el Gantt o se escribe un nombre
+let tocando=false;addEventListener('pointerdown',()=>{tocando=true},true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{tocando=false},true));
+const libre=async()=>{while(tocando||$('#dlg-nombre').open||$('#run').disabled)await new Promise(f=>setTimeout(f,300))};
+let compEst={},compCorre=null,compOtra=false,compPregunto=false;
+function sincroniza(){
+  if(!EMB)return Promise.resolve();
+  if(compCorre){compOtra=true;return compCorre}
+  compCorre=(async()=>{do{compOtra=false;try{
+      const token=EMB.leerToken();let rem=await leeComp(token);const q=quien();
+      if(token&&q&&siguiente(rem).hay){
+        runs.forEach(x=>{if(!x.solo&&!x.quien){x.quien=q.nombre;x.equipo=q.equipo}});
+        const sube=EMB.registro.cola.then(()=>subeComp(token,rem));EMB.registro.cola=sube.catch(()=>{}); // en fila con los demás guardados de la página
+        rem=await sube}
+      await libre();aplicaComp(rem);compEst={}
+    }catch(e){compEst={error:e.st||/dañada/.test(e.message)?e.message:'No hay conexión con el repositorio. Se intentará de nuevo.'}}}while(compOtra);
+    compCorre=null;drawComp()})();
+  return compCorre}
+// después de un cambio hecho por la persona: si hace falta, primero se pregunta quién es
+function comparte(insiste){
+  if(!EMB)return;drawComp();
+  if(porSubir()&&EMB.leerToken()&&!quien()&&(insiste||!compPregunto)){compPregunto=true;EMB.pedirQuien().then(sincroniza);return}
+  sincroniza()}
+function drawComp(){
+  const el=$('#comp');if(!EMB){el.hidden=true;return}
+  const solas=runs.filter(x=>x.solo).length,faltan=porSubir(),n=runs.filter(x=>!x.solo&&COMP.base[x.uid]!==undefined).length,p=[],b=[];
+  const hora=COMP.cuando?new Date(COMP.cuando).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'';
+  p.push(`<b>${n?n+(n===1?' simulación compartida':' simulaciones compartidas'):'Todavía no hay simulaciones compartidas'}.</b> Lo que simules aquí se ve también en los demás equipos.${hora?` <span class="cnote">Última revisión: ${hora}</span>`:''}`);
+  if(compEst.error)p.push(`<span class="no">${esc(compEst.error)}</span>`);
+  else if(faltan&&!compCorre){const c=faltan===1?'Falta 1 cambio por subir':`Faltan ${faltan} cambios por subir`;
+    if(!EMB.leerToken())p.push(`<b>${c}:</b> este equipo no tiene la clave de GitHub. Pégala en ⚙ Parámetros, presiona «Guardar para todos» y regresa aquí.`);
+    else if(!quien()){p.push(`<b>${c}:</b> falta decir quién usa este equipo.`);b.push('<button type="button" class="btn sm" id="co-quien">Decir quién y subir</button>')}
+    else p.push(`<b>${c}.</b>`)}
+  if(solas){p.push(`<b>${solas===1?'1 simulación está':solas+' simulaciones están'} solo en este equipo.</b> Al ${solas===1?'compartirla':'compartirlas'}, sus rutas, plantas y costos quedan en el repositorio del Embudo, que es público. Las fichas de cuadrilla (personas, teléfonos, NSS, vehículos) y los montos capturados no se suben.`);
+    b.push(`<button type="button" class="btn sm" id="co-todas">Compartir ${solas===1?'esta simulación':'estas '+solas+' simulaciones'}</button>`)}
+  b.push('<button type="button" class="btn sec sm" id="co-act">Actualizar</button>');
+  el.className='comp'+(compEst.error?' mal':solas||faltan&&!compCorre?' ojo':'');
+  el.innerHTML=`<div>${p.map(x=>`<p>${x}</p>`).join('')}</div><div class="actions">${b.join('')}</div>`;el.hidden=false;
+  $('#co-act').onclick=e=>{e.target.disabled=true;e.target.textContent='Actualizando…';sincroniza()};
+  if($('#co-quien'))$('#co-quien').onclick=()=>comparte(true);
+  if($('#co-todas'))$('#co-todas').onclick=()=>{runs.forEach(x=>{if(x.solo){delete x.solo;if(!x.mod)x.mod='2026-01-01T00:00:00.000Z'}});store.set('eum-runs',runs);drawCompare();comparte(true)}}
+if(EMB){drawComp();sincroniza();
+  const viendo=()=>!document.hidden&&EMB.biometricosAbierto();
+  setInterval(()=>{if(viendo())sincroniza()},60000);document.addEventListener('visibilitychange',()=>{if(viendo())sincroniza()})}
 </script>
 </body></html>

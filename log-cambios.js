@@ -9,7 +9,7 @@ var LOG_PRIMER_MES = "2026-12";           // el log empezó este mes: antes no h
 var CLAVE_QUIEN = "embudo_quien";         // { nombre, equipo } de este navegador
 var CLAVE_LOG = "embudo_log_pendiente";   // cambios anotados que faltan por subir (también la usa avance-diario.html)
 var LOG_FILAS = 200, LOG_LINEAS = 4;      // renglones y líneas por renglón que se ven antes de «Ver más»
-var COLOR_SECCION_LOG = { "Proyectos": "#2a78d6", "Parámetros": "#7a5cc9", "Hoja de detalle": "#0f8b8d", "Avance diario": "#c9761a", "Documentos": "#b4559b" };
+var COLOR_SECCION_LOG = { "Proyectos": "#2a78d6", "Parámetros": "#7a5cc9", "Hoja de detalle": "#0f8b8d", "Avance diario": "#c9761a", "Documentos": "#b4559b", "Biométricos": "#4d7c0f" };
 var registro = { cola: Promise.resolve(), datos: [], filas: LOG_FILAS, abiertos: {}, pedido: 0, aviso: "" };
 
 // ---------- Quién usa este equipo ----------
