@@ -6,7 +6,7 @@
   <title>Embudo de Proyectos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2026-12-16-agenda">
+  <link rel="stylesheet" href="styles.css?v=2026-12-25-log">
   <script>
     // Aplica el tema (claro u oscuro) antes de dibujar, para que no parpadee.
     // Se recuerda en cada computadora; si nunca se eligió, sigue al sistema.
@@ -64,7 +64,7 @@
         <span>Biométricos</span>
         <svg class="flecha-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <ul class="submenu" id="submenuBiometricos" hidden></ul></li>
-      <!-- Parámetros: submenú con «Generales» y «Recursos para cuadrillas» -->
+      <!-- Parámetros: submenú con «Generales», «Recursos para cuadrillas» y «Log de cambios» -->
       <li class="menu-grupo" id="grupoParametros"><button type="button" class="menu-opcion" id="abrirParametros" title="Parámetros" aria-expanded="false" data-submenu>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
         <span>Parámetros</span>
@@ -76,6 +76,9 @@
           <li><button type="button" class="menu-subopcion" data-seccion="recursos" title="Recursos para cuadrillas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><rect x="15" y="3" width="7" height="7" rx="1.5"/><path d="M15 5.5h7"/></svg>
             <span>Recursos para cuadrillas</span></button></li>
+          <li><button type="button" class="menu-subopcion" data-seccion="log" title="Log de cambios">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>
+            <span>Log de cambios</span></button></li>
         </ul></li>
     </ul>
   </nav>
@@ -496,6 +499,36 @@
         </div>
       </div>
 
+      <!-- Sección «Log de cambios» (Parámetros › Log de cambios): solo consulta. El código está en log-cambios.js -->
+      <div class="seccion-parametros" id="seccionLog" hidden>
+        <h2>Log de cambios</h2>
+        <p class="sub">Cada renglón es algo que se guardó para todos: cuándo, quién, desde qué equipo y qué cambió.</p>
+        <div class="lg-filtros">
+          <label class="lg-campo"><span>Buscar</span><input type="search" id="lgBuscar" placeholder="Folio, persona o cambio…"></label>
+          <label class="lg-campo"><span>Quién</span><select id="lgPersona"></select></label>
+          <label class="lg-campo"><span>Equipo</span><select id="lgEquipo"></select></label>
+          <label class="lg-campo"><span>Sección</span><select id="lgSeccion"></select></label>
+          <label class="lg-campo"><span>Fechas</span><select id="lgFechas">
+            <option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option>
+            <option value="90">Últimos 90 días</option><option value="todo">Todo</option></select></label>
+        </div>
+        <div class="lg-barra">
+          <b id="lgCuenta" aria-live="polite"></b>
+          <button type="button" id="lgActualizar">Actualizar</button>
+          <button type="button" id="lgExcel">Exportar a Excel</button>
+          <button type="button" id="lgImprimir">Imprimir</button>
+        </div>
+        <div class="lg-marco">
+          <table class="lg-tabla">
+            <thead><tr><th>Fecha y hora</th><th>Quién</th><th>Equipo</th><th>Sección</th><th>Acción</th><th>Dónde</th><th>Qué cambió (antes → después)</th></tr></thead>
+            <tbody id="lgCuerpo"></tbody>
+          </table>
+          <p class="lg-vacio" id="lgVacio" hidden></p>
+        </div>
+        <button type="button" class="lg-ver-mas" id="lgVerMas" hidden></button>
+        <p class="lg-equipo" id="lgQuien"></p>
+      </div>
+
       <div class="guardar-zona">
         <p class="nota-token">Para que los cambios los vean <strong>todos</strong>, hay que guardarlos. Solo quien tenga la <strong>clave de GitHub</strong> puede guardar (se pide una sola vez y se queda en esta computadora).</p>
         <div class="token-fila" id="filaToken">
@@ -561,6 +594,7 @@
 
   <!-- Librería que permite leer archivos de Excel desde la página -->
   <script src="lib/xlsx.full.min.js"></script>
+  <script src="log-cambios.js?v=2026-12-25"></script>
   <script>
     // ===== Configuración =====
     var ARCHIVO_EXCEL = "proyectos.xlsx";
@@ -712,6 +746,7 @@
       prepararDetalle();
       prepararHoja();
       prepararFiltros();
+      prepararLog();
       dibujarTodo();
       revisarDireccion();   // si el enlace trae #proyecto=..., abre esa hoja
     }
@@ -2082,7 +2117,7 @@
       ajustarMarcoAvance();
       window.scrollTo(0, 0);
       var marco = document.getElementById("marcoAvance");
-      if (!marco.getAttribute("src")) marco.setAttribute("src", "avance-diario.html?v=2026-12-15d");
+      if (!marco.getAttribute("src")) marco.setAttribute("src", "avance-diario.html?v=2026-12-25");
       else {   // ya estaba cargado: que tome los datos más recientes del embudo
         try { marco.contentWindow.recargarDelEmbudo(); } catch (e) {}
       }
@@ -3145,7 +3180,7 @@
       var url = "https://api.github.com/repos/" + REPO + "/contents/" + ARCHIVO_DETALLES;
       var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
       var todo;
-      return fetch(url, { headers: cabeceras, cache: "no-store" })
+      return registro.cola.then(function () { return fetch(url, { headers: cabeceras, cache: "no-store" }); })   // si el log se está subiendo, se espera su turno
         .then(function (r) {
           if (r.status === 404) return {};
           if (!r.ok) throw new Error("No se pudo leer " + ARCHIVO_DETALLES + " (error " + r.status + ").");
@@ -3803,6 +3838,7 @@
         dibujarPanel();
         fondo.classList.add("abierto");
         window.scrollTo(0, 0);
+        if (seccionParametros === "log") abrirLog();
       };
       document.getElementById("cerrar").onclick = function () { fondo.classList.remove("abierto"); };
       // Ahora Parámetros ocupa toda la pantalla: se cierra con «← Volver», «Cerrar» o la opción Embudo del menú
@@ -3866,12 +3902,13 @@
       dibujarPanel(); dibujarTodo();
     }
 
-    // Parámetros tiene dos secciones: «Generales» y «Recursos para cuadrillas» (se eligen en el submenú)
+    // Parámetros tiene tres secciones: «Generales», «Recursos para cuadrillas» y «Log de cambios» (se eligen en el submenú)
     var seccionParametros = "generales";
     function mostrarSeccionParametros(seccion) {
       seccionParametros = seccion;
       document.getElementById("seccionGenerales").hidden = seccion !== "generales";
       document.getElementById("seccionRecursos").hidden = seccion !== "recursos";
+      document.getElementById("seccionLog").hidden = seccion !== "log";   // el log es solo de consulta: ahí no sale «Guardar para todos»
       document.getElementById("fondoPanel").dataset.seccion = seccion;
       marcarMenuParametros();
     }
@@ -4268,7 +4305,7 @@
     function subirArchivo(token, ruta, base64, mensajeCommit) {
       var url = "https://api.github.com/repos/" + REPO + "/contents/" + ruta;
       var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
-      return fetch(url, { headers: cabeceras, cache: "no-store" })
+      return registro.cola.then(function () { return fetch(url, { headers: cabeceras, cache: "no-store" }); })   // si el log se está subiendo, se espera su turno
         .then(function (r) {
           if (r.status === 401) throw new Error("La clave no es válida.");
           if (r.status === 404) return {};   // el archivo aún no existe: se crea
@@ -4291,6 +4328,8 @@
     function guardar() {
       var token = leerToken() || document.getElementById("token").value.trim();
       if (!token) { mensaje("Pega tu clave de GitHub para poder guardar.", "mal"); return; }
+      if (!sabemosQuien(guardar)) return;
+      var eventos = eventosParametros(parametrosGuardados, parametros), guardados = copiar(parametros);
 
       var contenido = JSON.stringify(parametros, null, 2) + "\n";
       var base64 = btoa(unescape(encodeURIComponent(contenido)));
@@ -4298,9 +4337,11 @@
 
       // Si el Excel importado cambia la ETAPA de un proyecto (o trae proyectos nuevos), se anota en la bitácora
       var registros = importado ? cambiosDeEtapaImportados(importado.antes.proyectos, proyectos) : [];
+      var traido = importado, eventoExcel = traido && eventoImportacion(traido.archivo, traido.antes.proyectos, proyectos);
       var pasoExcel = importado
         ? subirArchivo(token, ARCHIVO_EXCEL, aBase64(bytesExcel), "Importar Excel de proyectos desde la página (" + importado.archivo + ")")
             .then(function () {
+              if (!traido.anotado) { traido.anotado = true; registrarCambios([eventoExcel]); }   // el Excel ya quedó guardado aunque falle lo que sigue
               if (registros.length) return subirBitacora(token, registros, "Cambios de etapa del Excel importado (bitácora de etapas)")
                 .catch(function () { avisar("El Excel se guardó, pero no se pudieron anotar los cambios de etapa en la bitácora."); });
             })
@@ -4311,7 +4352,8 @@
           escribirToken(token);
           document.getElementById("token").value = "";
           mostrarZonaToken();
-          parametrosGuardados = copiar(parametros);
+          parametrosGuardados = guardados;
+          registrarCambios(eventos);
           if (importado) {
             importado = null;
             textoFecha = "Datos actualizados el " + fechaBonita(new Date());
@@ -4590,11 +4632,16 @@
       return token;
     }
 
+    var eventosExcel = [];   // un Excel importado sin guardar que se guardó junto con otro cambio (para el log)
+    function sacarEventosExcel() { var l = eventosExcel; eventosExcel = []; return l; }
+
     // Sube a GitHub el Excel con los proyectos como están ahora
     function subirProyectos(token, mensajeCommit) {
       var bytes = new Uint8Array(XLSX.write(libroProyectos(), { bookType: "xlsx", type: "array" }));
+      var eventoExcel = importado && eventoImportacion(importado.archivo, importado.antes.proyectos, proyectos);
       return subirArchivo(token, ARCHIVO_EXCEL, aBase64(bytes), mensajeCommit).then(function () {
         escribirToken(token);
+        if (eventoExcel) eventosExcel = [eventoExcel];   // se anota junto con el cambio que lo guardó
         document.getElementById("detalleToken").value = "";
         bytesExcel = bytes;
         importado = null;   // si había un Excel importado sin guardar, ya quedó guardado junto con este cambio
@@ -4645,6 +4692,8 @@
       var token = tokenDetalle();
       if (!token) return;
 
+      if (!sabemosQuien(guardarDetalle)) return;
+
       var copia = copiaProyecto(p), etapaAntes = p.etapa || "";
       cambios.forEach(function (x) {
         if (!NOMBRES_CAMPO[x.campo]) NOMBRES_CAMPO[x.campo] = nombreCampo(x.campo);
@@ -4677,6 +4726,9 @@
             .catch(function () { falloBitacora = true; });
         })
         .then(function () {
+          registrarCambios(sacarEventosExcel().concat(esNuevo
+            ? eventoProyecto("Agregó", p, [{ campo: "Proyecto nuevo", despues: resumenProyectoLog(p) }])
+            : eventoProyecto("Editó", p, cambiosProyecto(copia, p))));
           bloquearDetalle(false);
           cerrarDetalle();
           dibujarTodo();
@@ -4699,6 +4751,7 @@
       if (!p || detalle.ocupado) return;
       var token = tokenDetalle();
       if (!token) { pedirConfirmacion(false); return; }
+      if (!sabemosQuien(eliminarProyecto)) return;
       var lugar = proyectos.indexOf(p);
       if (lugar === -1) return;
       proyectos.splice(lugar, 1);
@@ -4706,6 +4759,7 @@
       mensajeDetalle("Eliminando…");
       subirProyectos(token, "Eliminar proyecto " + (p.folio || p.nombre) + " desde la página")
         .then(function () {
+          registrarCambios(sacarEventosExcel().concat(eventoProyecto("Eliminó", p, [{ campo: "Proyecto", antes: resumenProyectoLog(p), despues: "Eliminado" }])));
           bloquearDetalle(false);
           cerrarDetalle();
           if (hoja.p === p) { hoja.cambios = false; irAlEmbudo(); }
@@ -5872,7 +5926,7 @@
       var url = "https://api.github.com/repos/" + REPO + "/contents/" + ARCHIVO_DETALLES;
       var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
       var todo;
-      return fetch(url, { headers: cabeceras, cache: "no-store" })
+      return registro.cola.then(function () { return fetch(url, { headers: cabeceras, cache: "no-store" }); })   // si el log se está subiendo, se espera su turno
         .then(function (r) {
           if (r.status === 401) throw new Error("La clave no es válida.");
           if (r.status === 404) return {};
@@ -5906,7 +5960,9 @@
       if (!hoja.cambios) { mensajeHoja("No hay cambios que guardar."); return; }
       var token = leerToken() || document.getElementById("hojaToken").value.trim();
       if (!token) { mensajeHoja("Pega tu clave de GitHub (arriba, junto a «Guardar para todos») para poder guardar.", "mal"); document.getElementById("hojaToken").focus(); return; }
+      if (!sabemosQuien(guardarHoja)) return;
       var clave = hoja.clave, d = detalleDe(clave), folio = hoja.p.folio || hoja.p.nombre;
+      var eventos = eventosHoja(hoja.p, detallesGuardados[clave] || {}, d, hoja.fechasAntes);
       // historial de la curva S: el avance de hoy (si ya había uno de hoy, se reemplaza)
       if (d.plan) {
         var pct = avanceTotal(d.plan.tareas), hoyT = hoyISO();
@@ -5953,6 +6009,8 @@
           hoja.fechasAntes = null;
           hoja.cerrarAlGuardar = false;
           escribirToken(token);
+          if (cierre) eventos.push(eventoProyecto("Editó", cierre.p, [{ campo: "Etapa", antes: cierre.antes, despues: cierre.p.etapa }]));
+          registrarCambios(sacarEventosExcel().concat(eventos));
           document.getElementById("hojaToken").value = "";
           // lo que otros guardaron de otros proyectos también se actualiza aquí
           Object.keys(todo).forEach(function (k) { if (k !== clave) detalles[k] = todo[k]; });
@@ -6170,7 +6228,7 @@
     function borrarArchivo(token, ruta, mensajeCommit) {
       var url = "https://api.github.com/repos/" + REPO + "/contents/" + ruta;
       var cabeceras = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
-      return fetch(url, { headers: cabeceras, cache: "no-store" })
+      return registro.cola.then(function () { return fetch(url, { headers: cabeceras, cache: "no-store" }); })   // si el log se está subiendo, se espera su turno
         .then(function (r) {
           if (r.status === 401) throw new Error("La clave no es válida.");
           if (r.status === 404) return null;   // ya no existe: nada que borrar
