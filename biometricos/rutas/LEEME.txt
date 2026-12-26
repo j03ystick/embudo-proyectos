@@ -53,7 +53,10 @@ PESTAÑAS
 - Días de descanso obligatorio (26 dic), en Parámetros: calendario por año con los días del artículo 74 de la Ley Federal del
   Trabajo. Trae cargados los de 2027; los de otro año se agregan con un botón. Un clic en un día lo agrega o lo quita, y se le
   puede poner nombre. Los Gantts lo marcan en rojo y recorren instalaciones, traslados, meta y término; los días de cada folio
-  no cambian. El calendario es de este equipo; cada simulación guarda los descansos con los que se calculó.
+  no cambian. Cada simulación guarda los descansos con los que se calculó.
+    Compartido       el calendario es el mismo en todos los equipos: un cambio hecho en cualquiera llega a los demás (al abrir
+                     Rutas, cada minuto o con "Actualizar") y queda en el Log de cambios. Si dos equipos cambian el mismo día,
+                     queda el cambio más reciente. Desde el ZIP se guarda solo en ese navegador.
     Ya guardadas     no cambian solas. Si el calendario mueve sus fechas, Escenarios dice qué días y cómo queda el término, con
                      botones para aplicarlo a esa simulación o a todas las que tengan diferencias. Las rutas no cambian.
     Escenarios base  usan siempre el calendario de Parámetros.
