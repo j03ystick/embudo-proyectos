@@ -44,6 +44,9 @@ PESTAÑAS
   ciudad, duración y fechas de inicio y fin; el camión marca los traslados y la bandera, el fin de cada cuadrilla. Líneas de
   meta y de hoy. Al pasar el mouse se resaltan sus fechas en el calendario. "Ver por días" muestra todo el detalle y se
   desplaza (la columna de cuadrillas queda fija); "Ver todo" ajusta el proyecto a la pantalla. El reporte usa la vista por días.
+- Folio en el Gantt (26 dic): cada bloque es un folio con sus propios días y muestra su número. Una planta con varios folios sale
+  con un bloque por folio (Cuautitlán 1001: C02252 y C02325). Si en Parámetros se escriben varios folios en la misma planta,
+  separados por coma, el bloque los muestra juntos con una sola duración. En bloques muy angostos («Ver todo») el folio va en vertical.
 - Nombre de cada simulación (24 dic): al simular, guardar un orden como simulación nueva o guardar una asignación manual se
   pide el nombre, con el número consecutivo como sugerencia. Se cambia después con el lápiz del comparativo o "Cambiar
   nombre". El número se conserva como referencia y no se aceptan nombres repetidos. Los escenarios base no se renombran.

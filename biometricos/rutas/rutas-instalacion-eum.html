@@ -97,7 +97,7 @@ aside{min-width:0;background:var(--paper);border:1px solid var(--line);max-heigh
 .gt{font:500 11px var(--body);fill:var(--muted);font-variant-numeric:tabular-nums}
 .gname{font:700 16px var(--display);fill:var(--ink);letter-spacing:.01em}
 .gsub{font:500 13px var(--display);fill:var(--muted)}.gsub.f{font-weight:600;fill:var(--ink)}
-.glbl{font:700 14px var(--display);pointer-events:none}.gdur{font:600 12px var(--display);opacity:.92;pointer-events:none}
+.glbl{font:700 14px var(--display);pointer-events:none}.gdur{font:600 12px var(--display);opacity:.92;pointer-events:none}.gfol{font:700 12.5px var(--display);pointer-events:none}.gfolf{opacity:.17;pointer-events:none}
 .gfec{font:600 12.5px var(--display);fill:var(--ink);pointer-events:none;font-variant-numeric:tabular-nums}.gfec.m{fill:var(--muted)}.gfl{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
 .gic{stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}.gini{font:600 12px var(--display);fill:var(--muted);pointer-events:none}.gfint{font:500 11.5px var(--display);fill:var(--muted)}
 .gfila{fill:var(--muted);opacity:.06}.gnolab{fill:var(--muted);opacity:.13}.gmesf{fill:var(--ink)}.gmes{font:700 14px var(--display);fill:var(--paper);letter-spacing:.06em}.gsemf{fill:var(--sea)}.gsem{font:600 12px var(--display);fill:var(--muted);letter-spacing:.02em}
@@ -1294,13 +1294,13 @@ function drawCrews(r){
 
 // arrastrar ubicaciones dentro de su cuadrilla. bars: grupos de esa fila en orden; onMove(cuadrilla, de, a)
 function arrastrable(svg,g,bars,ci,i,c,onMove){
-  const box=svg.parentNode,q=bars[i],name=q.l.site.ciudad;let st=null;
+  const box=svg.parentNode,q=bars[i],nf=s=>s.ciudad+(folios(s).length?' ('+folios(s).join(', ')+')':''),name=nf(q.l.site);let st=null;
   const X=e=>e.clientX-svg.getBoundingClientRect().left;
   const place=()=>{const x=X(st.e),oth=bars.filter((b,k)=>k!==i);st.to=oth.filter(b=>x>b.x+b.w/2).length;
     q.g.setAttribute('transform',`translate(${x-st.x0},0)`);
     const nx=oth[st.to],pv=oth[st.to-1],lx=nx?nx.xt-.5:pv.x+pv.w+1;
     ['x1','x2'].forEach(a=>st.line.setAttribute(a,lx));
-    tip(st.e,`<b>${esc(name)}</b>${st.to===i?'Se queda en su lugar':nx?'Antes de '+esc(nx.l.site.ciudad)+' · visita '+(st.to+1):'Al final de la ruta · visita '+(st.to+1)}`)};
+    tip(st.e,`<b>${esc(name)}</b>${st.to===i?'Se queda en su lugar':nx?'Antes de '+esc(nf(nx.l.site))+' · visita '+(st.to+1):'Al final de la ruta · visita '+(st.to+1)}`)};
   const start=()=>{if(bars.length<2)return;clearTimeout(st.hold);st.on=true;hideTip();c.quita();svg.getAnimations({subtree:true}).forEach(a=>a.finish());q.g.classList.add('dragging');g.appendChild(q.g);
     st.line=svgEl('line',{class:'gdrop',y1:c.y+2,y2:c.y+c.RH-2,x1:0,x2:0});g.appendChild(st.line);
     st.scroll=setInterval(()=>{const b=box.getBoundingClientRect(),d=st.e.clientX>b.right-36?10:st.e.clientX<b.left+c.LW+20?-10:0;if(d){box.scrollLeft+=d;place()}},30);place()};
@@ -1336,6 +1336,9 @@ const mideCtx=document.createElement('canvas').getContext('2d');
 const COND='"Barlow Condensed","Arial Narrow",sans-serif';
 function mide(t,peso,px){mideCtx.font=`${peso} ${px}px ${COND}`;return mideCtx.measureText(t).width}
 function recorta(t,ancho,peso,px){if(mide(t,peso,px)<=ancho)return t;let s=t;while(s.length>1&&mide(s+'…',peso,px)>ancho)s=s.slice(0,-1);return s.trimEnd()+'…'}
+// folios de una planta: normalmente uno; si se capturan varios en el mismo campo (coma, diagonal, punto y coma, «y»), se separan
+const folios=s=>String(s.folio||'').split(/\s*[,;/|+\n]\s*|\s+y\s+/i).map(t=>t.trim()).filter(Boolean);
+const folioTxt=s=>{const f=folios(s);return f.length>1?'Folios: '+f.join(', '):f.length?'Folio: '+f[0]:'Sin folio capturado'};
 // días naturales del eje para n días hábiles; col[k] = columna del día hábil k
 function ejeCal(n){
   const ini=new Date(P.projectStart+'T12:00:00'),d=new Date(ini);d.setDate(d.getDate()-(d.getDay()+6)%7);
@@ -1348,7 +1351,7 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
   const target=sc.params.target,rows=r.routes,{dias,col}=ejeCal(Math.max(target,r.makespan)+1),N=dias.length;
   const ancho=box.clientWidth||$('#origen').clientWidth||1200,chico=ancho<600;
   const LW=chico?112:190,FIN=74,PD=ver==='todo'?Math.max(10,(ancho-LW-FIN-2)/N):34;
-  const Y0=24,HM=24,HS=20,HD=PD>=24?34:20,TOP=Y0+HM+HS+HD,RH=70,BH=36;
+  const Y0=24,HM=24,HS=20,HD=PD>=24?34:20,TOP=Y0+HM+HS+HD,RH=88,BH=54;
   const W=LW+N*PD+FIN,H=TOP+rows.length*RH+8;
   svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const pid=svg.id,add=(p,n,a,t)=>{const e=svgEl(n,a,t);p.appendChild(e);return e};
@@ -1399,17 +1402,25 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
         const t=add(g,'g',{class:'gtras'});add(t,'rect',{x:xt+1,y:by+6,width:w,height:BH-12,rx:4,fill:`url(#${pid}-h-${id})`,stroke:cc,'stroke-width':1});
         if(w>=22){add(t,'circle',{cx:xt+1+w/2,cy:by+BH/2,r:10,fill:'var(--paper)',stroke:cc});t.appendChild(gIcon('truck',xt+1+w/2-6.5,by+BH/2-7,13,cc))}
         if(w>=16)add(t,'text',{class:'gfec m',x:xt+1+w/2,y:by+BH+14,'text-anchor':'middle'},l.travelDays+' d');
-        t.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(xt,w+2,id);tip(e,`<b>Traslado a ${esc(l.site.ciudad)}</b>${esc(rt.crew.name)}<br>${fDia(fecha(a))}${b>a?' a '+fDia(fecha(b)):''} · ${l.travelDays} d · ${fmt(l.km)} km`)});
+        t.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(xt,w+2,id);tip(e,`<b>Traslado a ${esc(l.site.ciudad)}</b>${esc(l.site.planta)} · ${esc(folioTxt(l.site))}<br>${esc(rt.crew.name)}<br>${fDia(fecha(a))}${b>a?' a '+fDia(fecha(b)):''} · ${l.travelDays} d · ${fmt(l.km)} km`)});
         t.addEventListener('mouseleave',()=>{hideTip();quita()});anima.push({el:t,ri,i})}
       const x=X(l.start)+1,w=XF(l.end)-X(l.start)-2,d0=fecha(l.start),d1=fecha(l.end),n=l.site.dias,loto=lotoOf(l.site.idx);
-      const m=add(g,'g',onMove?{class:'gub mv',tabindex:0,role:'button','data-idx':l.site.idx,'aria-label':`${l.site.ciudad}, visita ${i+1} de ${rt.legs.length}, ${rt.crew.name}, del ${fDia(d0)} al ${fDia(d1)}, ${n} días. Flechas izquierda y derecha para cambiar el orden`}:{class:'gub'});
+      const m=add(g,'g',onMove?{class:'gub mv',tabindex:0,role:'button','data-idx':l.site.idx,'aria-label':`${l.site.ciudad}, ${folioTxt(l.site)}, visita ${i+1} de ${rt.legs.length}, ${rt.crew.name}, del ${fDia(d0)} al ${fDia(d1)}, ${n} días. Flechas izquierda y derecha para cambiar el orden`}:{class:'gub'});
       add(m,'rect',{class:'gbar',x,y:by,width:w,height:BH,rx:5,fill:cc});add(m,'rect',{class:'gbri',x,y:by,width:w,height:BH,rx:5,fill:`url(#${pid}-brillo)`});
       for(let c=col[l.start];c<=col[l.end];c++)if(!dias[c].wk)add(m,'rect',{class:'gpausa',x:XC(c),y:by,width:PD,height:BH});
       // nombre y duración dentro del bloque
       const izq=w>=84,ic=[loto&&'lock',l.fixed&&'pin'].filter(Boolean).slice(0,w>=150?2:w>=100?1:0),lib=w-(izq?16:4)-ic.length*16;
       const du=[`${n} día${n===1?'':'s'}`,n+' d',''].find(t=>mide(t,600,12)<=w-6),nom=l.site.ciudad.replace(/ \(.*\)/,'').replace('San Nicolás de los Garza','San Nicolás'),at=izq?{x:x+9}:{x:x+w/2,'text-anchor':'middle'};
-      if(w>=26)add(m,'text',Object.assign({class:'glbl',y:by+15.5,fill:tx},at),recorta(nom,lib,700,14));
-      if(du)add(m,'text',Object.assign({class:'gdur',y:w>=26?by+29:by+BH/2+4,fill:tx},at),du);
+      if(w>=31)add(m,'text',Object.assign({class:'glbl',y:by+15.5,fill:tx},at),recorta(nom,lib,700,14));
+      if(du)add(m,'text',Object.assign({class:'gdur',y:w>=31?by+48:by+12,fill:tx},at),du);
+      // folio: en una etiqueta dentro del bloque; si el bloque es muy angosto, en vertical
+      const fs=folios(l.site),nf=fs.length,cab=(t,px)=>mide(t,700,px)<=w-(izq?26:px<12?1.5:7);
+      if(w>=31){let px=12.5,fo=(nf?[(nf>1?'Folios ':'Folio ')+fs.join(' · '),fs.join(' · '),...(nf>1?[fs[0]+' +'+(nf-1)]:[])]:['Sin folio','S/F']).find(t=>cab(t,px));
+        if(!fo){fo=nf===1?fs[0]:nf+' fol.';px=[12,11.5,11,10.5,10].find(q=>cab(fo,q))||9.5;if(nf===1&&!cab(fo,px))fo=recorta(fo,w-2,700,px)}
+        if(izq)add(m,'rect',{class:'gfolf',x:x+5,y:by+20.5,width:mide(fo,700,px)+10,height:16,rx:4,fill:tx});
+        add(m,'text',Object.assign({class:'gfol',y:by+33,fill:tx,style:`font-size:${px}px`},izq?{x:x+10}:at),fo)}
+      else if(w>=11&&nf){const t=fs[0]+(nf>1?' +'+(nf-1):''),cy=by+BH/2+(du?7:0);
+        if(mide(t,700,12)<=BH-(du?14:4))add(m,'text',{class:'gfol','text-anchor':'middle',fill:tx,style:'font-size:12px',transform:`translate(${x+w/2+4},${cy}) rotate(-90)`},t)}
       ic.forEach((q,k)=>m.appendChild(gIcon(q,x+w-19-k*16,by+5,12,tx)));
       // fecha inicial y final debajo
       const f0=fDia(d0),f1=fDia(d1),fy=by+BH+14;
@@ -1418,7 +1429,7 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
       else{const mm=d0.getMonth()===d1.getMonth(),t=(n>1?[mm?`${d0.getDate()}–${f1}`:`${f0}–${f1}`,`${d0.getDate()}–${d1.getDate()}`]:[f0,''+d0.getDate()]).find(t=>mide(t,600,12.5)<=w-(n>1?3:1));
         if(t)add(m,'text',{class:'gfec',x:x+w/2,y:fy,'text-anchor':'middle'},t)}
       const dl=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
-      const tt=`<b>${esc(l.site.planta)}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
+      const tt=`<b>${esc(l.site.planta)}</b><b class="tfol">${esc(folioTxt(l.site))}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
       m.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(x-1,w+2,id);tip(e,tt)});m.addEventListener('mouseleave',()=>{hideTip();quita()});
       m.addEventListener('focus',()=>marca(x-1,w+2,id));m.addEventListener('blur',quita);
       bars.push({g:m,l,x,w,xt});pos[l.site.idx]=x;anima.push({el:m,ri,i,idx:l.site.idx,x})});
@@ -1432,9 +1443,9 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
   rows.forEach((rt,ri)=>{const y=TOP+ri*RH,g=add(fijo,'g',{class:'crew','data-crew':rt.crew.id}),n=rt.legs.length,L=LW-22;
     if(ri%2)add(g,'rect',{x:0,y,width:LW,height:RH,class:'gfila'});
     add(g,'rect',{x:0,y:y+1,width:5,height:RH-2,fill:color(rt.crew.id)});add(g,'line',{class:'gl',x1:0,x2:LW,y1:y+RH,y2:y+RH});
-    add(g,'text',{class:'gname',x:14,y:y+22},recorta(rt.crew.name,L,700,16));
-    add(g,'text',{class:'gsub',x:14,y:y+40},n?recorta(`${n} planta${n===1?'':'s'} · ${rt.installDays} d${rt.travelDays&&!chico?' + '+rt.travelDays+' d traslado':''}`,L,500,13):'Sin asignación');
-    if(n)add(g,'text',{class:'gsub f',x:14,y:y+57},recorta(`${fDia(fecha(rt.legs[0].travelStart))} – ${fDia(fecha(rt.end))}`,L,600,13))});
+    add(g,'text',{class:'gname',x:14,y:y+31},recorta(rt.crew.name,L,700,16));
+    add(g,'text',{class:'gsub',x:14,y:y+49},n?recorta(`${n} planta${n===1?'':'s'} · ${rt.installDays} d${rt.travelDays&&!chico?' + '+rt.travelDays+' d traslado':''}`,L,500,13):'Sin asignación');
+    if(n)add(g,'text',{class:'gsub f',x:14,y:y+66},recorta(`${fDia(fecha(rt.legs[0].travelStart))} – ${fDia(fecha(rt.end))}`,L,600,13))});
   add(fijo,'line',{class:'gcoll',x1:LW,x2:LW,y1:Y0,y2:H-8});
   svg._fijo=fijo;const pega=()=>svg._fijo.setAttribute('transform',`translate(${box.scrollLeft},0)`);pega();
   if(!svg._scroll){svg._scroll=true;box.addEventListener('scroll',()=>svg._pega(),{passive:true})}svg._pega=pega;
