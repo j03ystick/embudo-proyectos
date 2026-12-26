@@ -100,8 +100,16 @@ aside{min-width:0;background:var(--paper);border:1px solid var(--line);max-heigh
 .glbl{font:700 14px var(--display);pointer-events:none}.gdur{font:600 12px var(--display);opacity:.92;pointer-events:none}.gfol{font:700 12.5px var(--display);pointer-events:none}.gfolf{opacity:.17;pointer-events:none}
 .gfec{font:600 12.5px var(--display);fill:var(--ink);pointer-events:none;font-variant-numeric:tabular-nums}.gfec.m{fill:var(--muted)}.gfl{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
 .gic{stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}.gini{font:600 12px var(--display);fill:var(--muted);pointer-events:none}.gfint{font:500 11.5px var(--display);fill:var(--muted)}
+.gdesc{fill:var(--bad);opacity:.16}.gdescc{fill:var(--bad)}.gdia.ds,.gdia.l.ds{fill:var(--paper);opacity:1}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.dhead b{font:700 22px var(--display);min-width:56px;text-align:center;font-variant-numeric:tabular-nums}.dhead .btn{min-width:36px}
+.dcal{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px 18px}.dmes h4{margin:0 0 4px;font:700 15px var(--display);text-transform:uppercase;letter-spacing:.05em}
+.dgr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}.dgr i{font:600 11px var(--display);color:var(--muted);padding:2px 0}
+.dgr button{font:600 13px var(--display);font-variant-numeric:tabular-nums;border:1px solid transparent;border-radius:4px;background:none;color:var(--ink);padding:0;height:26px;cursor:pointer}.dgr button:hover{border-color:var(--bad)}.dgr button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.dgr button.nl{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}.dgr button[aria-pressed=true]{background:var(--bad);color:var(--paper);font-weight:700}
+.dlist{display:grid;gap:6px;margin:0;padding:0;list-style:none}.dlist .cnote{margin:0}.dlist li{display:grid;grid-template-columns:190px minmax(160px,340px) 1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:14px}.dlist input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+@media(max-width:700px){.dlist li{grid-template-columns:1fr auto}.dlist li input,.dlist li .cnote{grid-column:1/-1}}
 .gfila{fill:var(--muted);opacity:.06}.gnolab{fill:var(--muted);opacity:.13}.gmesf{fill:var(--ink)}.gmes{font:700 14px var(--display);fill:var(--paper);letter-spacing:.06em}.gsemf{fill:var(--sea)}.gsem{font:600 12px var(--display);fill:var(--muted);letter-spacing:.02em}
-.gdia{font:600 13px var(--display);fill:var(--ink);font-variant-numeric:tabular-nums}.gdia.l{font-size:11px;fill:var(--muted)}.gdia.no{opacity:.45}.gdia.hoy{fill:#fff;opacity:1}.ghoyc{fill:var(--ok)}
+.gdia{font:600 13px var(--display);fill:var(--ink);font-variant-numeric:tabular-nums}.gdia{pointer-events:none}.gdia.l{font-size:11px;fill:var(--muted)}.gdia.no{opacity:.45}.gdia.hoy{fill:#fff;opacity:1}.ghoyc{fill:var(--ok)}
 :root[data-theme="dark"] .gdia.hoy{fill:#10171d}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gdia.hoy{fill:#10171d}}
 .gmesl{stroke:var(--muted);stroke-width:1.2;opacity:.6}.gcolf{fill:var(--paper)}.gcoll{stroke:var(--line);stroke-width:2}.gpausa{fill:var(--paper);opacity:.32;pointer-events:none}.gbri{pointer-events:none}
 .metaf{fill:var(--bad)}.ghoy{stroke:var(--ok);stroke-width:2}.ghoyf{fill:var(--ok)}.gchip{font:700 13px var(--display);fill:var(--paper);letter-spacing:.02em}.meta,.ghoy{pointer-events:none}
@@ -416,6 +424,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div class="comp" id="comp" role="status" hidden></div>
   <div class="tabs" id="tabs" role="group" aria-label="Escenarios"></div>
   <div class="tblwrap" style="margin-top:10px"><table id="cmp"></table></div>
+  <div id="descaviso" aria-live="polite"></div>
   <p class="scdesc" id="scdesc"></p>
   <div id="revision"></div>
   <div class="actions" style="margin-top:10px"><button type="button" class="btn sm" id="to-report">Generar reporte</button><button type="button" class="btn sec sm" id="to-manual">Editar este escenario a mano</button><button type="button" class="btn sec sm" id="ren-sc">Cambiar nombre</button><button type="button" class="btn sec sm" id="del-sc">Eliminar escenario</button><button type="button" class="btn sec sm" id="clear">Borrar mis simulaciones</button><button type="button" class="btn sec sm" id="restore-sc" hidden>Restaurar escenarios base</button><button type="button" class="btn sec sm" id="bk-save2">Descargar respaldo</button><label class="btn sec sm" for="bk-file" style="cursor:pointer">Cargar respaldo</label></div>
@@ -435,7 +444,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
   <div class="ganttbox"><svg id="gantt" role="group" aria-label="Diagrama de Gantt por cuadrilla"></svg></div>
   <div id="orden" aria-live="polite"></div>
-  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
+  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><span class="sw2" style="background:color-mix(in srgb,var(--bad) 30%,transparent)"></span> Descanso obligatorio</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
 </section>
 <section id="costos">
   <div class="sechead"><h2>Costos por planta: parámetros contra captura</h2><p id="cost-sub"></p></div>
@@ -492,7 +501,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
   <div class="sechead"><h2>Gantt de la asignación manual</h2><p id="mganttsub"></p></div>
   <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
   <div class="ganttbox"><svg id="mgantt" role="group" aria-label="Gantt de la asignación manual"></svg></div>
-  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
+  <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><span class="sw2" style="background:color-mix(in srgb,var(--bad) 30%,transparent)"></span> Descanso obligatorio</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
 </section>
 </div>
 
@@ -576,6 +585,14 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
     <div class="field"><label for="f-obj">Criterio de la simulación automática</label><select id="f-obj"><option value="near">Cercanía: siempre al sitio más cercano</option><option value="time">Tiempo: terminar lo antes posible</option><option value="km">Distancia: menos km, cumpliendo la meta</option></select><small>Cercanía: cada cuadrilla sale de su punto de partida y escoge el siguiente sitio según la regla de abajo. Tiempo desempata por traslado y km; distancia acepta terminar más tarde mientras no pase la meta.</small></div>
     <div class="field"><label for="f-next">Siguiente punto de la ruta (criterio Cercanía)</label><select id="f-next"><option value="km">Por distancia: el más cercano primero</option><option value="dias-asc">Por tiempo de instalación: de menor a mayor</option><option value="dias-desc">Por tiempo de instalación: de mayor a menor</option><option value="tt-desc">Por tiempo de traslado: de mayor a menor (el más lejano primero)</option></select><small>Desde donde está, la cuadrilla escoge el siguiente sitio pendiente con esta regla; si empatan, va al más cercano. Por distancia también es el de menor tiempo de traslado.</small></div>
   </div>
+</section>
+<section class="panel" id="p-desc">
+  <h3>Días de descanso obligatorio</h3>
+  <p>Los Gantts no cuentan estos días como laborables: la instalación o el traslado sigue el siguiente día de trabajo y las fechas se recorren. Haz clic en un día del calendario para agregarlo o quitarlo. El calendario es el mismo en todos los equipos. Lo que cambies aplica a las simulaciones nuevas; en las que ya tienes guardadas, Escenarios te avisa y tú decides si lo aplicas.</p>
+  <div class="dhead"><button type="button" class="btn sec sm" id="d-ant" aria-label="Año anterior">←</button><b id="d-anio" aria-live="polite"></b><button type="button" class="btn sec sm" id="d-sig" aria-label="Año siguiente">→</button><button type="button" class="btn sm" id="d-of"></button></div>
+  <div class="dcal" id="dcal"></div>
+  <ul class="dlist" id="dlist"></ul>
+  <div id="d-comp" role="status"></div>
 </section>
 <section class="panel">
   <h3>Simular</h3>
@@ -887,6 +904,7 @@ function defaultCrews(){return PRESETS[0].cfg.crews.map(c=>({name:c.name,base:c.
 function defaultParams(){return {
   crews:defaultCrews(),v7:1,
   zones:defaultZones(),days:BASE_SITES.map(s=>s.dias),added:[],removed:[],edits:{},extMaxKm:1000,target:32,circuity:1.25,sameDayKm:200,kmPerDay:600,flyOverKm:0,projectStart:'2026-11-09',wk:6,objective:'near',nextBy:'km',loto:{}}}
+let inCtx=false; // true mientras P son los datos de un escenario (ver withSc)
 let P=store.get('eum-p4',null)||defaultParams();
 P.edits=P.edits||{};P.added=P.added||[];P.removed=P.removed||[];P.crews.forEach(c=>{if(c.enabled===undefined)c.enabled=true});
 if(!P.v7){P.v7=1;P.target=32;P.wk=6;P.crews=defaultCrews();store.set('eum-p4',P)} // meta 15 dic (lunes a sábado) y cuadrillas del Escenario 1
@@ -914,7 +932,28 @@ const eff=i=>SITES[i]&&!SITES[i].removed?(+P.days[i]||0):0;
 const effDays=()=>SITES.map((s,i)=>eff(i));
 
 // ---- calendario ----
-function isWork(d){const w=d.getDay();return P.wk===7||(P.wk===6?w!==0:w!==0&&w!==6)}
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// CAL: descansos con los que se planea, [{f:'2027-02-01',n:'nombre'}]. Es uno solo para todos los equipos: son los oficiales de
+// 2027 más lo que se haya cambiado (DIAS), que se comparte en descansos.json (ver SIMULACIONES COMPARTIDAS). Cada
+// simulación guarda en snap.desc los que había al calcularla; sin ese dato (anteriores al 26 dic) no descansa ninguno.
+const lunesN=(y,m,n)=>{const d=new Date(y,m,1,12);return isoOf(new Date(y,m,1+(8-d.getDay())%7+7*(n-1),12))};
+// artículo 74 de la Ley Federal del Trabajo
+function oficiales(y){const l=[[y+'-01-01','Año Nuevo'],[lunesN(y,1,1),'Aniversario de la Constitución'],[lunesN(y,2,3),'Natalicio de Benito Juárez'],[y+'-05-01','Día del Trabajo'],[y+'-09-16','Día de la Independencia'],[lunesN(y,10,3),'Aniversario de la Revolución'],[y+'-12-25','Navidad']];
+  if(y%3===2){const d=new Date(y,5,1,12);l.push([isoOf(new Date(y,5,1+(7-d.getDay())%7,12)),'Jornada electoral federal'])} // primer domingo de junio
+  if(y%6===2)l.push([y+'-10-01','Cambio del Poder Ejecutivo Federal']);
+  return l.map(([f,n])=>({f,n})).sort((a,b)=>a.f<b.f?-1:1)}
+// DIAS = {fecha: {n: nombre, mod, q: quién, e: equipo}}; un día quitado queda con x:1 para que no regrese de otro equipo.
+// DREM = {fecha: mod} de lo que se sabe que ya está compartido.
+const diasOk=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([f,x])=>/^\d{4}-\d\d-\d\d$/.test(f)&&x&&typeof x.mod==='string'));
+let DIAS=diasOk(store.get('eum-descansos',null)),DREM=store.get('eum-desc-comp',null)||{};
+function calDe(dias){const m={};oficiales(2027).forEach(x=>m[x.f]=x.n);Object.keys(dias).forEach(f=>{if(dias[f].x)delete m[f];else m[f]=String(dias[f].n||'Día de descanso')});return Object.keys(m).sort().map(f=>({f,n:m[f]}))}
+let CAL=calDe(DIAS);
+const descPend=()=>Object.keys(DIAS).filter(f=>DIAS[f].mod>(DREM[f]||''));
+const descansos=()=>inCtx?P.desc||[]:CAL;
+const DSETS=new WeakMap();
+function descMap(l=descansos()){let m=DSETS.get(l);if(!m)DSETS.set(l,m=new Map(l.map(x=>[x.f,x.n])));return m}
+const habil=(d,wk)=>{const w=d.getDay();return wk===7||(wk===6?w!==0:w!==0&&w!==6)}; // por día de la semana, sin ver descansos
+function isWork(d){return habil(d,P.wk)&&!descMap().has(isoOf(d))}
 function dayDate(n){const d=new Date(P.projectStart+'T12:00:00');let k=0;while(true){if(isWork(d)){k++;if(k>=n)break}d.setDate(d.getDate()+1)}return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
 function dateToDay(str){if(!str||str<=P.projectStart)return 0;const t=new Date(str+'T12:00:00'),d=new Date(P.projectStart+'T12:00:00');let k=0;while(d<t){if(isWork(d))k++;d.setDate(d.getDate()+1)}return k}
 const fdate=s=>new Date(s+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'});
@@ -939,13 +978,13 @@ function sitesWith(days,geo){return SITES.map((s,i)=>Object.assign({},s,{dias:s.
 const PRE_CACHE={};
 function presetLive(sc){
   const days=effDays(),geo=geoArr(),sites=sitesWith(days,geo);
-  if(P.objective==='near'){const key='near|'+(P.nextBy||'km')+'|'+sc.id+'|'+JSON.stringify(sites.map(x=>[x.dias,x.geo,x.lat,x.lon]));
+  if(P.objective==='near'){const key='near|'+(P.nextBy||'km')+'|'+sc.id+'|'+buildCrews(sc.cfg).map(c=>c.startDay)+'|'+JSON.stringify(sites.map(x=>[x.dias,x.geo,x.lat,x.lon]));
     if(!PRE_CACHE[key]){PRE_CACHE[key]=RutaSim.solve(sites,buildCrews(sc.cfg),Object.assign({},sc.params,{objective:'near',nextBy:P.nextBy||'km'}));PRE_CACHE[key].live=true;PRE_CACHE[key].near=true}
     return PRE_CACHE[key]}
   const orig=sitesWith(null,null),ids=new Set(sc.routeIdx.flat());
   const same=sites.length===orig.length&&sites.every((x,i)=>x.dias===orig[i].dias&&x.geo===orig[i].geo&&x.lat===orig[i].lat&&x.lon===orig[i].lon)&&sites.every((x,i)=>(x.dias>0)===ids.has(i));
   if(same)return RutaSim.solve(sites,buildCrews(sc.cfg),Object.assign({},sc.params,{fixedRoutes:sc.routeIdx}));
-  const key=sc.id+'|'+JSON.stringify(sites.map(x=>[x.dias,x.geo,x.lat,x.lon]));
+  const key=sc.id+'|'+buildCrews(sc.cfg).map(c=>c.startDay)+'|'+JSON.stringify(sites.map(x=>[x.dias,x.geo,x.lat,x.lon]));
   if(!PRE_CACHE[key]){PRE_CACHE[key]=RutaSim.solve(sites,buildCrews(sc.cfg),Object.assign({},sc.params,{iters:20000,restarts:3,seed:7}));PRE_CACHE[key].live=true}
   return PRE_CACHE[key];
 }
@@ -969,6 +1008,8 @@ let results={};
 const NB=BASE_SITES.length,copy=x=>JSON.parse(JSON.stringify(x));
 const CORE=['days','zones','added','removed','edits','loto','target','circuity','sameDayKm','kmPerDay','flyOverKm','projectStart','wk','objective','nextBy','extMaxKm'];
 function coreOf(Q){const o={};CORE.forEach(k=>{if(Q[k]!==undefined)o[k]=copy(Q[k])});return o}
+// lo que se guarda con una simulación: los datos y los descansos con los que se calcula
+const snapDe=()=>Object.assign(coreOf(P),{desc:copy(descansos())});
 function coreOfSc(sc){return sc.snap||Object.assign(coreOf(defaultParams()),{target:sc.params.target,circuity:sc.params.circuity,sameDayKm:sc.params.sameDayKm,kmPerDay:sc.params.kmPerDay,flyOverKm:sc.params.flyOverKm})}
 // huella de los datos que cambian el resultado o el reporte; sirve para saber si dos juegos de datos son iguales
 function sigOf(c,crews){const num=(a,b)=>a-b;return JSON.stringify([(c.days||[]).map(d=>+d||0),c.zones.map(z=>[z.name,z.plants.slice().sort(num)]),c.added||[],(c.removed||[]).slice().sort(num),c.edits||{},c.loto||{},
@@ -979,7 +1020,7 @@ const sigSc=sc=>sigOf(coreOfSc(sc),sc.cfg.crews),sigP=()=>sigOf(P,P.crews);
 // cuadrillas cambian de un escenario a otro, se guardan aquí por planta y por nombre de cuadrilla.
 let COMUN=store.get('eum-comun',null)||{cap:{},fichas:{}};
 let BOR=store.get('eum-borrador',null); // cambios de Parámetros que no se simularon: {core,crews,fecha}
-let inCtx=false,comunTxt='';
+let comunTxt='';
 function ensureUids(){let n=false;P.added.forEach(a=>{if(!a.uid){a.uid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);n=true}});return n}
 const plantKey=(c,i)=>i<NB?'b'+i:((c.added||[])[i-NB]||{}).uid;
 const crewKey=(c,i)=>nrmName(c.name||'Cuadrilla '+(i+1));
@@ -993,7 +1034,7 @@ function stashComun(){
 function withSc(sc,fn){
   const keep=[P,SITES,CITIES,CITY_BY_KEY,inCtx],c=coreOfSc(sc);
   if(!inCtx)stashComun();
-  P=Object.assign({},P,copy(c),{cap:capFor(c)});inCtx=true;rebuildSites();
+  P=Object.assign({},P,copy(c),{cap:capFor(c),desc:sc.snap?copy(sc.snap.desc||[]):CAL});inCtx=true;rebuildSites();
   try{return fn()}finally{[P,SITES,CITIES,CITY_BY_KEY,inCtx]=keep}}
 // simulaciones guardadas antes de este cambio: traían cuadrillas, días, zonas y reglas de traslado, pero no el
 // calendario, el detalle de plantas ni LOTO. Eso se toma una sola vez de los parámetros actuales y queda fijo.
@@ -1031,7 +1072,7 @@ function useData(core,crews){
   list.map((c,i)=>({c,l:live.has(crewKey(c,i))})).sort((a,b)=>b.l-a.l).forEach(({c})=>{
     c.people=c.people.filter(p=>{const k=nrmName(p.nombre);if(!k)return true;if(seenP.has(k))return false;seenP.add(k);return true});
     const v=c.van&&nrmPlate(c.van.placas);if(v){if(seenV.has(v))c.van=null;else seenV.add(v)}});
-  P=Object.assign({},P,copy(core),{crews:list,cap:capFor(core)});saveP();
+  P=Object.assign({},P,copy(core),{crews:list,cap:capFor(core)});delete P.desc;saveP();
   // lo que quedó a medias se refería a los datos anteriores
   cancelEdit();TPL=null;$('#tpl-preview').hidden=true;FPREV=null;$('#ft-undo').hidden=true;$('#ft-result').hidden=true;
   try{localStorage.removeItem('eum-p4-prev')}catch(e){}$('#tpl-undo').hidden=true;
@@ -1078,7 +1119,7 @@ function askFirst(){
   const last=lastRun();
   if(last&&P.src&&P.src!==last.id){const l=lostFixed(coreOfSc(last),last.cfg.crews);
     if(l.length)return {last,txt:`${name(last)}, tu última simulación, tenía plantas fijas que ahora no están igual en Parámetros: ${l.map(esc).join(', ')}.${de}`}}
-  const eq=scen.slice().reverse().find(x=>!x.manual&&!x.reord&&sigSc(x)===s);
+  const eq=scen.slice().reverse().find(x=>!x.manual&&!x.reord&&sigSc(x)===s&&(!x.snap||JSON.stringify(x.snap.desc||[])===JSON.stringify(CAL)));
   if(eq)return {txt:`Los datos de Parámetros son idénticos a los de ${name(eq)}, así que el resultado será el mismo. Si querías cambiar algo, por ejemplo las plantas fijas, revisa que esté capturado arriba.`};
   return null}
 // compara el resultado de un escenario con las reglas con las que se pidió (se llama dentro de withSc)
@@ -1110,6 +1151,27 @@ function drawOrigen(){
   el.innerHTML=`<p>${same?`Estás viendo ${n}. Parámetros y Cuadrillas muestran los datos con los que se calculó.`:`Los datos de Parámetros son distintos a los de ${n}. Su resultado no cambia; para usar los datos nuevos, lanza otra simulación.`}${bor?' <b>Tus cambios sin simular no están en Parámetros en este momento.</b> Recupéralos antes de simular.':''}${sc.snapOld?' <span class="cnote">Esta simulación se guardó antes de que se conservaran todos los datos: su calendario, costos y marcas LOTO se tomaron de los parámetros que había al actualizar.</span>':''}</p>
     ${!same||bor?`<div class="actions">${same?'':`<button type="button" class="btn sec sm" id="or-back">Volver a los datos de ${esc(corto(sc))}</button>`}${bor?`<button type="button" class="btn sec sm" id="or-draft">Recuperar mis cambios sin simular (${esc(new Date(BOR.fecha).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))})</button>`:''}</div>`:''}`;
   const b=$('#or-back'),d=$('#or-draft');if(b)b.onclick=()=>select(sc.id);if(d)d.onclick=recoverDraft}
+// ---- descansos en simulaciones guardadas ----
+// Días en que el calendario de Parámetros y el de la simulación no coinciden y que sí mueven sus fechas. null si no hay.
+const SIN_DESC=[];
+function difDesc(sc){
+  if(!sc.snap)return null;
+  const sin=descMap(sc.snap.desc||SIN_DESC),con=descMap(CAL),c=sc.snap,otra=Object.assign({},sc,{snap:Object.assign({},c,{desc:CAL})});
+  if(sin.size===con.size&&[...sin.keys()].every(k=>con.has(k)))return null;
+  const fin=x=>withSc(x,()=>{const r=x===sc?res(sc):calc(x);return {r,dia:dayISO(Math.max(1,r.makespan)),hasta:dayISO(Math.max(1,r.makespan,x.params.target))}});
+  const a=fin(sc),b=fin(otra),hasta=a.hasta>b.hasta?a.hasta:b.hasta,cae=f=>f>=c.projectStart&&f<=hasta&&habil(new Date(f+'T12:00:00'),c.wk);
+  const nuevos=[...con].filter(([f])=>!sin.has(f)&&cae(f)),menos=[...sin].filter(([f])=>!con.has(f)&&cae(f));
+  return nuevos.length+menos.length?{nuevos,menos,antes:a.dia,despues:b.dia}:null}
+function aplicaDesc(l){
+  l.forEach(sc=>{sc.snap.desc=copy(CAL);cambio(sc);delete results[sc.id]});
+  const ok=store.set('eum-runs',runs);renderScen();renderManual();comparte();
+  toast(ok?(l.length===1?`${esc(l[0].name)} ya usa tu calendario de descansos.`:`${l.length} simulaciones ya usan tu calendario de descansos.`)+' El orden de las rutas no cambió.':'El navegador ya no tiene espacio y el cambio no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')}
+function drawDescAviso(){
+  const el=$('#descaviso'),sc=scen.find(s=>s.id===cur),d=sc&&difDesc(sc);if(!d){el.innerHTML='';return}
+  const dl=([f,n])=>`<b>${esc(new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',',''))}</b> (${esc(n)})`,li=l=>l.map(dl).join(', '),otras=runs.filter(x=>difDesc(x));
+  el.innerHTML=`<div class="revbox ojo"><p><b>Esta simulación no usa tu calendario de descansos actual.</b> ${d.nuevos.length?`Cuenta como laborable: ${li(d.nuevos)}. `:''}${d.menos.length?`Descansa y ya no está en tu calendario: ${li(d.menos)}. `:''}Al aplicarlo, ${d.antes===d.despues?`termina igual, el ${fdate(d.antes)}, y se recorren las demás fechas que toquen`:`termina el <b>${fdate(d.despues)}</b> en vez del ${fdate(d.antes)}`}. Las rutas y los días de cada folio no cambian.</p>
+    <div class="actions"><button type="button" class="btn sm" id="ds-una">Aplicar a ${esc(corto(sc))}</button>${otras.length>1?`<button type="button" class="btn sec sm" id="ds-todas">Aplicar a las ${otras.length} simulaciones con diferencias</button>`:''}</div></div>`;
+  $('#ds-una').onclick=()=>aplicaDesc([sc]);if($('#ds-todas'))$('#ds-todas').onclick=()=>aplicaDesc(runs.filter(x=>difDesc(x)))}
 let cur=store.get('eum-cur','A');
 let focus=null;
 // ---- orden ajustado a mano en el Gantt ----
@@ -1146,7 +1208,7 @@ function drawOrden(sc,r){
     toast(ok?`Orden guardado en ${esc(sc.name)}.`:'El navegador ya no tiene espacio y el orden no quedó guardado. Descarga un respaldo y elimina simulaciones que no uses.',ok?'ok':'bad')};
   $('#od-new').onclick=()=>{const pre=sc.manual?'M':'S',id=pre+nextId(pre);pideNombre({id,titulo:'Nombre de la simulación',texto:`Se guarda como simulación nueva a partir de ${sc.name}. Escribe un nombre o deja el sugerido.`,boton:'Guardar'},v=>{
     const orig=a.routeIdx;
-    const out=withSc(sc,()=>nombra({id,cfg:copy(sc.cfg),params:own?copy(sc.params):paramsFromP(),days:effDays(),geo:geoArr(),snap:coreOf(P),
+    const out=withSc(sc,()=>nombra({id,cfg:copy(sc.cfg),params:own?copy(sc.params):paramsFromP(),days:effDays(),geo:geoArr(),snap:snapDe(),
       routeIdx:o.routes,routeOrig:sc.routeOrig||orig,reord:true,desc:`Parte de ${sc.name} con el orden ajustado a mano en el Gantt. ${own?sc.desc||'':(sc.desc||'').split('. ')[0]+'.'}`},v));
     if(sc.manual)out.manual=true;
     delete ORDEN[sc.id];delete results[sc.id];saveOrden();addRun(out);select(out.id);renderManual();toast(`Guardado como ${esc(out.name)}. ${esc(sc.name)} conserva su orden.`,'ok')})}}
@@ -1182,8 +1244,8 @@ async function saveFile(blob,name){
   if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){if(e&&e.code==='declined')return false;toast('No se pudo descargar el archivo en esta vista.','bad');return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
 // ---- respaldo: todo lo guardado (parámetros, plantas, zonas, cuadrillas, capturas, simulaciones, manual) ----
-const BK_KEYS=['eum-p4','eum-runs','eum-hidden','eum-cur','eum-man4','eum-comun','eum-borrador','eum-orden'];
-function backupData(){stashComun();return {app:'rutas-instalacion-eum',v:9,fecha:new Date().toISOString(),datos:{'eum-p4':P,'eum-runs':runs,'eum-hidden':hiddenP,'eum-cur':cur,'eum-man4':M,'eum-comun':COMUN,'eum-borrador':BOR,'eum-orden':ORDEN}}}
+const BK_KEYS=['eum-p4','eum-runs','eum-hidden','eum-cur','eum-man4','eum-comun','eum-borrador','eum-orden','eum-descansos'];
+function backupData(){stashComun();return {app:'rutas-instalacion-eum',v:9,fecha:new Date().toISOString(),datos:{'eum-p4':P,'eum-runs':runs,'eum-hidden':hiddenP,'eum-cur':cur,'eum-man4':M,'eum-comun':COMUN,'eum-borrador':BOR,'eum-orden':ORDEN,'eum-descansos':DIAS}}}
 // ---- toast ----
 let toastT=null;
 function toast(msg,kind){const t=$('#toast');t.className=kind||'';t.setAttribute('role',kind==='bad'?'alert':'status');t.innerHTML=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,kind==='bad'?6000:3500)}
@@ -1343,7 +1405,7 @@ const folioTxt=s=>{const f=folios(s);return f.length>1?'Folios: '+f.join(', '):f
 function ejeCal(n){
   const ini=new Date(P.projectStart+'T12:00:00'),d=new Date(ini);d.setDate(d.getDate()-(d.getDay()+6)%7);
   const dias=[],col=[];let k=0;
-  while(k<n||d.getDay()!==1){const wk=d>=ini&&isWork(d);if(wk)col[++k]=dias.length;dias.push({d:new Date(d),wk});d.setDate(d.getDate()+1)}
+  while(k<n||d.getDay()!==1){const wk=d>=ini&&isWork(d);if(wk)col[++k]=dias.length;dias.push({d:new Date(d),wk,ds:d>=ini?descMap().get(isoOf(d)):undefined});d.setDate(d.getDate()+1)}
   return {dias,col}}
 function drawGantt(svg,sc,r,subEl,onMove,vista){
   const box=svg.parentNode,prev=svg._pos,ver=vista||GV;
@@ -1364,6 +1426,8 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
   // --- fondo: filas alternas, días no laborables y semanas
   rows.forEach((rt,i)=>{if(i%2)add(svg,'rect',{x:0,y:TOP+i*RH,width:W,height:RH,class:'gfila'})});
   dias.forEach((q,c)=>{if(!q.wk)add(svg,'rect',{x:XC(c),y:TOP,width:PD,height:rows.length*RH,class:'gnolab'})});
+  const tipDs=(e,q)=>{e.addEventListener('mousemove',v=>{if(!svg.querySelector('.dragging'))tip(v,`<b>${esc(q.ds)}</b>${esc(fLarga(isoOf(q.d)))}<br>Descanso obligatorio: no se trabaja`)});e.addEventListener('mouseleave',hideTip)};
+  dias.forEach((q,c)=>{if(q.ds)tipDs(add(svg,'rect',{x:XC(c),y:TOP,width:PD,height:rows.length*RH,class:'gdesc'}),q)});
   // --- encabezado: mes, semana y día
   add(svg,'rect',{x:0,y:Y0,width:W,height:HM,class:'gmesf'});add(svg,'rect',{x:0,y:Y0+HM,width:W,height:HS+HD,class:'gsemf'});
   let c0=0;for(let c=1;c<=N;c++)if(c===N||dias[c].d.getMonth()!==dias[c0].d.getMonth()){
@@ -1378,7 +1442,8 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
   const hoy=dias.findIndex(q=>isoOf(q.d)===todayISO());
   if(hoy>=0)add(svg,'rect',{x:XC(hoy)+1.5,y:Y0+HM+HS+2,width:PD-3,height:HD-4,rx:4,class:'ghoyc'});
   const banda=add(svg,'g',{class:'gbanda'}),bf=add(banda,'rect',{y:Y0+HM+HS,height:H-8-Y0-HM-HS}),bb=add(banda,'rect',{y:Y0+HM+HS,height:HD});
-  dias.forEach((q,c)=>{const x=XC(c)+PD/2,cl='gdia'+(q.wk?'':' no')+(c===hoy?' hoy':'');
+  dias.forEach((q,c)=>{if(q.ds)tipDs(add(svg,'rect',{x:XC(c)+1,y:Y0+HM+HS+2,width:PD-2,height:HD-4,rx:4,class:'gdescc'}),q)});
+  dias.forEach((q,c)=>{const x=XC(c)+PD/2,cl='gdia'+(q.ds?' ds':q.wk?'':' no')+(c===hoy&&!q.ds?' hoy':'');
     if(PD>=24){add(svg,'text',{class:cl+' l',x,y:TOP-21,'text-anchor':'middle'},'DLMMJVS'[q.d.getDay()]);add(svg,'text',{class:cl,x,y:TOP-7,'text-anchor':'middle'},q.d.getDate())}
     else if(PD>=14||c%7===0)add(svg,'text',{class:cl,x,y:TOP-6,'text-anchor':'middle'},q.d.getDate())});
   add(svg,'line',{class:'gmesl',x1:0,x2:W,y1:TOP,y2:TOP});
@@ -1429,7 +1494,7 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
       else{const mm=d0.getMonth()===d1.getMonth(),t=(n>1?[mm?`${d0.getDate()}–${f1}`:`${f0}–${f1}`,`${d0.getDate()}–${d1.getDate()}`]:[f0,''+d0.getDate()]).find(t=>mide(t,600,12.5)<=w-(n>1?3:1));
         if(t)add(m,'text',{class:'gfec',x:x+w/2,y:fy,'text-anchor':'middle'},t)}
       const dl=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
-      const tt=`<b>${esc(l.site.planta)}</b><b class="tfol">${esc(folioTxt(l.site))}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
+      const tt=`<b>${esc(l.site.planta)}</b><b class="tfol">${esc(folioTxt(l.site))}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${dias.slice(col[l.start],col[l.end]).filter(q=>q.ds).map(q=>`<br>Descanso el ${fDia(q.d)}: ${esc(q.ds)}`).join('')}${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
       m.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(x-1,w+2,id);tip(e,tt)});m.addEventListener('mouseleave',()=>{hideTip();quita()});
       m.addEventListener('focus',()=>marca(x-1,w+2,id));m.addEventListener('blur',quita);
       bars.push({g:m,l,x,w,xt});pos[l.site.idx]=x;anima.push({el:m,ri,i,idx:l.site.idx,x})});
@@ -1449,7 +1514,8 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
   add(fijo,'line',{class:'gcoll',x1:LW,x2:LW,y1:Y0,y2:H-8});
   svg._fijo=fijo;const pega=()=>svg._fijo.setAttribute('transform',`translate(${box.scrollLeft},0)`);pega();
   if(!svg._scroll){svg._scroll=true;box.addEventListener('scroll',()=>svg._pega(),{passive:true})}svg._pega=pega;
-  if(subEl)subEl.textContent=`Día 1 = ${dayDate(1)}. Con ${P.wk} días laborables por semana, el día ${r.makespan} cae el ${dayDate(Math.max(1,r.makespan))} y la meta (día ${target}) el ${dayDate(target)}.`;
+  const ds=dias.slice(0,col[Math.max(target,r.makespan,1)]).filter(q=>q.ds&&habil(q.d,P.wk)).map(q=>fDia(q.d));
+  if(subEl)subEl.textContent=`Día 1 = ${dayDate(1)}. Con ${P.wk} días laborables por semana${ds.length?` y sin contar ${ds.length===1?'el descanso':'los descansos'} del ${ds.join(', ')}`:''}, el día ${r.makespan} cae el ${dayDate(Math.max(1,r.makespan))} y la meta (día ${target}) el ${dayDate(target)}.`;
   svg._pos={id:sc.id,ver,pos};
   if(!vista){if(prev&&prev.id===sc.id&&prev.ver===ver&&!svg._ojo)desliza(anima,prev.pos);else entrada(svg,anima)}
   applyFocus();
@@ -1602,7 +1668,7 @@ function select(id){cur=id;store.set('eum-cur',id);focus=null;const sc=scen.find
 function renderScen(){
   let sc=scen.find(s=>s.id===cur);if(!sc){sc=scen[0];cur=sc.id}
   const r=res(sc);
-  drawCompare();withSc(sc,()=>{drawHeader(sc,r);$('#revision').innerHTML=auditBox(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'),(c,a,b)=>moverEnGantt(sc,c,a,b));drawOrden(sc,r);drawCosts(sc,r);drawAssume()});drawOrigen();
+  drawCompare();withSc(sc,()=>{drawHeader(sc,r);$('#revision').innerHTML=auditBox(sc,r);drawLegend(r);drawMap(sc,r);drawCrews(r);drawGantt($('#gantt'),sc,r,$('#ganttsub'),(c,a,b)=>moverEnGantt(sc,c,a,b));drawOrden(sc,r);drawCosts(sc,r);drawAssume()});drawDescAviso();drawOrigen();
 }
 
 // ================= PARÁMETROS =================
@@ -1963,8 +2029,41 @@ $('#tpl-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
   TPL=Object.assign(planImport(parsed),{file:f.name});showPreview(TPL);$('#tpl-preview').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 const RULES={'f-target':'target','f-circ':'circuity','f-same':'sameDayKm','f-kmday':'kmPerDay','f-fly':'flyOverKm','f-start':'projectStart','f-wk':'wk','f-obj':'objective','f-next':'nextBy'};
-function fillRules(){for(const id in RULES)$('#'+id).value=P[RULES[id]]}
-for(const id in RULES)$('#'+id).addEventListener('change',e=>{const k=RULES[id];P[k]=k==='projectStart'?(e.target.value||'2026-11-09'):(k==='objective'||k==='nextBy')?e.target.value:+e.target.value;changed(k==='projectStart'||k==='wk')});
+function fillRules(){for(const id in RULES)$('#'+id).value=P[RULES[id]];drawDesc()}
+for(const id in RULES)$('#'+id).addEventListener('change',e=>{const k=RULES[id];P[k]=k==='projectStart'?(e.target.value||'2026-11-09'):(k==='objective'||k==='nextBy')?e.target.value:+e.target.value;changed(k==='projectStart'||k==='wk');if(k==='wk')drawDesc()});
+
+// ---- editor de descansos ----
+let dAnio=+(P.projectStart||'').slice(0,4)||2027;if(!CAL.some(x=>x.f.startsWith(dAnio+'-'))&&CAL.length)dAnio=+CAL.find((x,i)=>x.f.slice(0,4)>=dAnio||i===CAL.length-1).f.slice(0,4);
+// cambios: [{f, n}] agrega o renombra; [{f, x:1}] quita
+function editaCal(cambios,msg){
+  const q=quien();cambios.forEach(c=>{const v=(DIAS[c.f]||{}).mod||'',t=new Date().toISOString();
+    DIAS[c.f]=Object.assign(c.x?{x:1}:{n:c.n},{mod:t>v?t:new Date(+new Date(v)+1).toISOString()},q?{q:q.nombre,e:q.equipo}:{})});
+  const ok=store.set('eum-descansos',DIAS);ponCal();comparte();
+  if(msg||!ok)toast(ok?msg:'El navegador ya no tiene espacio y el calendario no quedó guardado.',ok?'ok':'bad')}
+function ponCal(){CAL=calDe(DIAS);results={};drawDesc();changed(true)}
+const fLarga=f=>new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+let dPinta=false;
+function drawDesc(){
+  const act=document.activeElement,edi=act&&act.dataset&&act.dataset.n?[act.dataset.n,act.value,act.selectionStart,act.selectionEnd]:null;dPinta=true; // si se está escribiendo un nombre, no se pierde
+  const m=descMap(CAL),of=oficiales(dAnio),falta=of.filter(x=>!m.has(x.f)),b=$('#d-of');
+  $('#d-anio').textContent=dAnio;b.hidden=!falta.length;b.textContent=falta.length===of.length?`Agregar los ${of.length} oficiales de ${dAnio}`:`Agregar ${falta.length===1?'el oficial que falta':`los ${falta.length} oficiales que faltan`} de ${dAnio}`;
+  let h='';for(let k=0;k<12;k++){const p=new Date(dAnio,k,1,12),n=new Date(dAnio,k+1,0).getDate(),nom=p.toLocaleDateString('es-MX',{month:'long'});
+    h+=`<div class="dmes"><h4>${nom}</h4><div class="dgr">${'LMMJVSD'.split('').map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat((p.getDay()+6)%7)}`;
+    for(let d=1;d<=n;d++){const x=new Date(dAnio,k,d,12),f=isoOf(x),t=m.get(f);h+=`<button type="button" data-f="${f}" class="${habil(x,P.wk)?'':'nl'}" aria-pressed="${!!t}" aria-label="${fLarga(f)}${t?', descanso: '+esc(t):''}"${t?` title="${esc(t)}"`:''}>${d}</button>`}
+    h+='</div></div>'}
+  $('#dcal').innerHTML=h;
+  const l=CAL.filter(x=>x.f.startsWith(dAnio+'-'));
+  $('#dlist').innerHTML=l.length?l.map(x=>`<li><b>${fLarga(x.f)}</b><input type="text" maxlength="60" data-n="${x.f}" value="${esc(x.n)}" aria-label="Nombre del descanso del ${fLarga(x.f)}"><span class="cnote">${of.some(o=>o.f===x.f)?'Oficial':'Agregado'}${DIAS[x.f]&&DIAS[x.f].q?` · ${esc(DIAS[x.f].q)}, ${esc(DIAS[x.f].e||'')}`:''}${habil(new Date(x.f+'T12:00:00'),P.wk)?'':' · cae en un día que no se trabaja'}</span><button type="button" class="btn sec sm" data-q="${x.f}" aria-label="Quitar ${esc(x.n)}">Quitar</button></li>`).join(''):`<li><span class="cnote">Sin descansos en ${dAnio}.</span></li>`;
+  const quita=f=>editaCal([{f,x:1}],`${fLarga(f)} vuelve a contar como día normal.`);
+  $('#dcal').querySelectorAll('button').forEach(e=>e.onclick=()=>{const f=e.dataset.f;
+    if(m.has(f))quita(f);else editaCal([{f,n:(of.find(o=>o.f===f)||{n:'Día de descanso'}).n}],`${fLarga(f)} queda como descanso. Puedes cambiarle el nombre en la lista.`);
+    const z=$(`#dcal [data-f="${f}"]`);if(z)z.focus()});
+  $('#dlist').querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>quita(e.dataset.q));
+  $('#dlist').querySelectorAll('[data-n]').forEach(e=>{e.onkeydown=v=>{if(v.key==='Enter')e.blur()};e.onblur=()=>{const f=e.dataset.n,n=e.value.trim()||'Día de descanso',x=CAL.find(y=>y.f===f);if(!dPinta&&x&&x.n!==n)editaCal([{f,n}],'Nombre guardado.')}});
+  if(edi){const e=$(`#dlist [data-n="${edi[0]}"]`);if(e){e.value=edi[1];e.focus({preventScroll:true});e.setSelectionRange(edi[2],edi[3])}}
+  dPinta=false}
+$('#d-ant').onclick=()=>{dAnio--;drawDesc()};$('#d-sig').onclick=()=>{dAnio++;drawDesc()};
+$('#d-of').onclick=()=>{const m=descMap(CAL),n=oficiales(dAnio).filter(x=>!m.has(x.f));editaCal(n,`Se agregaron ${n.length} descansos oficiales de ${dAnio}.`)};
 
 function changed(cal){ensureUids();saveP();rebuildSites();pruneManual();drawCrewEditor();drawZones();drawPlants();fillNewPlantForm();renderManual();renderScen()}
 
@@ -1983,7 +2082,7 @@ function simular(){
   const id='S'+nextId('S');
   pideNombre({id,titulo:'Nombre de la simulación',texto:'Escribe un nombre que te ayude a distinguirla, o deja el sugerido. Podrás cambiarlo después.',boton:'Simular'},v=>calcula(id,v))}
 function calcula(id,nombre){
-  const cfg=cfgFromP(),params=paramsFromP(),days=effDays(),geo=geoArr(),snap=coreOf(P);
+  const cfg=cfgFromP(),params=paramsFromP(),days=effDays(),geo=geoArr(),snap=snapDe();
   $('#run').disabled=true;$('#status').textContent='Calculando rutas…';
   setTimeout(()=>{
     const t0=performance.now();
@@ -2007,7 +2106,7 @@ $('#bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   try{localStorage.setItem('eum-p4-prev',JSON.stringify(P))}catch(x){}
   BK_KEYS.forEach(k=>{try{if(b.datos[k]!==undefined)localStorage.setItem(k,JSON.stringify(b.datos[k]));else localStorage.removeItem(k)}catch(x){}});store.set('eum-restaurado',true);
   toast('Respaldo del '+new Date(b.fecha).toLocaleString('es-MX')+' cargado. Recargando…','ok');setTimeout(()=>location.reload(),900)};
-$('#reset').onclick=()=>{stashComun();const cat=P.cat;P=defaultParams();P.vNear=1;P.cap=capFor(P);if(cat)P.cat=cat;fillRules();changed(true);toast('Parámetros restablecidos.','ok')};
+$('#reset').onclick=()=>{stashComun();const cat=P.cat;P=defaultParams();P.vNear=1;P.cap=capFor(P);if(cat)P.cat=cat;fillRules();changed(true);toast('Parámetros restablecidos. El calendario de descansos no cambió'+(EMB?', porque es de todos los equipos.':'.'),'ok')};
 let clrArm=false,clrTimer=0;const clrOff=()=>{clearTimeout(clrTimer);clrArm=false;const b=$('#clear');b.textContent='Borrar mis simulaciones';b.classList.remove('danger')};
 $('#clear').onclick=()=>{const mias=runs.filter(esMia),b=$('#clear');
   if(!mias.length){toast(runs.length?'No hay simulaciones hechas en este equipo. Las de otros equipos se eliminan una por una.':'No hay simulaciones que borrar.');return}
@@ -2115,7 +2214,7 @@ $('#m-copy').onclick=()=>{const sc=scen.find(s=>s.id===$('#m-from').value);if(!s
 $('#m-empty').onclick=()=>{M.routes={};saveM();renderManual();toast('Asignación vaciada.')};
 $('#m-save').onclick=()=>{const id='M'+nextId('M');pideNombre({id,titulo:'Nombre de la asignación',texto:'Escribe un nombre que te ayude a distinguirla, o deja el sugerido. Podrás cambiarlo después.',boton:'Guardar'},v=>{const sc=manualSc();const r=evaluate(sc);
   const pend=SITES.filter((s,i)=>eff(i)>0&&!sc.routeIdx.some(a=>a.includes(i))).length;
-  const out={id,manual:true,cfg:sc.cfg,params:sc.params,days:sc.days,geo:sc.geo,snap:coreOf(P),routeIdx:sc.routeIdx,
+  const out={id,manual:true,cfg:sc.cfg,params:sc.params,days:sc.days,geo:sc.geo,snap:snapDe(),routeIdx:sc.routeIdx,
     desc:`Asignación manual. ${sc.built.map((c,k)=>`${c.name}: ${sc.routeIdx[k].length} plantas${c.startDay?' (inicia '+fdate(c.start)+')':''}`).join('; ')}.${pend?' Quedaron '+pend+' plantas sin asignar.':''}`};
   nombra(out,v);addRun(out,r);select(out.id);go('escenarios');toast(`Guardado como ${esc(out.name)}.`,'ok')})};
 $('#to-manual').onclick=()=>{$('#m-from').value=cur;$('#m-copy').click();go('manual')};
@@ -2159,7 +2258,6 @@ const DS3=[['elec','DS-3 trabajos eléctricos','Eléctrico'],['loto','DS-3 canda
 const DS3_WARN=30; // días antes del vencimiento en que se avisa "por vencer"
 const DS3_REQ=['segurista','oficial','medio oficial'];
 const ds3Req=p=>DS3_REQ.includes(nrmName(p&&p.puesto));
-const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayISO=()=>isoOf(new Date());
 const addDaysISO=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return isoOf(d)};
 // estado de una constancia: falta | vencido | porvencer | ok. Con "at" se revisa que siga vigente en esa fecha.
@@ -2439,7 +2537,7 @@ function fichasReport(sc,r){
 $('#rep-fichas').onchange=()=>renderReport();
 function drawAssume(){$('#assume').innerHTML=[
  `Se programan las plantas con días de instalación mayores a cero; en este escenario son ${effDays().filter(d=>d>0).length} plantas y ${effDays().reduce((a,b)=>a+b,0)} días. Las plantas, sus duraciones, altas y bajas se manejan en Parámetros → Plantas.`,
- `Un día del modelo es un día de trabajo de la cuadrilla. La meta es el día ${P.target} (${dayDate(P.target)}), contando ${P.wk===6?'de lunes a sábado':P.wk===5?'de lunes a viernes':P.wk+' días por semana'} desde el día 1 (${dayDate(1)}); el calendario se cambia en Parámetros y no descuenta festivos.`,
+ `Un día del modelo es un día de trabajo de la cuadrilla. La meta es el día ${P.target} (${dayDate(P.target)}), contando ${P.wk===6?'de lunes a sábado':P.wk===5?'de lunes a viernes':P.wk+' días por semana'} desde el día 1 (${dayDate(1)}); no cuentan los descansos obligatorios de su calendario${descansos().length?'':' (este escenario no tiene ninguno)'}. El calendario se cambia en Parámetros.`,
  'Distancia por carretera estimada como línea recta entre ciudades × 1.25. Hasta 200 km se viaja temprano y se instala el mismo día; arriba de eso, 1 día de traslado por cada 600 km. Esto reemplaza la columna de traslado capturada.',
  'Cada cuadrilla atiende una planta a la vez, también en la asignación manual, y una planta no se divide entre cuadrillas. Dos cuadrillas sí pueden estar en la misma ciudad en plantas distintas.',
  'Cada cuadrilla puede tener su propia fecha de inicio; si su primera planta está lejos, el traslado desde la base empieza ese día. El término del proyecto se cuenta desde el día 1 general.',
@@ -2461,12 +2559,14 @@ if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()
 // usaron el mismo número, lo conserva la que se subió primero y la otra toma el siguiente libre.
 // El repositorio es público: las fichas de cuadrilla (personas, teléfonos, NSS, vehículos) NUNCA se suben, ni los montos capturados.
 // Abierto como archivo suelto (ZIP) no hay con quién compartir y todo se queda en el navegador.
-const SIM_RUTA='biometricos/rutas/simulaciones.json';
+// El calendario de descansos se comparte igual, en biometricos/rutas/descansos.json: {v:1, dias:DIAS}. Se junta día por día: gana el
+// cambio más reciente, así dos equipos pueden cambiar días distintos a la vez.
+const SIM_RUTA='biometricos/rutas/simulaciones.json',DESC_RUTA='biometricos/rutas/descansos.json';
 const quien=()=>EMB?EMB.quienSoy():null;
 const esMia=x=>{const q=quien();return !!x.solo||!x.quien||!!q&&x.quien===q.nombre&&x.equipo===q.equipo};
 function cambio(sc){const t=new Date().toISOString();sc.mod=sc.mod&&t<=sc.mod?new Date(+new Date(sc.mod)+1).toISOString():t}
 function lapida(sc){if(sc.solo)return;COMP.borradas[sc.uid]=new Date().toISOString();store.set('eum-comp',COMP)}
-const porSubir=()=>runs.filter(x=>!x.solo&&COMP.base[x.uid]!==x.mod).length+Object.keys(COMP.borradas).filter(u=>COMP.base[u]!==undefined).length;
+const porSubir=()=>descPend().length+runs.filter(x=>!x.solo&&COMP.base[x.uid]!==x.mod).length+Object.keys(COMP.borradas).filter(u=>COMP.base[u]!==undefined).length;
 function autorDe(sc){if(PRESETS.includes(sc)||!EMB&&!sc.quien)return '';
   const f=sc.creada?new Date(sc.creada).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'';
   return (sc.quien?`<span class="cnum">${esc([sc.quien,sc.equipo,f].filter(Boolean).join(' · '))}</span>`:'')+(!EMB?'':sc.solo?'<span class="pill solo">Solo en este equipo</span>':COMP.base[sc.uid]!==sc.mod?'<span class="pill solo">Por subir</span>':'')}
@@ -2498,16 +2598,39 @@ function siguiente(rem){
   return {hay:!!(nuevas.length+editadas.length+quitadas.length),nuevas,editadas,quitadas,antes,rem:{sims:listo,raras:rem.raras,borradas:Object.assign({},rem.borradas,Object.fromEntries(quitadas.map(x=>[x.uid,j.bor[x.uid]])))}}}
 function leeLista(d,sha){if(!d||!Array.isArray(d.sims))throw new Error('La lista compartida está dañada. No se cambió nada.');
   return {sims:d.sims.filter(simValida),raras:d.sims.filter(x=>!simValida(x)),borradas:d.borradas||{},sha}}
-const urlSim=()=>'https://api.github.com/repos/'+EMB.REPO+'/contents/'+SIM_RUTA;
+const urlGit=ruta=>'https://api.github.com/repos/'+EMB.REPO+'/contents/'+ruta;
 const VACIA={v:1,sims:[],borradas:{}};
 function errorGit(st){const e=new Error(st===401?'La clave de GitHub no es válida o ya venció. Cámbiala en ⚙ Parámetros.':st===403||st===404?'La clave de GitHub no tiene permiso para guardar.':'GitHub respondió con el error '+st+'.');e.st=st;return e}
-async function leeComp(token){
-  if(!token){const r=await fetch('simulaciones.json?v='+Date.now(),{cache:'no-store'});if(r.status===404)return leeLista(VACIA);if(!r.ok)throw errorGit(r.status);return leeLista(await r.json())}
-  const r=await EMB.pedirGitHub(urlSim(),token);if(r.status===404)return leeLista(VACIA);if(!r.ok)throw errorGit(r.status);
+async function leeRuta(ruta,token){
+  if(!token){const r=await fetch(ruta.split('/').pop()+'?v='+Date.now(),{cache:'no-store'});if(r.status===404)return {};if(!r.ok)throw errorGit(r.status);return {d:await r.json()}}
+  const u=urlGit(ruta),r=await EMB.pedirGitHub(u,token);if(r.status===404)return {};if(!r.ok)throw errorGit(r.status);
   const a=await r.json();let t;
   if(a.content)t=new TextDecoder().decode(Uint8Array.from(atob(a.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-  else{const x=await EMB.pedirGitHub(urlSim(),token,{crudo:true});if(!x.ok)throw errorGit(x.status);t=await x.text()} // más de 1 MB
-  return leeLista(JSON.parse(t),a.sha)}
+  else{const x=await EMB.pedirGitHub(u,token,{crudo:true});if(!x.ok)throw errorGit(x.status);t=await x.text()} // más de 1 MB
+  return {d:JSON.parse(t),sha:a.sha}}
+async function leeComp(token){const x=await leeRuta(SIM_RUTA,token);return leeLista(x.d||VACIA,x.sha)}
+async function leeDesc(token){const x=await leeRuta(DESC_RUTA,token);if(x.d&&(!x.d.dias||typeof x.d.dias!=='object'))throw new Error('El calendario compartido está dañado. No se cambió nada.');return {dias:diasOk(x.d&&x.d.dias),sha:x.sha}}
+const juntaDias=rem=>{const o=Object.assign({},rem);Object.keys(DIAS).forEach(f=>{if(!o[f]||DIAS[f].mod>o[f].mod)o[f]=DIAS[f]});return o};
+async function subeDesc(token,rem){
+  for(let k=1;;k++){
+    const q=quien(),van=Object.keys(DIAS).filter(f=>DIAS[f].mod>((rem.dias[f]||{}).mod||''));if(!van.length)return rem;
+    van.forEach(f=>{if(!DIAS[f].q){DIAS[f].q=q.nombre;DIAS[f].e=q.equipo}});
+    const todo=juntaDias(rem.dias),antes=new Map(calDe(rem.dias).map(x=>[x.f,x.n])),luego=new Map(calDe(todo).map(x=>[x.f,x.n]));
+    const cuerpo={message:`Rutas de Biométricos: calendario de descansos (${q.nombre})`,content:EMB.textoABase64('{"v":1,"dias":{\n'+Object.keys(todo).sort().map(f=>JSON.stringify(f)+':'+JSON.stringify(todo[f])).join(',\n')+'\n}}\n')};
+    if(rem.sha)cuerpo.sha=rem.sha;
+    const r=await EMB.pedirGitHub(urlGit(DESC_RUTA),token,{method:'PUT',body:JSON.stringify(cuerpo)});
+    if(r.ok){const cs=van.filter(f=>antes.get(f)!==luego.get(f)).map(f=>({campo:fLarga(f)+' de '+f.slice(0,4),antes:antes.get(f)||'Día normal',despues:luego.get(f)||'Día normal'}));
+      if(cs.length)try{EMB.registrarCambios([{seccion:'Biométricos',accion:'Editó',donde:'Calendario de descansos',nombre:'Rutas de instalación',cambios:cs}])}catch(e){}
+      return {dias:todo}}
+    if(r.status!==409&&r.status!==422||k>=5)throw errorGit(r.status);
+    await new Promise(f=>setTimeout(f,400+Math.random()*900));rem=await leeDesc(token)}}
+function aplicaDias(rem){
+  const antes=new Map(CAL.map(x=>[x.f,x.n]));DIAS=juntaDias(rem.dias);DREM=Object.fromEntries(Object.keys(rem.dias).map(f=>[f,rem.dias[f].mod]));
+  store.set('eum-descansos',DIAS);store.set('eum-desc-comp',DREM);
+  const luego=new Map(calDe(DIAS).map(x=>[x.f,x.n])),mas=[...luego.keys()].filter(f=>!antes.has(f)),menos=[...antes.keys()].filter(f=>!luego.has(f)),nom=[...luego.keys()].some(f=>antes.has(f)&&antes.get(f)!==luego.get(f));
+  if(!mas.length&&!menos.length&&!nom)return;
+  ponCal();const l=a=>a.slice(0,3).map(fLarga).join(', ')+(a.length>3?` y ${a.length-3} más`:'');
+  toast(`Otro equipo cambió el calendario de descansos.${mas.length?' Se agregó: '+l(mas)+'.':''}${menos.length?' Se quitó: '+l(menos)+'.':''}`,'ok')}
 async function subeComp(token,rem){
   for(let k=1;;k++){
     const s=siguiente(rem);if(!s.hay)return rem;
@@ -2516,7 +2639,7 @@ async function subeComp(token,rem){
     const cuerpo={message:`Rutas de Biométricos: ${que}${n>1?` y ${n-1} más`:''} (${q.nombre})`,
       content:EMB.textoABase64('{"v":1,"borradas":'+JSON.stringify(s.rem.borradas)+',"sims":[\n'+todas.map(x=>JSON.stringify(x)).join(',\n')+'\n]}\n')};
     if(rem.sha)cuerpo.sha=rem.sha;
-    const r=await EMB.pedirGitHub(urlSim(),token,{method:'PUT',body:JSON.stringify(cuerpo)});
+    const r=await EMB.pedirGitHub(urlGit(SIM_RUTA),token,{method:'PUT',body:JSON.stringify(cuerpo)});
     if(r.ok){try{EMB.registrarCambios(eventosSim(s))}catch(e){}return s.rem}
     if(r.status!==409&&r.status!==422||k>=5)throw errorGit(r.status);
     await new Promise(f=>setTimeout(f,400+Math.random()*900));rem=await leeComp(token)}} // otro equipo guardó al mismo tiempo: se lee y se junta otra vez
@@ -2525,6 +2648,7 @@ function eventosSim(s){
   return s.nuevas.map(x=>ev('Agregó',x,[{campo:x.manual?'Asignación manual':'Simulación',despues:crewSummary(x)}]))
     .concat(s.editadas.map(x=>{const a=s.antes[x.uid],c=[];if(a.name!==x.name)c.push({campo:'Nombre',antes:a.name,despues:x.name});
       if(JSON.stringify(a.routeIdx)!==JSON.stringify(x.routeIdx))c.push({campo:'Orden de las rutas',despues:x.reord?'Ajustado a mano en el Gantt':'Regresó al orden calculado'});
+      if(JSON.stringify(a.snap&&a.snap.desc||[])!==JSON.stringify(x.snap&&x.snap.desc||[]))c.push({campo:'Días de descanso',despues:(x.snap.desc||[]).map(d=>d.f).join(', ')||'Ninguno'});
       return ev('Editó',x,c.length?c:[{campo:'Simulación',despues:'Actualizada'}])}))
     .concat(s.quitadas.map(x=>ev('Eliminó',x,[{campo:'Simulación',antes:x.name,despues:'Eliminada'}])))}
 // pone en pantalla la lista ya junta
@@ -2550,18 +2674,27 @@ function aplicaComp(rem){
 // no se cambia la lista mientras se arrastra en el Gantt o se escribe un nombre
 let tocando=false;addEventListener('pointerdown',()=>{tocando=true},true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{tocando=false},true));
 const libre=async()=>{while(tocando||$('#dlg-nombre').open||$('#run').disabled)await new Promise(f=>setTimeout(f,300))};
-let compEst={},compCorre=null,compOtra=false,compPregunto=false;
+let compEst={},compCorre=null,compOtra=false,compPregunto=false,descCuando=null;
 function sincroniza(){
   if(!EMB)return Promise.resolve();
   if(compCorre){compOtra=true;return compCorre}
-  compCorre=(async()=>{do{compOtra=false;try{
+  const falla=e=>({error:e.st||/dañad[ao]/.test(e.message)?e.message:'No hay conexión con el repositorio. Se intentará de nuevo.'});
+  compCorre=(async()=>{do{compOtra=false;let est={};
+    try{ // primero el calendario: es un archivo pequeño
+      const token=EMB.leerToken();let rem=await leeDesc(token);
+      if(token&&quien()&&Object.keys(DIAS).some(f=>DIAS[f].mod>((rem.dias[f]||{}).mod||''))){
+        const sube=EMB.registro.cola.then(()=>subeDesc(token,rem));EMB.registro.cola=sube.catch(()=>{});rem=await sube}
+      await libre();aplicaDias(rem);descCuando=new Date()
+    }catch(e){est=falla(e)}
+    try{
       const token=EMB.leerToken();let rem=await leeComp(token);const q=quien();
       if(token&&q&&siguiente(rem).hay){
         runs.forEach(x=>{if(!x.solo&&!x.quien){x.quien=q.nombre;x.equipo=q.equipo}});
         const sube=EMB.registro.cola.then(()=>subeComp(token,rem));EMB.registro.cola=sube.catch(()=>{}); // en fila con los demás guardados de la página
         rem=await sube}
-      await libre();aplicaComp(rem);compEst={}
-    }catch(e){compEst={error:e.st||/dañada/.test(e.message)?e.message:'No hay conexión con el repositorio. Se intentará de nuevo.'}}}while(compOtra);
+      await libre();aplicaComp(rem)
+    }catch(e){est=falla(e)}
+    compEst=est}while(compOtra);
     compCorre=null;drawComp()})();
   return compCorre}
 // después de un cambio hecho por la persona: si hace falta, primero se pregunta quién es
@@ -2569,7 +2702,19 @@ function comparte(insiste){
   if(!EMB)return;drawComp();
   if(porSubir()&&EMB.leerToken()&&!quien()&&(insiste||!compPregunto)){compPregunto=true;EMB.pedirQuien().then(sincroniza);return}
   sincroniza()}
+function drawDescComp(){
+  const el=$('#d-comp'),n=descPend().length,b=[];let t;
+  if(!EMB)t='Abierto como archivo suelto: el calendario se guarda solo en este navegador.';
+  else if(n&&!EMB.leerToken())t='<b>Tu cambio todavía no llega a los demás equipos:</b> este equipo no tiene la clave de GitHub. Pégala en ⚙ Parámetros, presiona «Guardar para todos» y regresa aquí.';
+  else if(n&&!quien()){t='<b>Tu cambio todavía no llega a los demás equipos:</b> falta decir quién usa este equipo.';b.push('<button type="button" class="btn sm" id="dc-quien">Decir quién y compartir</button>')}
+  else if(compEst.error)t=`<span class="no">${esc(compEst.error)}</span>${n?' Tu cambio está guardado aquí y falta compartirlo.':''}`;
+  else if(n)t='Compartiendo tu cambio con los demás equipos…';
+  else t=`<b>Compartido con todos los equipos.</b>${descCuando?` Última revisión: ${descCuando.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}`:''}`;
+  if(EMB)b.push('<button type="button" class="btn sec sm" id="dc-act">Actualizar</button>');
+  el.className='comp'+(EMB&&compEst.error?' mal':EMB&&n?' ojo':'');el.innerHTML=`<div><p>${t}</p></div><div class="actions">${b.join('')}</div>`;
+  if($('#dc-act'))$('#dc-act').onclick=e=>{e.target.disabled=true;sincroniza()};if($('#dc-quien'))$('#dc-quien').onclick=()=>comparte(true)}
 function drawComp(){
+  drawDescComp();
   const el=$('#comp');if(!EMB){el.hidden=true;return}
   const solas=runs.filter(x=>x.solo).length,faltan=porSubir(),n=runs.filter(x=>!x.solo&&COMP.base[x.uid]!==undefined).length,p=[],b=[];
   const hora=COMP.cuando?new Date(COMP.cuando).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'';
@@ -2587,6 +2732,7 @@ function drawComp(){
   $('#co-act').onclick=e=>{e.target.disabled=true;e.target.textContent='Actualizando…';sincroniza()};
   if($('#co-quien'))$('#co-quien').onclick=()=>comparte(true);
   if($('#co-todas'))$('#co-todas').onclick=()=>{runs.forEach(x=>{if(x.solo){delete x.solo;if(!x.mod)x.mod='2026-01-01T00:00:00.000Z'}});store.set('eum-runs',runs);drawCompare();comparte(true)}}
+drawDescComp();
 if(EMB){drawComp();sincroniza();
   const viendo=()=>!document.hidden&&EMB.biometricosAbierto();
   setInterval(()=>{if(viendo())sincroniza()},60000);document.addEventListener('visibilitychange',()=>{if(viendo())sincroniza()})}
