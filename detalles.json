@@ -994,7 +994,17 @@
         "etapa": "Concluido",
         "fecha": "2026-12-23"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "Acta Entrega C01573.pdf",
+        "ruta": "propuestas/C01573/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 7795074
+      }
+    }
   },
   "C02301": {
     "etapas": [
