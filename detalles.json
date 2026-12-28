@@ -1055,5 +1055,17 @@
         "fecha": "2026-12-23"
       }
     ]
+  },
+  "C02111": {
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "C02111 - Acta de Entrega - Rehubicacion de 2 camaras - EUM 1008 ALG Tezontepec.pdf",
+        "ruta": "propuestas/C02111/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 1746098
+      }
+    }
   }
 }
