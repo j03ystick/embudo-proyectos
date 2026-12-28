@@ -1034,7 +1034,17 @@
         "etapa": "En Ejecución",
         "fecha": "2026-12-23"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "C02345 - REPORTE IMPLEMENTACION IEQSA.pdf",
+        "ruta": "propuestas/C02345/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 271309
+      }
+    }
   },
   "C02319": {
     "etapas": [
