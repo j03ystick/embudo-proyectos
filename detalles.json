@@ -1073,5 +1073,17 @@
         "fecha": "2026-12-28"
       }
     ]
+  },
+  "C02101": {
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "2101 - ACTA DE ENTREGA.pdf",
+        "ruta": "propuestas/C02101/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 1653945
+      }
+    }
   }
 }
