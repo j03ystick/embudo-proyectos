@@ -775,7 +775,17 @@
         "etapa": "Planeación | Suministro",
         "fecha": "2026-12-21"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "tecnica": {
+        "nombre": "C02087 EUM 1001 Propuesta Técnica 2 nodos troqueles AFH 8 y 10.pdf",
+        "ruta": "propuestas/C02087/tecnica.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 619638
+      }
+    }
   },
   "C02397": {
     "etapas": [
