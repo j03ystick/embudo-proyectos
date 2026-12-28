@@ -956,7 +956,17 @@
         "etapa": "Concluido",
         "fecha": "2026-12-23"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "Acta entrega C01495 Tezontepec firmada.pdf",
+        "ruta": "propuestas/C01495/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 262044
+      }
+    }
   },
   "C01569": {
     "etapas": [
