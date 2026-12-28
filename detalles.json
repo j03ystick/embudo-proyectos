@@ -653,7 +653,15 @@
         "etapa": "Concluido",
         "fecha": "2026-12-19"
       }
-    ]
+    ],
+    "propuestas": {
+      "carta": {
+        "nombre": "Reporte Fotografico Huamantla C02399.pdf",
+        "ruta": "propuestas/C02399/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 343423
+      }
+    }
   },
   "C02282": {
     "etapas": [
