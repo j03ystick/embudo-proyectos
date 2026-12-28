@@ -1012,7 +1012,17 @@
         "etapa": "En Ejecución",
         "fecha": "2026-12-23"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "C02265 - Reporte - IEQSA Qro ALG - Adecuación Nodo Checador.pdf",
+        "ruta": "propuestas/C02265/carta.pdf",
+        "fecha": "2026-12-28",
+        "tamano": 263230
+      }
+    }
   },
   "C02345": {
     "etapas": [
