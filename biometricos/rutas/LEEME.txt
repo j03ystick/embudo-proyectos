@@ -148,7 +148,8 @@ PESTAÑAS
                 SEGURISTA y PLATAFORMA = la planta los debe llevar. Se marcan a mano en la tabla, en Editar o en
                 la plantilla (columnas "Requiere Segurista" y "Requiere Plataforma", Sí/No; vacío = No; sin la
                 columna se conserva lo que había). No cambian rutas ni costos: salen como etiqueta en la bitácora,
-                la asignación manual, el reporte y al pasar el mouse en el Gantt. Cada simulación guarda las suyas.
+                la asignación manual y el reporte, y con icono en el Gantt (casco = Segurista, plataforma de
+                elevación = Plataforma). Cada simulación guarda las suyas.
                 Carga masiva: "Descargar plantilla" (vacía o con las plantas actuales), llenarla en Excel y
                 "Cargar plantilla" (.xlsx o .csv). Zona es obligatoria en cada fila. Las zonas se reconstruyen
                 con el archivo: se crean las que vengan nuevas y se eliminan las que queden sin plantas.
