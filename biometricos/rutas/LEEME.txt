@@ -136,7 +136,8 @@ PESTAÑAS
     Zonas       las de la plantilla de plantas (hoy R1 a R6). Una planta solo puede estar en una zona.
                 Cada zona muestra su costo proyectado.
     Plantas     tabla con Zona, Folio, Planta, Ciudad, Estado, Días de instalación, Viáticos, Ejecución y
-                Proyectado (= Viáticos + Ejecución) y la casilla LOTO. Filtros por texto y zona.
+                Proyectado (= Viáticos + Ejecución) y las casillas LOTO, Segurista y Plataforma.
+                Filtros por texto y zona.
                 LOTO = la planta requiere bloqueo y etiquetado en cualquier conexión eléctrica (FEMSA y
                 envases). Por omisión vienen marcadas las de zona R6 (FEMSA); se cambia en la tabla o en
                 Editar. No cambia las rutas. La plantilla de plantas trae la columna "Requiere LOTO (Sí/No)";
@@ -144,6 +145,10 @@ PESTAÑAS
                 Una planta que entra a R6 (alta nueva, Editar, panel de Zonas o plantilla) queda marcada con
                 LOTO aunque antes dijera No; si alguna de R6 no lo requiere, se desmarca a mano después. EDITAR corrige cualquier dato
                 (zona incluida); QUITAR/Restaurar; alta de plantas nuevas (se pintan en el mapa).
+                SEGURISTA y PLATAFORMA = la planta los debe llevar. Se marcan a mano en la tabla, en Editar o en
+                la plantilla (columnas "Requiere Segurista" y "Requiere Plataforma", Sí/No; vacío = No; sin la
+                columna se conserva lo que había). No cambian rutas ni costos: salen como etiqueta en la bitácora,
+                la asignación manual, el reporte y al pasar el mouse en el Gantt. Cada simulación guarda las suyas.
                 Carga masiva: "Descargar plantilla" (vacía o con las plantas actuales), llenarla en Excel y
                 "Cargar plantilla" (.xlsx o .csv). Zona es obligatoria en cada fila. Las zonas se reconstruyen
                 con el archivo: se crean las que vengan nuevas y se eliminan las que queden sin plantas.
