@@ -115,7 +115,7 @@ aside{min-width:0;background:var(--paper);border:1px solid var(--line);max-heigh
 .metaf{fill:var(--bad)}.ghoy{stroke:var(--ok);stroke-width:2}.ghoyf{fill:var(--ok)}.gchip{font:700 13px var(--display);fill:var(--paper);letter-spacing:.02em}.meta,.ghoy{pointer-events:none}
 .gbanda{opacity:0;transition:opacity .18s;pointer-events:none}.gbanda.on{opacity:1}.gbanda rect:first-child{opacity:.12}.gbanda rect:last-child{opacity:.3}
 .gub,.gtras{transform-box:fill-box;transform-origin:left center}.gub .gbar{transition:filter .15s}.gub:hover .gbar{filter:brightness(1.1) drop-shadow(0 2px 5px rgba(0,0,0,.35))}
-.gbarra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin:0 0 10px}.gbarra .gtip{margin:0;flex:1 1 420px}.gley svg{vertical-align:-3px;color:var(--muted)}.gley span{-webkit-print-color-adjust:exact;print-color-adjust:exact}.gley .sw2{display:inline-block;width:16px;height:12px;vertical-align:-1px}
+.gbarra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin:0 0 10px}.gbarra .gtip{margin:0;flex:1 1 420px}.gexp{display:flex;align-items:center;gap:8px}.gexp span{font:600 12px var(--body);color:var(--muted)}.gley svg{vertical-align:-3px;color:var(--muted)}.gley span{-webkit-print-color-adjust:exact;print-color-adjust:exact}.gley .sw2{display:inline-block;width:16px;height:12px;vertical-align:-1px}
 .meta{stroke:var(--bad);stroke-width:2;stroke-dasharray:5 4}
 .metat{font:600 12px var(--display);fill:var(--bad);letter-spacing:.04em}
 .gnote{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;align-items:center}
@@ -444,7 +444,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt por cuadrilla</h2><p id="ganttsub"></p></div>
-  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
+  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div><div class="gexp" role="group" aria-label="Exportar el Gantt"><span>Exportar</span><button type="button" class="btn sec sm" data-gx="xml" title="Descarga el Gantt para abrirlo en Microsoft Project">Project (XML)</button><button type="button" class="btn sec sm" data-gx="xlsx" title="Descarga el Gantt dibujado en Excel">Excel</button></div></div>
   <div class="ganttbox"><svg id="gantt" role="group" aria-label="Diagrama de Gantt por cuadrilla"></svg></div>
   <div id="orden" aria-live="polite"></div>
   <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><span class="sw2" style="background:color-mix(in srgb,var(--bad) 30%,transparent)"></span> Descanso obligatorio</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
@@ -502,7 +502,7 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
 </section>
 <section>
   <div class="sechead"><h2>Gantt de la asignación manual</h2><p id="mganttsub"></p></div>
-  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div></div>
+  <div class="gbarra"><p class="gtip">Para cambiar el orden, arrastra una ubicación dentro de su cuadrilla (en celular, mantenla presionada y luego arrastra). Con teclado: selecciónala con Tab y usa ← →. La duración no cambia; traslados y fechas se recalculan.</p><div class="seg" role="group" aria-label="Escala del Gantt"><button type="button" data-gv="dias" aria-pressed="true">Ver por días</button><button type="button" data-gv="todo" aria-pressed="false">Ver todo</button></div><div class="gexp" role="group" aria-label="Exportar el Gantt"><span>Exportar</span><button type="button" class="btn sec sm" data-gx="xml" data-de="manual" title="Descarga el Gantt para abrirlo en Microsoft Project">Project (XML)</button><button type="button" class="btn sec sm" data-gx="xlsx" data-de="manual" title="Descarga el Gantt dibujado en Excel">Excel</button></div></div>
   <div class="ganttbox"><svg id="mgantt" role="group" aria-label="Gantt de la asignación manual"></svg></div>
   <div class="gnote gley"><span><span class="solid"></span> Instalación</span><span><span class="hatch"></span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5v7H1zM9.5 6.5h3L15 9v2H9.5zM4 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM12 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"/></svg> Traslado</span><span><span class="sw2" style="background:color-mix(in srgb,var(--muted) 18%,transparent)"></span> Día no laborable</span><span><span class="sw2" style="background:color-mix(in srgb,var(--bad) 30%,transparent)"></span> Descanso obligatorio</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8V14H4zM5.7 7.5V5.2a2.3 2.3 0 0 1 4.6 0v2.3"/></svg> Requiere LOTO</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h6M6 2v5l-2 2.5h8L10 7V2M8 9.5V14"/></svg> Planta fija</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.5V2h8.5l-2 3 2 3H4"/></svg> Fin de la cuadrilla</span><span><span class="sw2" style="background:var(--bad);width:3px"></span> Meta</span><span><span class="sw2" style="background:var(--ok);width:3px"></span> Hoy</span></div>
 </section>
@@ -1960,8 +1960,116 @@ const XL=(()=>{
     if(cur||row.length){row.push(cur);rows.push(row)}
     return rows;
   }
-  return {book,readXlsx,readCsv};
+  return {book,zip,readXlsx,readCsv};
 })();
+// ================= exportar el Gantt: XML de Microsoft Project y Excel con el diagrama =================
+// Los dos salen del mismo escenario que se ve en el Gantt, con sus mismas fechas. Se llaman dentro de withSc (P = datos del escenario).
+const GX_COL=['2A78D6','EB6834','1BAF7A','EDA100','E87BA4','008300','6250D6','E34948','8A6420','17A2B8','B5179E','5A7D00','0B5394','C2410C','0E7490','7C3AED','A16207','BE123C','4D7C0F','475569']; // --c1 a --c20 del tema claro
+const gxTxt=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/\s+/g,' ').trim();
+const gxEsc=v=>gxTxt(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gxMas=(f,n)=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return isoOf(d)};
+function gxDatos(sc,r){ // filas del Gantt: c = cuadrilla, t = traslado, i = instalación; prev = número de la fila anterior de la misma cuadrilla
+  const filas=[];
+  r.routes.filter(rt=>rt.legs.length).forEach(rt=>{
+    const a=rt.legs[0].travelStart,nom=gxTxt(rt.crew.name),col=GX_COL[(slotOf(rt.crew.id)-1)%GX_COL.length];let prev=null;
+    const pon=o=>{filas.push(Object.assign({col,crew:nom,s:dayISO(o.a),e:dayISO(o.b),d:o.b-o.a+1},o));return filas.length};
+    pon({t:'c',a,b:rt.end,n:nom});
+    rt.legs.forEach(l=>{const s=l.site,x={folio:folios(s).join(', '),ciudad:gxTxt(s.ciudad),estado:gxTxt(s.estado)};
+      if(l.travelDays)prev=pon(Object.assign({t:'t',a:l.travelStart,b:l.travelStart+l.travelDays-1,n:'Traslado a '+x.ciudad,km:l.km,prev},x));
+      prev=pon(Object.assign({t:'i',a:l.start,b:l.end,n:gxTxt(s.planta),prev,loto:lotoOf(s.idx),marcas:MARCAS.filter(([k])=>marcaOf(k,s.idx)).map(q=>q[1])},x))})});
+  if(!filas.length)return null;
+  const a=Math.min(...filas.map(f=>f.a)),b=Math.max(...filas.map(f=>f.b));
+  return {nombre:gxTxt(sc.name),filas,a,b,s:dayISO(a),e:dayISO(b),meta:dayISO(sc.params.target),wk:P.wk,desc:descansos().slice(),folios:filas.filter(f=>f.t==='i').length,crews:filas.filter(f=>f.t==='c').length};
+}
+function gxXml(g){
+  const ini=f=>f+'T08:00:00',fin=f=>f+'T17:00:00',H=n=>`PT${n*8}H0M0S`,si=v=>v?'Sí':'No';
+  const TX=[['Folio',188743731],['Ciudad',188743734],['Estado',188743737],['Cuadrilla',188743740],['LOTO',188743743],['Segurista',188743746],['Plataforma',188743747]];
+  const T=[{id:0,lvl:0,num:'0',n:'Rutas de instalación · '+g.nombre,s:g.s,e:g.e,d:g.b-g.a+1,sum:1}];let c=0,k=0;
+  g.filas.forEach((f,i)=>{const id=i+1;
+    if(f.t==='c'){c++;k=0;T.push({id,lvl:1,num:''+c,n:f.n,s:f.s,e:f.e,d:f.d,sum:1,meta:g.meta});return}
+    T.push({id,lvl:2,num:c+'.'+(++k),n:f.t==='t'?`${f.n} (${fmt(f.km)} km)`:`${f.folio?f.folio+' · ':''}${f.n} (${f.ciudad})`,s:f.s,e:f.e,d:f.d,prev:f.prev,ancla:!f.prev&&f.a>g.a,
+      x:[f.folio,f.ciudad,f.estado,f.crew].concat(f.t==='i'?[si(f.loto),si(f.marcas.includes('Segurista')),si(f.marcas.includes('Plataforma'))]:[])})});
+  // jornada de 8 horas en los días laborables del escenario, para que Project llegue a las mismas fechas al recalcular
+  const hrs='<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime><WorkingTime><FromTime>13:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes>';
+  const wd=[1,2,3,4,5,6,7].map(n=>{const w=g.wk===7||(g.wk===6?n!==1:n!==1&&n!==7);return `<WeekDay><DayType>${n}</DayType><DayWorking>${+w}</DayWorking>${w?hrs:''}</WeekDay>`}).join('');
+  const ex=g.desc.map(x=>`<Exception><EnteredByOccurrences>0</EnteredByOccurrences><TimePeriod><FromDate>${x.f}T00:00:00</FromDate><ToDate>${x.f}T23:59:00</ToDate></TimePeriod><Occurrences>1</Occurrences><Name>${gxEsc(x.n)}</Name><Type>1</Type><DayWorking>0</DayWorking></Exception>`).join('');
+  // Project exige este orden de elementos
+  const tarea=t=>`<Task><UID>${t.id}</UID><ID>${t.id}</ID><Name>${gxEsc(t.n)}</Name><Active>1</Active><Manual>0</Manual><Type>1</Type><IsNull>0</IsNull><OutlineNumber>${t.num}</OutlineNumber><OutlineLevel>${t.lvl}</OutlineLevel><Priority>500</Priority><Start>${ini(t.s)}</Start><Finish>${fin(t.e)}</Finish><Duration>${H(t.d)}</Duration><DurationFormat>7</DurationFormat><EffortDriven>0</EffortDriven><Estimated>0</Estimated><Milestone>0</Milestone><Summary>${t.sum||0}</Summary><PercentComplete>0</PercentComplete><ActualDuration>PT0H0M0S</ActualDuration><RemainingDuration>${H(t.d)}</RemainingDuration>`
+    +`<ConstraintType>${t.ancla?4:0}</ConstraintType><CalendarUID>-1</CalendarUID>${t.ancla?`<ConstraintDate>${ini(t.s)}</ConstraintDate>`:''}${t.meta?`<Deadline>${fin(t.meta)}</Deadline>`:''}`
+    +(t.prev?`<PredecessorLink><PredecessorUID>${t.prev}</PredecessorUID><Type>1</Type><CrossProject>0</CrossProject><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>`:'')
+    +(t.x||[]).map((v,i)=>v?`<ExtendedAttribute><FieldID>${TX[i][1]}</FieldID><Value>${gxEsc(v)}</Value></ExtendedAttribute>`:'').join('')+'</Task>';
+  const tit=gxEsc('Rutas de instalación · '+g.nombre);
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Project xmlns="http://schemas.microsoft.com/project">
+<SaveVersion>14</SaveVersion><Name>${tit}</Name><Title>${tit}</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>${ini(g.s)}</StartDate><FinishDate>${fin(g.e)}</FinishDate><CalendarUID>1</CalendarUID><DefaultStartTime>08:00:00</DefaultStartTime><DefaultFinishTime>17:00:00</DefaultFinishTime><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>${g.wk*480}</MinutesPerWeek><DaysPerMonth>${g.wk===7?30:g.wk===6?26:20}</DaysPerMonth><DurationFormat>7</DurationFormat><WeekStartDay>1</WeekStartDay><NewTasksAreManual>0</NewTasksAreManual>
+<ExtendedAttributes>${TX.map(([n,f],i)=>`<ExtendedAttribute><FieldID>${f}</FieldID><FieldName>Text${i+1}</FieldName><Alias>${n}</Alias></ExtendedAttribute>`).join('')}</ExtendedAttributes>
+<Calendars><Calendar><UID>1</UID><Name>Rutas (${g.wk} días por semana)</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID><WeekDays>${wd}</WeekDays>${ex?`<Exceptions>${ex}</Exceptions>`:''}</Calendar></Calendars>
+<Tasks>
+${T.map(tarea).join('\n')}
+</Tasks>
+</Project>
+`;
+}
+function gxExcel(g){
+  // --- estilos: cada combinación distinta se registra una vez
+  const reg=base=>{const l=base.slice();return {l,id:x=>{let i=l.indexOf(x);if(i<0)i=l.push(x)-1;return i}}};
+  const fuente=o=>`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||10}"/><color rgb="FF${o.c||'18232C'}"/><name val="Arial"/><family val="2"/></font>`;
+  const relleno=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const lado=(n,v)=>v?`<${n} style="${v[0]}"><color rgb="FF${v[1]}"/></${n}>`:`<${n}/>`;
+  const borde=o=>`<border>${lado('left',o.l)}${lado('right',o.r)}<top/>${lado('bottom',o.b)}<diagonal/></border>`;
+  const FU=reg([fuente({})]),RE=reg(['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>']),BO=reg([borde({})]),XF=reg(['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']),DX=reg([]);
+  const est=({f={},r,b={},nf=0,h='',v='center',ind=0})=>XF.id(`<xf numFmtId="${nf}" fontId="${FU.id(fuente(f))}" fillId="${r?RE.id(relleno(r)):0}" borderId="${BO.id(borde(b))}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${h?` horizontal="${h}"`:''} vertical="${v}"${ind?` indent="${ind}"`:''}/></xf>`);
+  const claro=(c,p)=>[0,2,4].map(i=>Math.round(parseInt(c.substr(i,2),16)*p+255*(1-p)).toString(16).padStart(2,'0')).join('').toUpperCase();
+  const L=n=>{let s='';while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+  const serie=f=>Math.round(Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10))/864e5)+25569,dma=f=>f.split('-').reverse().join('/');
+  // --- hoja: celdas[fila][columna] = [valor, estilo]
+  const cel={},pon=(r,c,v,s)=>{(cel[r]=cel[r]||{})[c]=[v,s]},une=[],alto={};
+  const ROJO='D11F2D',OSC='18232C',C0=7,H=7,ds=new Map(g.desc.map(x=>[x.f,x.n]));
+  const lun=f=>{const d=new Date(f+'T12:00:00');return (d.getDay()+6)%7};
+  const ini=gxMas(g.s,-lun(g.s)),ult=g.e>g.meta?g.e:g.meta,fin=gxMas(ult,6-lun(ult)),dias=[];
+  for(let f=ini;f<=fin;f=gxMas(f,1)){const d=new Date(f+'T12:00:00');dias.push({f,d,ds:ds.has(f),wk:habil(d,g.wk)&&!ds.has(f),lu:d.getDay()===1})}
+  const N=dias.length,UC=C0+N-1,UF=H+g.filas.length;
+  pon(1,1,'Gantt de rutas · '+g.nombre,est({f:{b:1,sz:16}}));alto[1]=24;
+  pon(2,1,`Del ${dma(g.s)} al ${dma(g.e)} · Meta: ${dma(g.meta)} · ${g.folios} folio${g.folios===1?'':'s'} · ${g.crews} cuadrilla${g.crews===1?'':'s'}`,est({f:{c:'555555'}}));
+  pon(3,1,'Color fuerte = instalación · Color claro = traslado · Gris = día no laborable · Rosa = descanso obligatorio · Línea roja = meta. Si cambias el Comienzo o el Fin de una tarea, su barra se mueve.',est({f:{c:'555555'}}));
+  const eh=c=>est({f:{b:1,c:'FFFFFF'},r:OSC,h:c<4?'left':'center'});
+  ['Folio','Tarea','Ciudad','Días','Comienzo','Fin'].forEach((t,i)=>{const c=i+1;for(let r=5;r<=H;r++)pon(r,c,r===5?t:null,eh(c));une.push(`${L(c)}5:${L(c)}${H}`)});
+  const sMes=est({f:{b:1,c:'FFFFFF'},r:OSC,h:'left'}),sSem=est({f:{b:1,sz:9},r:'E8ECEF',h:'left'});let m0=0;
+  dias.forEach((q,i)=>{const c=C0+i;
+    pon(5,c,i===m0?q.d.toLocaleDateString('es-MX',{month:'long'}).toUpperCase()+' '+q.d.getFullYear():null,sMes);
+    if(i===N-1||dias[i+1].d.getMonth()!==q.d.getMonth()){if(i>m0)une.push(`${L(C0+m0)}5:${L(c)}5`);m0=i+1}
+    pon(6,c,q.lu?'Semana '+(i/7+1):null,sSem);if(q.lu)une.push(`${L(c)}6:${L(c+6)}6`);
+    pon(H,c,serie(q.f),est({f:{sz:8,b:q.ds,c:q.ds?'B00020':q.wk?OSC:'888888'},r:q.ds?'F9C9CF':q.wk?'F4F6F7':'D9DEE2',nf:165,h:'center'}))});
+  const cf=[],HR=['hair','D5DADE'];
+  g.filas.forEach((f,i)=>{const r=H+1+i,cu=f.t==='c',tr=f.t==='t',fo={b:cu,i:tr,c:tr?'666666':OSC},re=cu?claro(f.col,.18):null,b={b:HR};alto[r]=cu?20:16.5;
+    [cu||tr?null:f.folio||'S/F',f.n,cu?null:f.ciudad,f.d,serie(f.s),serie(f.e)].forEach((v,k)=>pon(r,k+1,v,est({f:fo,r:cu&&!k?f.col:re,b,nf:k>3?164:0,h:k<3?'left':'center',ind:k===1&&!cu?1:0})));
+    dias.forEach((q,k)=>pon(r,C0+k,null,est({r:q.ds?'FBE3E6':q.wk?null:'EEF0F2',b:{b:HR,l:q.lu?['thin','B8C0C6']:null,r:q.f===g.meta?['medium',ROJO]:null}})));
+    const raya=cu?`<border><left/><right/><top style="thin"><color rgb="FF${f.col}"/></top><bottom style="thin"><color rgb="FF${f.col}"/></bottom></border>`:'';
+    const dx=DX.id(`<dxf><fill><patternFill patternType="solid"><fgColor rgb="FF${cu?re:tr?claro(f.col,.42):f.col}"/><bgColor rgb="FF${cu?re:tr?claro(f.col,.42):f.col}"/></patternFill></fill>${raya}</dxf>`);
+    cf.push(`<conditionalFormatting sqref="${L(C0)}${r}:${L(UC)}${r}"><cfRule type="expression" dxfId="${dx}" priority="${i+1}"><formula>AND(${L(C0)}$${H}&gt;=$E${r},${L(C0)}$${H}&lt;=$F${r})</formula></cfRule></conditionalFormatting>`)});
+  let sd='';for(let r=1;r<=UF;r++){const x=cel[r]||{},n=r>H&&g.filas[r-H-1].t!=='c';
+    sd+=`<row r="${r}"${alto[r]?` ht="${alto[r]}" customHeight="1"`:''}${n?' outlineLevel="1"':''}>`+Object.keys(x).map(Number).sort((a,b)=>a-b).map(c=>{const [v,s]=x[c],ref=L(c)+r;return v==null||v===''?`<c r="${ref}" s="${s}"/>`:typeof v==='number'?`<c r="${ref}" s="${s}"><v>${v}</v></c>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${gxEsc(v)}</t></is></c>`}).join('')+'</row>'}
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',OR='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PR='http://schemas.openxmlformats.org/package/2006/relationships',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const hoja=`${X}<worksheet xmlns="${NS}"><sheetPr><outlinePr summaryBelow="0"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${L(UC)}${UF}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="${C0-1}" ySplit="${H}" topLeftCell="${L(C0)}${H+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15" outlineLevelRow="1"/><cols>${[9.5,46,23,6,11.5,11.5].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}<col min="${C0}" max="${UC}" width="3.4" customWidth="1"/></cols><sheetData>${sd}</sheetData><mergeCells count="${une.length}">${une.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>${cf.join('')}<pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const lista=(t,l)=>`<${t} count="${l.length}">${l.join('')}</${t}>`;
+  const estilos=`${X}<styleSheet xmlns="${NS}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="d"/></numFmts>${lista('fonts',FU.l)}${lista('fills',RE.l)}${lista('borders',BO.l)}<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>${lista('cellXfs',XF.l)}<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>${lista('dxfs',DX.l)}</styleSheet>`;
+  return XL.zip([
+    {name:'[Content_Types].xml',data:`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}worksheet+xml"/></Types>`},
+    {name:'_rels/.rels',data:`${X}<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${OR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`${X}<workbook xmlns="${NS}" xmlns:r="${OR}"><sheets><sheet name="Gantt" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Gantt!$5:$${H}</definedName></definedNames></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`${X}<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${OR}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OR}/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:estilos},{name:'xl/worksheets/sheet1.xml',data:hoja}]);
+}
+function exportaGantt(tipo,manual){
+  let g;
+  if(manual){const sc=manualSc();g=gxDatos(sc,evaluate(sc))}
+  else{const sc=scen.find(s=>s.id===cur);g=sc&&withSc(sc,()=>gxDatos(sc,res(sc)))}
+  if(!g){toast('Este Gantt no tiene plantas programadas; no hay nada que exportar.','bad');return}
+  const xml=tipo==='xml',blob=xml?new Blob([gxXml(g)],{type:'application/xml'}):gxExcel(g);
+  saveFile(blob,`Gantt rutas - ${g.nombre.replace(/[\\/:*?"<>|]/g,'-')}.${xml?'xml':'xlsx'}`).then(ok=>{if(ok)toast(xml?'Archivo para Project descargado. Ábrelo desde Project: Archivo › Abrir, y en el tipo de archivo elige «Formato XML».':'Gantt descargado en Excel.','ok')});
+}
+document.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>exportaGantt(b.dataset.gx,b.dataset.de==='manual'));
+
 const TPL_HEAD=['Zona','Folio','Planta','Ciudad','Estado','Días de instalación','Viáticos','Ejecución','Proyectado (se calcula)','Requiere LOTO (Sí/No)',...MARCAS.map(([k,n])=>`Requiere ${n} (Sí/No)`)];
 function tplDownload(withData){
   const geo=geoArr(),rows=[TPL_HEAD.slice()];
