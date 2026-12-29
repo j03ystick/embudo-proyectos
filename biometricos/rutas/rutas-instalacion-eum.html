@@ -251,10 +251,13 @@ dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:
 .plantbl tr.removed td{opacity:.6}
 .plantbl thead th{position:sticky;top:0;z-index:1}
 .rowops{display:flex;gap:6px}
+.plantbl th:nth-child(2),.plantbl tbody td:nth-child(2){position:sticky;left:0;background:var(--paper)}.plantbl thead th:nth-child(2){z-index:2}
+.plantbl th,.plantbl td{padding-left:7px;padding-right:7px}
 .pill.edit{background:var(--sea);color:var(--c1)}
 .origen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:6px;padding:10px 14px;font-size:14px}
 .origen.mod{border-left-color:var(--warn)}.origen p{margin:0;flex:1 1 320px}.origen .actions{margin:0}
 .fx.loto{border-color:var(--bad);color:var(--bad)}
+.fx.segu{border-color:var(--ok);color:var(--ok)}.fx.plat{border-color:var(--warn);color:var(--warn)}
 .lotowarn{border:1px solid var(--warn);background:#fdf1d8;border-radius:6px;padding:6px 9px;font-size:13px;margin:4px 0 8px;color:var(--ink)}.lotowarn ul{margin:3px 0 0;padding-left:18px;display:block;list-style:disc}.crewcard .lotowarn li{display:list-item}.lotowarn b{color:var(--warn)}
 .lotobox a{color:var(--c1);font-weight:600;text-decoration:none}
 .lotook{font-size:13px;color:var(--ok);margin:2px 0 6px;font-weight:600}
@@ -269,7 +272,7 @@ dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:
 .revbox p{margin:0 0 6px}.revbox ul{margin:6px 0 0;padding-left:18px}.revbox li{margin:3px 0}.revbox .no{color:var(--bad);font-weight:600}.revbox .av{color:var(--warn);font-weight:600}.revbox .actions{margin:10px 0 0}
 .lotobox{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:6px;padding:10px 14px;margin-top:12px;font-size:14px}.lotobox.okb{border-left-color:var(--ok)}.lotobox ul{margin:6px 0 0;padding-left:18px}
 .plantbl td.c{text-align:center}.plantbl input[type=checkbox]{width:18px;height:18px}
-.npchk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
+.npchk{white-space:nowrap;display:flex;gap:8px;align-items:center;font-size:14px;margin-top:4px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lotowarn,:root:not([data-theme="light"]) .dtag.porvencer,:root:not([data-theme="light"]) .dtag.falta{background:#33270e}}
 :root[data-theme="dark"] .lotowarn,:root[data-theme="dark"] .dtag.porvencer,:root[data-theme="dark"] .dtag.falta{background:#33270e}
 .pfilters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
@@ -561,6 +564,8 @@ body.rep .wrap>header,body.rep nav.views,body.rep #origen{display:none}
         <div class="field"><label for="np-eje">Ejecución (MXN)</label><input type="number" id="np-eje" min="0" step="0.01"></div>
         <div class="field"><label for="np-proy">Proyectado (MXN)</label><input type="text" id="np-proy" value="$0" readonly tabindex="-1"></div>
         <div class="field"><span class="lbl">Bloqueo y etiquetado</span><label class="npchk"><input type="checkbox" id="np-loto"> Requiere LOTO</label></div>
+        <div class="field"><span class="lbl">Personal</span><label class="npchk"><input type="checkbox" id="np-segu"> Requiere Segurista</label></div>
+        <div class="field"><span class="lbl">Equipo</span><label class="npchk"><input type="checkbox" id="np-plat"> Requiere Plataforma</label></div>
       </div>
       <details class="npcoords"><summary>Coordenadas (solo si la ciudad no está en el catálogo)</summary>
         <div class="fields npfields"><div class="field"><label for="np-lat">Latitud</label><input type="number" id="np-lat" step="0.0001" placeholder="Ej. 19.04"></div><div class="field"><label for="np-lon">Longitud</label><input type="number" id="np-lon" step="0.0001" placeholder="Ej. -98.21"></div></div>
@@ -925,6 +930,13 @@ P.loto=P.loto||{};
 const lotoDefault=i=>zoneOfPlant(i)==='R6';
 const lotoOf=i=>{const v=(P.loto||{})[i];return v===undefined?lotoDefault(i):!!v};
 function setLoto(i,v){P.loto=P.loto||{};if(!!v===lotoDefault(i))delete P.loto[i];else P.loto[i]=!!v}
+// ---- plantas que deben llevar Segurista o Plataforma ----
+// Se marcan a mano, ninguna por omisión: P.segu y P.plat = {índice de planta: true}. Son informativas: no cambian rutas ni costos.
+const MARCAS=[['segu','Segurista'],['plat','Plataforma']];
+MARCAS.forEach(([k])=>P[k]=P[k]||{});
+const marcaOf=(k,i)=>!!(P[k]||{})[i];
+function setMarca(k,i,v){P[k]=P[k]||{};if(v)P[k][i]=true;else delete P[k][i]}
+const marcaTags=i=>MARCAS.filter(([k])=>marcaOf(k,i)).map(([k,n])=>`<span class="fx ${k}" title="Requiere ${n}">${n}</span>`).join('');
 const capOf=i=>{const c=P.cap[i];return c&&(c.v!=null||c.e!=null)?c:null};
 const capProj=c=>(+c.v||0)+(+c.e||0);
 rebuildSites();
@@ -1006,15 +1018,19 @@ let results={};
 // Cada simulación guarda en sc.snap los parámetros con los que se calculó (las cuadrillas ya van en sc.cfg).
 // P son los parámetros de trabajo: los que se editan y con los que se lanza la siguiente simulación.
 const NB=BASE_SITES.length,copy=x=>JSON.parse(JSON.stringify(x));
-const CORE=['days','zones','added','removed','edits','loto','target','circuity','sameDayKm','kmPerDay','flyOverKm','projectStart','wk','objective','nextBy','extMaxKm'];
+const CORE=['days','zones','added','removed','edits','loto','segu','plat','target','circuity','sameDayKm','kmPerDay','flyOverKm','projectStart','wk','objective','nextBy','extMaxKm'];
 function coreOf(Q){const o={};CORE.forEach(k=>{if(Q[k]!==undefined)o[k]=copy(Q[k])});return o}
 // lo que se guarda con una simulación: los datos y los descansos con los que se calcula
 const snapDe=()=>Object.assign(coreOf(P),{desc:copy(descansos())});
-function coreOfSc(sc){return sc.snap||Object.assign(coreOf(defaultParams()),{target:sc.params.target,circuity:sc.params.circuity,sameDayKm:sc.params.sameDayKm,kmPerDay:sc.params.kmPerDay,flyOverKm:sc.params.flyOverKm})}
+// las simulaciones y borradores anteriores a Segurista y Plataforma no traen esas marcas: se toman sin ninguna
+const conMarcas=c=>Object.assign({segu:{},plat:{}},c);
+function coreOfSc(sc){return sc.snap?conMarcas(sc.snap):Object.assign(coreOf(defaultParams()),{target:sc.params.target,circuity:sc.params.circuity,sameDayKm:sc.params.sameDayKm,kmPerDay:sc.params.kmPerDay,flyOverKm:sc.params.flyOverKm})}
 // huella de los datos que cambian el resultado o el reporte; sirve para saber si dos juegos de datos son iguales
 function sigOf(c,crews){const num=(a,b)=>a-b;return JSON.stringify([(c.days||[]).map(d=>+d||0),c.zones.map(z=>[z.name,z.plants.slice().sort(num)]),c.added||[],(c.removed||[]).slice().sort(num),c.edits||{},c.loto||{},
   +c.target,+c.circuity,+c.sameDayKm,+c.kmPerDay,+c.flyOverKm||0,c.projectStart,+c.wk,c.objective,c.nextBy||'km',
-  legacyCrews(crews).map(k=>[k.name||'',k.base.lat,k.base.lon,(k.zones||[]).slice().sort(),k.start||'',k.enabled!==false,k.fixed||[],!!k.fixedOnly])])}
+  legacyCrews(crews).map(k=>[k.name||'',k.base.lat,k.base.lon,(k.zones||[]).slice().sort(),k.start||'',k.enabled!==false,k.fixed||[],!!k.fixedOnly])]
+  // solo si hay marcas: así no cambia la huella (ni el uid) de lo guardado antes
+  .concat(MARCAS.some(([k])=>Object.keys(c[k]||{}).length)?[MARCAS.map(([k])=>Object.keys(c[k]||{}).sort())]:[]))}
 const sigSc=sc=>sigOf(coreOfSc(sc),sc.cfg.crews),sigP=()=>sigOf(P,P.crews);
 // Los montos capturados y las fichas de cuadrilla son comunes a todos los escenarios. Como las plantas nuevas y las
 // cuadrillas cambian de un escenario a otro, se guardan aquí por planta y por nombre de cuadrilla.
@@ -1072,7 +1088,7 @@ function useData(core,crews){
   list.map((c,i)=>({c,l:live.has(crewKey(c,i))})).sort((a,b)=>b.l-a.l).forEach(({c})=>{
     c.people=c.people.filter(p=>{const k=nrmName(p.nombre);if(!k)return true;if(seenP.has(k))return false;seenP.add(k);return true});
     const v=c.van&&nrmPlate(c.van.placas);if(v){if(seenV.has(v))c.van=null;else seenV.add(v)}});
-  P=Object.assign({},P,copy(core),{crews:list,cap:capFor(core)});delete P.desc;saveP();
+  P=Object.assign({},P,copy(conMarcas(core)),{crews:list,cap:capFor(core)});delete P.desc;saveP();
   // lo que quedó a medias se refería a los datos anteriores
   cancelEdit();TPL=null;$('#tpl-preview').hidden=true;FPREV=null;$('#ft-undo').hidden=true;$('#ft-result').hidden=true;
   try{localStorage.removeItem('eum-p4-prev')}catch(e){}$('#tpl-undo').hidden=true;
@@ -1342,7 +1358,7 @@ function drawCrews(r){
       h+=(rt.crew.zones.length?`<div class="crewmeta"><b>Zona: ${rt.crew.zones.join(', ')}</b></div>`:'')+`<div class="crewmeta">${rt.crew.startDay?'Inicia día '+(rt.crew.startDay+1)+' ('+dayDate(rt.crew.startDay+1)+') · ':''}Termina día ${rt.end} (${dayDate(rt.end)}) · ${rt.legs.length} planta${rt.legs.length===1?'':'s'} · ${rt.installDays} d instalando · ${rt.travelDays} d traslado · ${fmt(rt.km)} km</div><ol>`;
       rt.legs.forEach((l,i)=>{
         if(l.travelDays>0)h+=`<li class="tr"><span class="k">→</span><span>Traslado desde ${l.from.ciudad||l.from.name} · ${fmt(l.km)} km</span><span class="d">${l.travelDays} d</span></li>`;
-        h+=`<li><span class="k">${i+1}</span><span>${l.site.ciudad} · ${l.site.planta.replace(/^EUM (PLANTA |BODEGA |CORPORATIVO )?/,'')}${l.fixed?'<span class="fx" title="Planta fija: asignada a mano">fija</span>':''}${lotoOf(l.site.idx)?'<span class="fx loto" title="Requiere bloqueo y etiquetado (LOTO)">LOTO</span>':''}</span><span class="d">${l.site.dias} d · ${l.start}–${l.end}</span></li>`;
+        h+=`<li><span class="k">${i+1}</span><span>${l.site.ciudad} · ${l.site.planta.replace(/^EUM (PLANTA |BODEGA |CORPORATIVO )?/,'')}${l.fixed?'<span class="fx" title="Planta fija: asignada a mano">fija</span>':''}${lotoOf(l.site.idx)?'<span class="fx loto" title="Requiere bloqueo y etiquetado (LOTO)">LOTO</span>':''}${marcaTags(l.site.idx)}</span><span class="d">${l.site.dias} d · ${l.start}–${l.end}</span></li>`;
       });
       h+='</ol>';
       const miss=(rt.crew.fixed||[]).filter(i=>!rt.legs.some(l=>l.site.idx===i)&&SITES[i]&&!SITES[i].removed&&eff(i)>0);
@@ -1494,7 +1510,7 @@ function drawGantt(svg,sc,r,subEl,onMove,vista){
       else{const mm=d0.getMonth()===d1.getMonth(),t=(n>1?[mm?`${d0.getDate()}–${f1}`:`${f0}–${f1}`,`${d0.getDate()}–${d1.getDate()}`]:[f0,''+d0.getDate()]).find(t=>mide(t,600,12.5)<=w-(n>1?3:1));
         if(t)add(m,'text',{class:'gfec',x:x+w/2,y:fy,'text-anchor':'middle'},t)}
       const dl=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
-      const tt=`<b>${esc(l.site.planta)}</b><b class="tfol">${esc(folioTxt(l.site))}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${dias.slice(col[l.start],col[l.end]).filter(q=>q.ds).map(q=>`<br>Descanso el ${fDia(q.d)}: ${esc(q.ds)}`).join('')}${loto?'<br>Requiere LOTO':''}${l.fixed?'<br>Planta fija':''}`;
+      const tt=`<b>${esc(l.site.planta)}</b><b class="tfol">${esc(folioTxt(l.site))}</b>${esc(l.site.ciudad)}, ${esc(l.site.estado)}<br>${esc(rt.crew.name)} · visita ${i+1} de ${rt.legs.length}<br>Inicia: ${dl(d0)} (día ${l.start})<br>Termina: ${dl(d1)} (día ${l.end})<br>Duración: ${n} día${n===1?'':'s'} de instalación${dias.slice(col[l.start],col[l.end]).filter(q=>q.ds).map(q=>`<br>Descanso el ${fDia(q.d)}: ${esc(q.ds)}`).join('')}${loto?'<br>Requiere LOTO':''}${MARCAS.filter(([k])=>marcaOf(k,l.site.idx)).map(([k,n])=>'<br>Requiere '+n).join('')}${l.fixed?'<br>Planta fija':''}`;
       m.addEventListener('mousemove',e=>{if(svg.querySelector('.dragging'))return;marca(x-1,w+2,id);tip(e,tt)});m.addEventListener('mouseleave',()=>{hideTip();quita()});
       m.addEventListener('focus',()=>marca(x-1,w+2,id));m.addEventListener('blur',quita);
       bars.push({g:m,l,x,w,xt});pos[l.site.idx]=x;anima.push({el:m,ri,i,idx:l.site.idx,x})});
@@ -1758,7 +1774,7 @@ function drawPlants(){
   const n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const q=n(PF.q).trim();
   const zsel=$('#pf-zona');const zv=PF.zona;zsel.innerHTML='<option value="">Todas las zonas</option>'+P.zones.map(z=>`<option${z.name===zv?' selected':''}>${esc(z.name)}</option>`).join('')+`<option value="__none"${zv==='__none'?' selected':''}>Sin zona</option>`;
-  let h='<thead><tr><th>Zona</th><th>Folio</th><th>Planta</th><th>Ciudad</th><th>Estado</th><th class="c" title="Requiere bloqueo y etiquetado. Por omisión: zona R6 (FEMSA)">LOTO</th><th class="n">Días de instalación</th><th class="n">Viáticos</th><th class="n">Ejecución</th><th class="n">Proyectado</th><th></th></tr></thead><tbody>';
+  let h='<thead><tr><th>Zona</th><th>Folio</th><th>Planta</th><th>Ciudad</th><th>Estado</th><th class="c" title="Requiere bloqueo y etiquetado. Por omisión: zona R6 (FEMSA)">LOTO</th><th class="c" title="Debe llevar Segurista">Segurista</th><th class="c" title="Debe llevar Plataforma">Plataforma</th><th class="n">Días de instalación</th><th class="n">Viáticos</th><th class="n">Ejecución</th><th class="n">Proyectado</th><th></th></tr></thead><tbody>';
   const shown=[];
   SITES.forEach((s,i)=>{
     if(q&&!(n(s.folio).includes(q)||n(s.planta).includes(q)||n(s.ciudad).includes(q)||n(s.estado).includes(q)))return;
@@ -1767,16 +1783,19 @@ function drawPlants(){
     const d=+P.days[i]||0,ed=!!(P.edits[i]&&Object.keys(P.edits[i]).length);
     h+=`<tr class="${s.removed?'zero removed':d?'':'zero'}"><td>${esc(geo[i]||'Sin zona')}</td><td>${esc(s.folio||'')}</td><td>${s.removed?'<s>':''}${esc(s.planta)}${s.removed?'</s> (quitada)':''}${s.added?' <span class="pill ok">nueva</span>':''}${ed?' <span class="pill edit">editada</span>':''}</td><td>${esc(s.ciudad)}</td><td>${esc(s.estado)}</td>
     <td class="c"><input type="checkbox" class="lotochk" data-loto="${i}"${lotoOf(i)?' checked':''}${s.removed?' disabled':''} aria-label="Requiere LOTO: ${esc(s.planta)}" title="${lotoOf(i)?'Requiere LOTO':'No requiere LOTO'}${(P.loto||{})[i]===undefined?(lotoDefault(i)?' (zona R6, por omisión)':''):' (cambiado a mano)'}"></td>
+    ${MARCAS.map(([k,n])=>`<td class="c"><input type="checkbox" class="marchk" data-k="${k}" data-i="${i}"${marcaOf(k,i)?' checked':''}${s.removed?' disabled':''} aria-label="Requiere ${n}: ${esc(s.planta)}" title="${marcaOf(k,i)?'Requiere':'No requiere'} ${n}"></td>`).join('')}
     <td class="n"><input type="number" min="0" step="1" id="d-${i}" data-i="${i}" value="${d}" aria-label="Días ${esc(s.planta)}"${s.removed?' disabled':''}></td>
     <td class="n">${money(s.viaticos)}</td><td class="n">${money(s.ejecucion)}</td><td class="n"><b>${money(proj(s))}</b></td>
     <td class="rowops"><button type="button" class="btn sec sm" data-edit="${i}"${s.removed?' disabled':''}>Editar</button>${s.removed?`<button type="button" class="btn sec sm" data-restore="${i}">Restaurar</button>`:`<button type="button" class="btn danger sm" data-remove="${i}">Quitar</button>`}</td></tr>`});
   const live=shown.filter(i=>!SITES[i].removed),tot=live.reduce((a,i)=>a+eff(i),0),nd=live.filter(i=>eff(i)>0).length,sum=k=>live.reduce((a,i)=>a+(+SITES[i][k]||0),0);
-  h+=`</tbody><tfoot><tr class="tot"><td colspan="6">${live.length} plantas${q||PF.zona?' (filtradas)':''} · ${nd} con días · ${live.filter(lotoOf).length} con LOTO</td><td class="n">${tot}</td><td class="n">${money(sum('viaticos'))}</td><td class="n">${money(sum('ejecucion'))}</td><td class="n">${money(live.reduce((a,i)=>a+proj(SITES[i]),0))}</td><td></td></tr></tfoot>`;
+  h+=`</tbody><tfoot><tr class="tot"><td colspan="8">${live.length} plantas${q||PF.zona?' (filtradas)':''} · ${nd} con días · ${live.filter(lotoOf).length} con LOTO${MARCAS.map(([k,n])=>` · ${live.filter(i=>marcaOf(k,i)).length} con ${n}`).join('')}</td><td class="n">${tot}</td><td class="n">${money(sum('viaticos'))}</td><td class="n">${money(sum('ejecucion'))}</td><td class="n">${money(live.reduce((a,i)=>a+proj(SITES[i]),0))}</td><td></td></tr></tfoot>`;
   const t=$('#plantbl');t.innerHTML=h;
   $('#pf-count').textContent=(q||PF.zona)?`${shown.length} de ${SITES.length} plantas`:`${SITES.length} plantas`;
   t.querySelectorAll('input[type=number]').forEach(x=>x.onchange=()=>{P.days[+x.dataset.i]=Math.max(0,Math.round(+x.value||0));changed()});
   // LOTO no cambia las rutas: guarda y solo refresca avisos (el escenario abierto conserva sus propias marcas)
   t.querySelectorAll('.lotochk').forEach(x=>x.onchange=()=>{const i=+x.dataset.loto;setLoto(i,x.checked);saveP();drawPlants();drawCrewEditor();drawOrigen();toast(`${esc(SITES[i].planta)}: ${x.checked?'requiere LOTO':'no requiere LOTO'}.`,'ok')});
+  t.querySelectorAll('.marchk').forEach(x=>x.onchange=()=>{const i=+x.dataset.i,k=x.dataset.k,n=MARCAS.find(m=>m[0]===k)[1];setMarca(k,i,x.checked);saveP();drawPlants();drawOrigen();
+    const y=$(`#plantbl .marchk[data-k="${k}"][data-i="${i}"]`);if(y)y.focus({preventScroll:true});toast(`${esc(SITES[i].planta)}: ${x.checked?'requiere':'no requiere'} ${n}.`,'ok')});
   t.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const i=+b.dataset.remove;P.removed.push(i);if(editIdx===i)cancelEdit();changed();toast(`${esc(SITES[i].planta)} se quitó del listado. Ya no se programa ni aparece en el mapa; puedes restaurarla.`)});
   t.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{const i=+b.dataset.restore;P.removed=P.removed.filter(x=>x!==i);changed();toast(`${esc(SITES[i].planta)} se restauró.`,'ok')});
   t.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startEdit(+b.dataset.edit));
@@ -1812,7 +1831,7 @@ function startEdit(i){
   $('#np-legend').textContent='Editar planta: '+s.planta;$('#np-submit').textContent='Guardar cambios';$('#np-cancel').hidden=false;
   $('#np-zone').value=zoneOfPlant(i);
   $('#np-folio').value=s.folio||'';$('#np-nombre').value=s.planta;$('#np-ciudad').value=s.ciudad;$('#np-estado').value=STATES.includes(s.estado)?s.estado:'';
-  $('#np-loto').checked=lotoOf(i);
+  $('#np-loto').checked=lotoOf(i);MARCAS.forEach(([k])=>$('#np-'+k).checked=marcaOf(k,i));
   $('#np-dias').value=+P.days[i]||0;$('#np-via').value=+s.viaticos||0;$('#np-eje').value=+s.ejecucion||0;$('#np-lat').value=s.lat;$('#np-lon').value=s.lon;
   $('#np-src').textContent=STATES.includes(s.estado)?'':`El estado capturado ("${s.estado}") no está en el catálogo; elige el correcto.`;npTotal();
   $('#np-form').scrollIntoView({behavior:'smooth',block:'start'});$('#np-nombre').focus({preventScroll:true});
@@ -1840,11 +1859,11 @@ $('#np-form').addEventListener('submit',e=>{
     const i=editIdx;
     if(SITES[i].added){Object.assign(P.added[i-BASE_SITES.length],rec,{dias})}
     else{const b=BASE_SITES[i],d={};for(const k in rec)if(String(rec[k])!==String(b[k]??''))d[k]=rec[k];if(Object.keys(d).length)P.edits[i]=d;else delete P.edits[i]}
-    P.days[i]=dias;setZone(i,zone);setLoto(i,$('#np-loto').checked);cancelEdit();changed(true);toast(`${esc(planta)} se actualizó.`,'ok');return;
+    P.days[i]=dias;setZone(i,zone);setLoto(i,$('#np-loto').checked);MARCAS.forEach(([k])=>setMarca(k,i,$('#np-'+k).checked));cancelEdit();changed(true);toast(`${esc(planta)} se actualizó.`,'ok');return;
   }
   const i=SITES.length;
   P.added.push(Object.assign({trasladoOrig:0,dias,geo:zone,zona:zone},rec));
-  P.days[i]=dias;setZone(i,zone);setLoto(i,$('#np-loto').checked);
+  P.days[i]=dias;setZone(i,zone);setLoto(i,$('#np-loto').checked);MARCAS.forEach(([k])=>setMarca(k,i,$('#np-'+k).checked));
   cancelEdit();changed(true);toast(`${esc(planta)} se agregó${zone?' a '+esc(zone):''} y ya aparece en el mapa.`,'ok');
 });
 
@@ -1927,14 +1946,14 @@ const XL=(()=>{
   }
   return {book,readXlsx,readCsv};
 })();
-const TPL_HEAD=['Zona','Folio','Planta','Ciudad','Estado','Días de instalación','Viáticos','Ejecución','Proyectado (se calcula)','Requiere LOTO (Sí/No)'];
+const TPL_HEAD=['Zona','Folio','Planta','Ciudad','Estado','Días de instalación','Viáticos','Ejecución','Proyectado (se calcula)','Requiere LOTO (Sí/No)',...MARCAS.map(([k,n])=>`Requiere ${n} (Sí/No)`)];
 function tplDownload(withData){
   const geo=geoArr(),rows=[TPL_HEAD.slice()];
-  if(withData)SITES.forEach((s,i)=>{if(s.removed)return;const r=rows.length+1;const row=[geo[i]||'',s.folio||'',s.planta,s.ciudad,s.estado,+P.days[i]||0,+s.viaticos||0,+s.ejecucion||0,{f:`G${r}+H${r}`},lotoOf(i)?'Sí':'No'];row.money=[6,7,8];rows.push(row)});
-  else for(let r=2;r<=6;r++){const row=['','','','','','','','',{f:`G${r}+H${r}`},''];row.money=[8];rows.push(row)}
-  const ins=[['Cómo usar esta plantilla'],['1. Llena una fila por planta en la hoja Plantas. No cambies los encabezados.'],['2. Columnas obligatorias: Zona, Planta, Ciudad, Estado y Días de instalación (0 = no se programa).'],['3. Zona es obligatoria: al cargar, las zonas se arman con lo que traiga el archivo (una zona nueva se crea; una que no venga se elimina).'],['4. Proyectado se calcula solo (Viáticos + Ejecución); el simulador lo ignora al cargar.'],['5. Al cargar, el archivo SUSTITUYE todo el listado: las plantas que no vengan en el archivo se quitan (se pueden restaurar).'],['6. Las plantas se reconocen por Folio (o por nombre si no tienen folio), así se conservan sus cuadrillas fijas y montos capturados.'],['7. La ubicación se toma de la ciudad. Si la ciudad no está en el catálogo, da de alta esa planta con el formulario y sus coordenadas.'],['8. Requiere LOTO: Sí o No (bloqueo y etiquetado en conexiones eléctricas). Vacío = según la zona: R6 (FEMSA) sí, las demás no. La cuadrilla que vaya debe llevar el kit LOTO completo y su personal el DS-3 vigente.'],[''],['Zonas actuales (puedes usar otras; se crean al cargar):'],...P.zones.map(z=>[z.name]),[''],['Estados válidos:'],...STATES.map(e=>[e])];
+  if(withData)SITES.forEach((s,i)=>{if(s.removed)return;const r=rows.length+1;const row=[geo[i]||'',s.folio||'',s.planta,s.ciudad,s.estado,+P.days[i]||0,+s.viaticos||0,+s.ejecucion||0,{f:`G${r}+H${r}`},lotoOf(i)?'Sí':'No',...MARCAS.map(([k])=>marcaOf(k,i)?'Sí':'No')];row.money=[6,7,8];rows.push(row)});
+  else for(let r=2;r<=6;r++){const row=['','','','','','','','',{f:`G${r}+H${r}`},'',...MARCAS.map(()=>'')];row.money=[8];rows.push(row)}
+  const ins=[['Cómo usar esta plantilla'],['1. Llena una fila por planta en la hoja Plantas. No cambies los encabezados.'],['2. Columnas obligatorias: Zona, Planta, Ciudad, Estado y Días de instalación (0 = no se programa).'],['3. Zona es obligatoria: al cargar, las zonas se arman con lo que traiga el archivo (una zona nueva se crea; una que no venga se elimina).'],['4. Proyectado se calcula solo (Viáticos + Ejecución); el simulador lo ignora al cargar.'],['5. Al cargar, el archivo SUSTITUYE todo el listado: las plantas que no vengan en el archivo se quitan (se pueden restaurar).'],['6. Las plantas se reconocen por Folio (o por nombre si no tienen folio), así se conservan sus cuadrillas fijas y montos capturados.'],['7. La ubicación se toma de la ciudad. Si la ciudad no está en el catálogo, da de alta esa planta con el formulario y sus coordenadas.'],['8. Requiere LOTO: Sí o No (bloqueo y etiquetado en conexiones eléctricas). Vacío = según la zona: R6 (FEMSA) sí, las demás no. La cuadrilla que vaya debe llevar el kit LOTO completo y su personal el DS-3 vigente.'],['9. Requiere Segurista y Requiere Plataforma: Sí o No. Vacío = No.'],[''],['Zonas actuales (puedes usar otras; se crean al cargar):'],...P.zones.map(z=>[z.name]),[''],['Estados válidos:'],...STATES.map(e=>[e])];
   ins.forEach(r=>r.hdr=false);ins[0].hdr=true;
-  const blob=XL.book([{name:'Plantas',rows,widths:[11,12,40,26,20,12,14,14,16,14]},{name:'Instrucciones',rows:ins,widths:[110]}]);
+  const blob=XL.book([{name:'Plantas',rows,widths:[11,12,40,26,20,12,14,14,16,14,14,14]},{name:'Instrucciones',rows:ins,widths:[110]}]);
   saveFile(blob,withData?'plantas-biometricos-'+new Date().toISOString().slice(0,10)+'.xlsx':'plantilla-plantas-biometricos.xlsx').then(ok=>{if(ok)toast(withData?`Plantilla descargada con ${rows.length-1} plantas.`:'Plantilla vacía descargada.','ok')});
 }
 $('#tpl-cur').onclick=()=>tplDownload(true);
@@ -1946,6 +1965,8 @@ function parseTpl(rows){
   const H=rows[hi].map(nrm),find=f=>H.findIndex(f);
   const C={zona:find(h=>h.startsWith('zona')),folio:find(h=>h.startsWith('folio')),planta:find(h=>h==='planta'),ciudad:find(h=>h.startsWith('ciudad')),estado:find(h=>h.startsWith('estado')),
     dias:find(h=>h.includes('instal')||h==='dias'),via:find(h=>h.startsWith('viatic')),eje:find(h=>h.startsWith('ejecuc')),loto:find(h=>h.includes('loto'))};
+  MARCAS.forEach(([k,n])=>C[k]=find(h=>h.includes(nrm(n))));
+  const siNo=c=>{const v=nrm(c);return v===''?null:/^(si|s|x|1|true|requiere)$/.test(v)?true:/^(no|n|0|false)$/.test(v)?false:'?'};
   const miss=Object.entries({Zona:C.zona,Planta:C.planta,Ciudad:C.ciudad,Estado:C.estado,'Días de instalación':C.dias}).filter(([k,v])=>v<0).map(([k])=>k);
   if(miss.length)return {error:'Faltan columnas: '+miss.join(', ')+'.'};
   const num=v=>{if(v===''||v==null)return 0;const n=typeof v==='number'?v:+String(v).replace(/[$,\s]/g,'');return isNaN(n)?NaN:n};
@@ -1953,8 +1974,8 @@ function parseTpl(rows){
   rows.slice(hi+1).forEach((r,k)=>{const line=hi+k+2,g=c=>c<0?'':String(r[c]??'').trim();
     if(!g(C.ciudad)&&!g(C.folio)&&!g(C.dias))return; // filas de notas o vacías
     const rec={line,zona:normZone(g(C.zona)),folio:g(C.folio),planta:g(C.planta),ciudad:g(C.ciudad),estadoIn:g(C.estado),dias:num(r[C.dias]),viaticos:C.via<0?0:num(r[C.via]),ejecucion:C.eje<0?0:num(r[C.eje])};
-    if(C.loto>=0){const lv=nrm(g(C.loto));rec.loto=lv===''?null:/^(si|s|x|1|true|requiere)$/.test(lv)?true:/^(no|n|0|false)$/.test(lv)?false:'?'}
-    const e=[];if(rec.loto==='?')e.push('Requiere LOTO debe ser Sí o No');if(!rec.zona)e.push('falta Zona');if(!rec.planta)e.push('falta Planta');if(!rec.ciudad)e.push('falta Ciudad');
+    if(C.loto>=0)rec.loto=siNo(g(C.loto));MARCAS.forEach(([k])=>{if(C[k]>=0)rec[k]=siNo(g(C[k]))});
+    const e=[];if(rec.loto==='?')e.push('Requiere LOTO debe ser Sí o No');MARCAS.forEach(([k,n])=>{if(rec[k]==='?')e.push(`Requiere ${n} debe ser Sí o No`)});if(!rec.zona)e.push('falta Zona');if(!rec.planta)e.push('falta Planta');if(!rec.ciudad)e.push('falta Ciudad');
     if(isNaN(rec.dias)||rec.dias<0)e.push('Días no válido');if(isNaN(rec.viaticos)||rec.viaticos<0)e.push('Viáticos no válido');if(isNaN(rec.ejecucion)||rec.ejecucion<0)e.push('Ejecución no válida');
     rec.estado=STATES.find(s=>nrm(s)===nrm(rec.estadoIn))||'';
     if(e.length)errs.push(`Fila ${line}: ${e.join(', ')}.`);else out.push(rec)});
@@ -2014,6 +2035,8 @@ function applyImport(t){
   // Requiere LOTO: Sí/No del archivo; vacío = según la zona; sin columna = se conserva lo que había
   // una planta que entra a R6 (nueva o movida) queda con LOTO aunque la fila diga No (ese No venía de su zona anterior)
   t.plan.forEach(p=>{if(p.r.zona==='R6'&&zPrev[p.idx]!=='R6'){delete P.loto[p.idx];return}if(p.r.loto===undefined)return;if(p.r.loto===null)delete P.loto[p.idx];else setLoto(p.idx,p.r.loto)});
+  // Segurista y Plataforma: vacío = No; sin columna = se conserva lo que había
+  t.plan.forEach(p=>MARCAS.forEach(([k])=>{if(p.r[k]!==undefined)setMarca(k,p.idx,p.r[k]===true)}));
   P.crews.forEach(c=>c.zones=(c.zones||[]).filter(z=>names.includes(z)));
   $('#tpl-preview').hidden=true;TPL=null;$('#tpl-undo').hidden=false;cancelEdit();changed(true);
   toast(`Listado sustituido: ${t.upd} actualizada${t.upd===1?'':'s'}, ${t.add} nueva${t.add===1?'':'s'}, ${t.removed.length} quitada${t.removed.length===1?'':'s'}.`,'ok');
@@ -2158,7 +2181,7 @@ function renderManual(){
     $('#mroute-title').innerHTML=`Ruta de ${rt.crew.name}`;
     if(!rt.legs.length)ol.innerHTML=`<li><span class="empty">Sin plantas. Márcalas en la lista de la derecha.${rt.crew.startDay?' Esta cuadrilla inicia el día '+(rt.crew.startDay+1)+' ('+dayDate(rt.crew.startDay+1)+').':''}</span></li>`;
     rt.legs.forEach((l,k)=>{const li=document.createElement('li');
-      li.innerHTML=`<span class="num">${k+1}</span><span class="pl">${esc(l.site.ciudad)} · ${esc(short(l.site.planta))}${lotoOf(l.site.idx)?'<span class="fx loto" title="Requiere bloqueo y etiquetado (LOTO)">LOTO</span>':''}</span>
+      li.innerHTML=`<span class="num">${k+1}</span><span class="pl">${esc(l.site.ciudad)} · ${esc(short(l.site.planta))}${lotoOf(l.site.idx)?'<span class="fx loto" title="Requiere bloqueo y etiquetado (LOTO)">LOTO</span>':''}${marcaTags(l.site.idx)}</span>
       <span class="ops"><button type="button" class="xbtn" data-a="up" aria-label="Subir" title="Subir"${k?'':' disabled'}>↑</button><button type="button" class="xbtn" data-a="dn" aria-label="Bajar" title="Bajar"${k<rt.legs.length-1?'':' disabled'}>↓</button><button type="button" class="xbtn" data-a="rm" aria-label="Quitar" title="Quitar">×</button></span>
       <span class="meta2">${l.travelDays?`Traslado ${l.travelDays} d desde ${esc(l.from.ciudad||l.from.name)} (${fmt(l.km)} km) · `:(l.km?`${fmt(l.km)} km desde ${esc(l.from.ciudad||l.from.name)}, sin día de traslado · `:'')}${l.site.dias} d instalación · días ${l.start}–${l.end} (${dayDate(l.start)} a ${dayDate(l.end)})</span>`;
       li.querySelectorAll('button').forEach(b=>b.onclick=()=>{const arr=M.routes[M.sel];const idx=l.site.idx,p=arr.indexOf(idx);
@@ -2545,6 +2568,7 @@ function drawAssume(){$('#assume').innerHTML=[
  'Plantas fijas: se asignan a mano a una cuadrilla, en el orden indicado, y salen del cálculo automático. La cuadrilla las hace primero; si no está marcada como "solo sus fijas", después puede recibir más plantas. En los escenarios precargados: Tijuana, Mérida, Chihuahua y Piedras Negras con externos que se quedan en su planta, y el partner de Nayarit (inicia el 16 nov) solo hace Tepic y luego las 3 de Mazatlán (Urías, su checador adicional y Comexlat).',
  'Zonas tomadas de la plantilla de plantas (columna Zona): '+ZONE_ORDER.join(', ')+'. Cada planta pertenece a una sola zona; se editan en Parámetros → Zonas. En la simulación automática una cuadrilla con zonas solo atiende plantas de esas zonas.',
  'Control LOTO (no cambia las rutas): las plantas marcadas con "Requiere LOTO" (por omisión las de zona R6, FEMSA) piden que la cuadrilla lleve el kit de bloqueo LOTO completo, un Segurista que coloque la tarjeta STOP y que Segurista, Oficial y Medio oficial tengan vigentes el DS-3 de trabajos eléctricos y el DS-3 de candadeo LOTO hasta el último día que pasan en esas plantas. Si falta algo, la bitácora, Parámetros y el reporte lo avisan.',
+ 'Segurista y Plataforma (no cambian las rutas ni los costos): se marcan por planta en Parámetros → Plantas, y aparecen como etiqueta en la bitácora, la asignación manual y el reporte.',
  'Criterio cercanía (el de inicio): cada cuadrilla sale de su punto de partida (su base, o su última planta fija) y al terminar cada planta va al sitio pendiente más cercano, que es el de menos km y menor traslado; la que se desocupa primero escoge primero. Respeta zonas, plantas fijas y "solo sus fijas". Los escenarios precargados se calculan así, con sus datos originales.',
  'Cada escenario conserva los datos con los que se calculó (plantas, días, zonas, cuadrillas, reglas y calendario). Al abrirlo, esos datos regresan a Parámetros. Los montos capturados y las fichas de cuadrilla son comunes a todos.',
  'Criterio tiempo: minimiza el día en que termina la última cuadrilla y, a igualdad, días de traslado y km. Criterio distancia: minimiza los km totales mientras el plan no pase la meta. No cuenta el regreso a base al terminar.'
