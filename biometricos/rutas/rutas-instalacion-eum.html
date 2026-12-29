@@ -1412,13 +1412,11 @@ const G_ICON={ // trazos en una caja de 16 × 16
   flag:'M4 14.5V2h8.5l-2 3 2 3H4',
   cal:'M2 3.5h12V14H2zM2 6.8h12M5.2 1.8v3M10.8 1.8v3'};
 const gIcon=(n,x,y,s,col,fill)=>svgEl('path',{class:'gic',d:G_ICON[n],transform:`translate(${x},${y}) scale(${s/16})`,stroke:col,fill:fill||'none'});
-// Segurista (casco) y Plataforma (plataforma de elevación): ficha de color con su dibujo. f = relleno, t = trazo, en una caja de 16 × 16
+// Segurista (casco) y Plataforma (plataforma de elevación): señal amarilla de obra con su dibujo, en una caja de 28 × 28
 const G_MARCA={
-  segu:{bg:'#ffd43b',f:'M2.7 10.2a5.3 5.6 0 0 1 10.6 0zM1 10.9h14v2.1H1zM6.7 3h2.6v3H6.7z',t:'',c:'M5.9 6v2.6M10.1 6v2.6'},
-  plat:{bg:'#8fd8ff',f:'M2.4 11h11.2v2H2.4zM4.8 12.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM11.2 12.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z',t:'M2.4 5.8V1.4h11.2v4.4M6.1 1.4v4.4M9.9 1.4v4.4M1.6 5.8h12.8M4 6l8 5M12 6l-8 5',c:''}};
-function gMarca(k,x,y,s){const q=G_MARCA[k],g=svgEl('g',{class:'gmarca','data-m':k,transform:`translate(${x},${y}) scale(${s/18})`}),a=(n,o)=>g.appendChild(svgEl(n,o)),T={transform:'translate(1,1)',fill:'none','stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round'};
-  a('rect',{x:.4,y:.4,width:17.2,height:17.2,rx:3.5,fill:q.bg,stroke:'#18232c','stroke-width':.8});
-  a('path',{d:q.f,fill:'#18232c',transform:'translate(1,1)'});if(q.t)a('path',Object.assign({d:q.t,stroke:'#18232c'},T));if(q.c)a('path',Object.assign({d:q.c,stroke:q.bg},T));return g}
+  segu:'<path d="M14 .9L27.1 14 14 27.1.9 14z" fill="#ffcc00" stroke="#18232c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(3.4,3) scale(.76)"><path d="M6 17.2v-1.4a8 8.3 0 0 1 16 0v1.4z" fill="#18232c"/><rect x="12.1" y="5.6" width="3.8" height="8" rx="1.4" fill="#18232c"/><path d="M10.9 8.4v5.6M17.1 8.4v5.6" stroke="#ffcc00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="3.9" y="18" width="20.2" height="3" rx="1.5" fill="#18232c"/></g>',
+  plat:'<path d="M14 .9L27.1 14 14 27.1.9 14z" fill="#ffcc00" stroke="#18232c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(3.6,3.3) scale(.745)"><path d="M7.2 11V6h13.6v5M11.7 6v5M16.3 6v5" fill="none" stroke="#18232c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="5.8" y="10.3" width="16.4" height="2.2" rx=".6" fill="#18232c"/><path d="M8.5 12.5l11 6M19.5 12.5l-11 6" stroke="#18232c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><rect x="6.3" y="18" width="15.4" height="2.5" rx=".6" fill="#18232c"/><circle cx="9.3" cy="21.4" r="1.6" fill="#18232c"/><circle cx="18.7" cy="21.4" r="1.6" fill="#18232c"/></g>'};
+function gMarca(k,x,y,s){const g=svgEl('g',{class:'gmarca','data-m':k,transform:`translate(${x},${y}) scale(${s/28})`});g.innerHTML=G_MARCA[k];return g}
 // leyenda: después de «Requiere LOTO»
 document.querySelectorAll('.gley').forEach(l=>{let ref=[...l.children].find(e=>/LOTO/.test(e.textContent));MARCAS.forEach(([k,n])=>{const e=document.createElement('span'),v=svgEl('svg',{width:18,height:18,viewBox:'0 0 18 18','aria-hidden':'true'});v.appendChild(gMarca(k,0,0,18));e.append(v,' Requiere '+n);ref.after(e);ref=e})});
 const calma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
