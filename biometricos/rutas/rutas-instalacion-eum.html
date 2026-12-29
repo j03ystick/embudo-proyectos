@@ -908,7 +908,7 @@ const BASE={pac:BASE_OPTS[0],tij:{name:'Tijuana, B.C.',lat:32.51,lon:-117.04},ch
 function defaultCrews(){return PRESETS[0].cfg.crews.map(c=>({name:c.name,base:c.base,zones:(c.zones||[]).slice(),start:c.start||'',enabled:true,fixed:(c.fixed||[]).slice(),fixedOnly:!!c.fixedOnly}))}
 function defaultParams(){return {
   crews:defaultCrews(),v7:1,
-  zones:defaultZones(),days:BASE_SITES.map(s=>s.dias),added:[],removed:[],edits:{},extMaxKm:1000,target:32,circuity:1.25,sameDayKm:200,kmPerDay:600,flyOverKm:0,projectStart:'2026-11-09',wk:6,objective:'near',nextBy:'km',loto:{}}}
+  zones:defaultZones(),days:BASE_SITES.map(s=>s.dias),added:[],removed:[],edits:{},extMaxKm:1000,target:32,circuity:1.25,sameDayKm:200,kmPerDay:600,flyOverKm:0,projectStart:'2026-11-09',wk:6,objective:'near',nextBy:'km',loto:{},lotoM:1}}
 let inCtx=false; // true mientras P son los datos de un escenario (ver withSc)
 let P=store.get('eum-p4',null)||defaultParams();
 P.edits=P.edits||{};P.added=P.added||[];P.removed=P.removed||[];P.crews.forEach(c=>{if(c.enabled===undefined)c.enabled=true});
@@ -925,11 +925,17 @@ function saveP(){const ok=store.set('eum-p4',P);
   sinEspacio=!ok}
 P.cap=P.cap||{};
 // ---- plantas que requieren LOTO (bloqueo y etiquetado) ----
-// Por omisión todas las de zona R6 (FEMSA). P.loto guarda solo lo que se cambia a mano: {índice de planta: true/false}.
-P.loto=P.loto||{};
-const lotoDefault=i=>zoneOfPlant(i)==='R6';
-const lotoOf=i=>{const v=(P.loto||{})[i];return v===undefined?lotoDefault(i):!!v};
-function setLoto(i,v){P.loto=P.loto||{};if(!!v===lotoDefault(i))delete P.loto[i];else P.loto[i]=!!v}
+// Se marcan a mano, ninguna por omisión: P.loto = {índice de planta: true}.
+// Hasta el 28 dic la zona R6 se marcaba sola y loto guardaba solo los cambios a mano. Los datos de entonces no traen lotoM: aquí
+// se pasan a la forma actual con las mismas plantas marcadas. Tampoco traen Segurista ni Plataforma: quedan sin esas marcas.
+function conMarcas(c){
+  const o=Object.assign({segu:{},plat:{}},c);if(o.lotoM)return o;
+  const v=c.loto||{},m={},z=(c.zones||[]).find(z=>z.name==='R6');
+  (z?z.plants:[]).forEach(i=>{if(v[i]===undefined)m[i]=true});Object.keys(v).forEach(i=>{if(v[i])m[i]=true});
+  return Object.assign(o,{loto:m,lotoM:1})}
+P=conMarcas(P);
+const lotoOf=i=>!!(P.loto||{})[i];
+function setLoto(i,v){P.loto=P.loto||{};if(v)P.loto[i]=true;else delete P.loto[i]}
 // ---- plantas que deben llevar Segurista o Plataforma ----
 // Se marcan a mano, ninguna por omisión: P.segu y P.plat = {índice de planta: true}. Son informativas: no cambian rutas ni costos.
 const MARCAS=[['segu','Segurista'],['plat','Plataforma']];
@@ -981,7 +987,7 @@ function buildCrews(cfg){
   }).filter(c=>c.enabled||cfg.all); // las deshabilitadas no entran a la simulación
 }
 function geoArr(){const m={};P.zones.forEach(z=>z.plants.forEach(i=>m[i]=z.name));return SITES.map((s,i)=>m[i]||'')}
-function setZone(i,name){if(name==='R6'&&zoneOfPlant(i)!=='R6'&&P.loto)delete P.loto[i];P.zones.forEach(z=>z.plants=z.plants.filter(x=>x!==i));if(name){let z=P.zones.find(z=>z.name===name);if(!z){z={name,plants:[]};P.zones.push(z)}z.plants.push(i)}}
+function setZone(i,name){P.zones.forEach(z=>z.plants=z.plants.filter(x=>x!==i));if(name){let z=P.zones.find(z=>z.name===name);if(!z){z={name,plants:[]};P.zones.push(z)}z.plants.push(i)}}
 function zoneOfPlant(i){const z=P.zones.find(z=>z.plants.includes(i));return z?z.name:''}
 function cfgFromP(){return {crews:P.crews.map(c=>({people:JSON.parse(JSON.stringify(c.people||[])),van:c.van?Object.assign({},c.van):null,kit:Object.assign({},c.kit||{}),name:c.name,base:c.base,zones:c.zones.slice(),start:c.start||'',startDay:dateToDay(c.start),enabled:c.enabled!==false,fixed:(c.fixed||[]).slice(),fixedOnly:!!c.fixedOnly})),extMaxKm:0}}
 function paramsFromP(){return {circuity:+P.circuity||1.25,sameDayKm:+P.sameDayKm,kmPerDay:+P.kmPerDay||600,flyOverKm:+P.flyOverKm||0,target:+P.target||40,objective:P.objective==='km'?'km':P.objective==='near'?'near':'time',nextBy:P.nextBy||'km',iters:60000,restarts:6,seed:7}}
@@ -1018,15 +1024,14 @@ let results={};
 // Cada simulación guarda en sc.snap los parámetros con los que se calculó (las cuadrillas ya van en sc.cfg).
 // P son los parámetros de trabajo: los que se editan y con los que se lanza la siguiente simulación.
 const NB=BASE_SITES.length,copy=x=>JSON.parse(JSON.stringify(x));
-const CORE=['days','zones','added','removed','edits','loto','segu','plat','target','circuity','sameDayKm','kmPerDay','flyOverKm','projectStart','wk','objective','nextBy','extMaxKm'];
+const CORE=['days','zones','added','removed','edits','loto','lotoM','segu','plat','target','circuity','sameDayKm','kmPerDay','flyOverKm','projectStart','wk','objective','nextBy','extMaxKm'];
 function coreOf(Q){const o={};CORE.forEach(k=>{if(Q[k]!==undefined)o[k]=copy(Q[k])});return o}
 // lo que se guarda con una simulación: los datos y los descansos con los que se calcula
 const snapDe=()=>Object.assign(coreOf(P),{desc:copy(descansos())});
-// las simulaciones y borradores anteriores a Segurista y Plataforma no traen esas marcas: se toman sin ninguna
-const conMarcas=c=>Object.assign({segu:{},plat:{}},c);
 function coreOfSc(sc){return sc.snap?conMarcas(sc.snap):Object.assign(coreOf(defaultParams()),{target:sc.params.target,circuity:sc.params.circuity,sameDayKm:sc.params.sameDayKm,kmPerDay:sc.params.kmPerDay,flyOverKm:sc.params.flyOverKm})}
 // huella de los datos que cambian el resultado o el reporte; sirve para saber si dos juegos de datos son iguales
-function sigOf(c,crews){const num=(a,b)=>a-b;return JSON.stringify([(c.days||[]).map(d=>+d||0),c.zones.map(z=>[z.name,z.plants.slice().sort(num)]),c.added||[],(c.removed||[]).slice().sort(num),c.edits||{},c.loto||{},
+// crudo: tal como se guardó, sin pasar LOTO a la forma actual (solo para calcular el uid)
+function sigOf(c,crews,crudo){const num=(a,b)=>a-b;if(!crudo)c=conMarcas(c);return JSON.stringify([(c.days||[]).map(d=>+d||0),c.zones.map(z=>[z.name,z.plants.slice().sort(num)]),c.added||[],(c.removed||[]).slice().sort(num),c.edits||{},c.loto||{},
   +c.target,+c.circuity,+c.sameDayKm,+c.kmPerDay,+c.flyOverKm||0,c.projectStart,+c.wk,c.objective,c.nextBy||'km',
   legacyCrews(crews).map(k=>[k.name||'',k.base.lat,k.base.lon,(k.zones||[]).slice().sort(),k.start||'',k.enabled!==false,k.fixed||[],!!k.fixedOnly])]
   // solo si hay marcas: así no cambia la huella (ni el uid) de lo guardado antes
@@ -1073,7 +1078,7 @@ const nuevoUid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(
 const EMB=(()=>{try{return parent!==window&&parent.pedirGitHub&&parent.registrarCambios?parent:null}catch(e){return null}})();
 let COMP=store.get('eum-comp',null)||{base:{},borradas:{}};
 {let n=false;const rest=store.get('eum-restaurado',false);runs.forEach(x=>{
-    if(!x.uid){x.uid='h'+huella(JSON.stringify([x.id,sigSc(x),x.routeIdx]));x.solo=true;n=true}
+    if(!x.uid){x.uid='h'+huella(JSON.stringify([x.id,sigOf(x.snap||coreOfSc(x),x.cfg.crews,true),x.routeIdx]));x.solo=true;n=true}
     if(rest&&COMP.borradas[x.uid]){x.uid=nuevoUid();x.solo=true;n=true}}); // se había eliminado para todos y volvió con un respaldo
   if(n)store.set('eum-runs',runs);if(rest)store.set('eum-restaurado',false)}
 const isSaved=sig=>runs.concat(PRESETS).some(x=>sigSc(x)===sig)||sig===sigOf(defaultParams(),defaultCrews());
@@ -1769,7 +1774,6 @@ function addPlantToZone(zi,i){
   const z=P.zones[zi],o=zoneOfPlant(i);
   if(o===z.name){toast(`${esc(plantLabel(i))} ya está en ${esc(z.name)}.`);return}
   if(o){toast(`<b>No es posible hacer el cambio.</b> ${esc(plantLabel(i))} ya está asignada a la zona ${esc(o)}. Quítala primero de ${esc(o)} y después agrégala a ${esc(z.name)}.`,'bad');return}
-  if(z.name==='R6'&&P.loto)delete P.loto[i]; // al entrar a R6 queda con LOTO
   z.plants.push(i);changed();toast(`${esc(plantLabel(i))} se agregó a ${esc(z.name)}.`,'ok');
 }
 function renameZone(zi,nv){
@@ -1789,7 +1793,7 @@ function drawPlants(){
   const n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const q=n(PF.q).trim();
   const zsel=$('#pf-zona');const zv=PF.zona;zsel.innerHTML='<option value="">Todas las zonas</option>'+P.zones.map(z=>`<option${z.name===zv?' selected':''}>${esc(z.name)}</option>`).join('')+`<option value="__none"${zv==='__none'?' selected':''}>Sin zona</option>`;
-  let h='<thead><tr><th>Zona</th><th>Folio</th><th>Planta</th><th>Ciudad</th><th>Estado</th><th class="c" title="Requiere bloqueo y etiquetado. Por omisión: zona R6 (FEMSA)">LOTO</th><th class="c" title="Debe llevar Segurista">Segurista</th><th class="c" title="Debe llevar Plataforma">Plataforma</th><th class="n">Días de instalación</th><th class="n">Viáticos</th><th class="n">Ejecución</th><th class="n">Proyectado</th><th></th></tr></thead><tbody>';
+  let h='<thead><tr><th>Zona</th><th>Folio</th><th>Planta</th><th>Ciudad</th><th>Estado</th><th class="c" title="Requiere bloqueo y etiquetado">LOTO</th><th class="c" title="Debe llevar Segurista">Segurista</th><th class="c" title="Debe llevar Plataforma">Plataforma</th><th class="n">Días de instalación</th><th class="n">Viáticos</th><th class="n">Ejecución</th><th class="n">Proyectado</th><th></th></tr></thead><tbody>';
   const shown=[];
   SITES.forEach((s,i)=>{
     if(q&&!(n(s.folio).includes(q)||n(s.planta).includes(q)||n(s.ciudad).includes(q)||n(s.estado).includes(q)))return;
@@ -1797,7 +1801,7 @@ function drawPlants(){
     shown.push(i);
     const d=+P.days[i]||0,ed=!!(P.edits[i]&&Object.keys(P.edits[i]).length);
     h+=`<tr class="${s.removed?'zero removed':d?'':'zero'}"><td>${esc(geo[i]||'Sin zona')}</td><td>${esc(s.folio||'')}</td><td>${s.removed?'<s>':''}${esc(s.planta)}${s.removed?'</s> (quitada)':''}${s.added?' <span class="pill ok">nueva</span>':''}${ed?' <span class="pill edit">editada</span>':''}</td><td>${esc(s.ciudad)}</td><td>${esc(s.estado)}</td>
-    <td class="c"><input type="checkbox" class="lotochk" data-loto="${i}"${lotoOf(i)?' checked':''}${s.removed?' disabled':''} aria-label="Requiere LOTO: ${esc(s.planta)}" title="${lotoOf(i)?'Requiere LOTO':'No requiere LOTO'}${(P.loto||{})[i]===undefined?(lotoDefault(i)?' (zona R6, por omisión)':''):' (cambiado a mano)'}"></td>
+    <td class="c"><input type="checkbox" class="lotochk" data-loto="${i}"${lotoOf(i)?' checked':''}${s.removed?' disabled':''} aria-label="Requiere LOTO: ${esc(s.planta)}" title="${lotoOf(i)?'Requiere LOTO':'No requiere LOTO'}"></td>
     ${MARCAS.map(([k,n])=>`<td class="c"><input type="checkbox" class="marchk" data-k="${k}" data-i="${i}"${marcaOf(k,i)?' checked':''}${s.removed?' disabled':''} aria-label="Requiere ${n}: ${esc(s.planta)}" title="${marcaOf(k,i)?'Requiere':'No requiere'} ${n}"></td>`).join('')}
     <td class="n"><input type="number" min="0" step="1" id="d-${i}" data-i="${i}" value="${d}" aria-label="Días ${esc(s.planta)}"${s.removed?' disabled':''}></td>
     <td class="n">${money(s.viaticos)}</td><td class="n">${money(s.ejecucion)}</td><td class="n"><b>${money(proj(s))}</b></td>
@@ -1839,7 +1843,6 @@ function npAuto(){
 function npTotal(){$('#np-proy').value=money((+$('#np-via').value||0)+(+$('#np-eje').value||0))}
 ['np-ciudad','np-estado'].forEach(id=>$('#'+id).addEventListener('change',npAuto));
 ['np-via','np-eje'].forEach(id=>$('#'+id).addEventListener('input',npTotal));
-$('#np-zone').addEventListener('change',()=>{const z=$('#np-zone').value;if(editIdx===null||z==='R6'&&zoneOfPlant(editIdx)!=='R6')$('#np-loto').checked=z==='R6'});
 let editIdx=null;
 function startEdit(i){
   const s=SITES[i];editIdx=i;
@@ -1966,7 +1969,7 @@ function tplDownload(withData){
   const geo=geoArr(),rows=[TPL_HEAD.slice()];
   if(withData)SITES.forEach((s,i)=>{if(s.removed)return;const r=rows.length+1;const row=[geo[i]||'',s.folio||'',s.planta,s.ciudad,s.estado,+P.days[i]||0,+s.viaticos||0,+s.ejecucion||0,{f:`G${r}+H${r}`},lotoOf(i)?'Sí':'No',...MARCAS.map(([k])=>marcaOf(k,i)?'Sí':'No')];row.money=[6,7,8];rows.push(row)});
   else for(let r=2;r<=6;r++){const row=['','','','','','','','',{f:`G${r}+H${r}`},'',...MARCAS.map(()=>'')];row.money=[8];rows.push(row)}
-  const ins=[['Cómo usar esta plantilla'],['1. Llena una fila por planta en la hoja Plantas. No cambies los encabezados.'],['2. Columnas obligatorias: Zona, Planta, Ciudad, Estado y Días de instalación (0 = no se programa).'],['3. Zona es obligatoria: al cargar, las zonas se arman con lo que traiga el archivo (una zona nueva se crea; una que no venga se elimina).'],['4. Proyectado se calcula solo (Viáticos + Ejecución); el simulador lo ignora al cargar.'],['5. Al cargar, el archivo SUSTITUYE todo el listado: las plantas que no vengan en el archivo se quitan (se pueden restaurar).'],['6. Las plantas se reconocen por Folio (o por nombre si no tienen folio), así se conservan sus cuadrillas fijas y montos capturados.'],['7. La ubicación se toma de la ciudad. Si la ciudad no está en el catálogo, da de alta esa planta con el formulario y sus coordenadas.'],['8. Requiere LOTO: Sí o No (bloqueo y etiquetado en conexiones eléctricas). Vacío = según la zona: R6 (FEMSA) sí, las demás no. La cuadrilla que vaya debe llevar el kit LOTO completo y su personal el DS-3 vigente.'],['9. Requiere Segurista y Requiere Plataforma: Sí o No. Vacío = No.'],[''],['Zonas actuales (puedes usar otras; se crean al cargar):'],...P.zones.map(z=>[z.name]),[''],['Estados válidos:'],...STATES.map(e=>[e])];
+  const ins=[['Cómo usar esta plantilla'],['1. Llena una fila por planta en la hoja Plantas. No cambies los encabezados.'],['2. Columnas obligatorias: Zona, Planta, Ciudad, Estado y Días de instalación (0 = no se programa).'],['3. Zona es obligatoria: al cargar, las zonas se arman con lo que traiga el archivo (una zona nueva se crea; una que no venga se elimina).'],['4. Proyectado se calcula solo (Viáticos + Ejecución); el simulador lo ignora al cargar.'],['5. Al cargar, el archivo SUSTITUYE todo el listado: las plantas que no vengan en el archivo se quitan (se pueden restaurar).'],['6. Las plantas se reconocen por Folio (o por nombre si no tienen folio), así se conservan sus cuadrillas fijas y montos capturados.'],['7. La ubicación se toma de la ciudad. Si la ciudad no está en el catálogo, da de alta esa planta con el formulario y sus coordenadas.'],['8. Requiere LOTO: Sí o No (bloqueo y etiquetado en conexiones eléctricas). Vacío = No. La cuadrilla que vaya debe llevar el kit LOTO completo y su personal el DS-3 vigente.'],['9. Requiere Segurista y Requiere Plataforma: Sí o No. Vacío = No.'],[''],['Zonas actuales (puedes usar otras; se crean al cargar):'],...P.zones.map(z=>[z.name]),[''],['Estados válidos:'],...STATES.map(e=>[e])];
   ins.forEach(r=>r.hdr=false);ins[0].hdr=true;
   const blob=XL.book([{name:'Plantas',rows,widths:[11,12,40,26,20,12,14,14,16,14,14,14]},{name:'Instrucciones',rows:ins,widths:[110]}]);
   saveFile(blob,withData?'plantas-biometricos-'+new Date().toISOString().slice(0,10)+'.xlsx':'plantilla-plantas-biometricos.xlsx').then(ok=>{if(ok)toast(withData?`Plantilla descargada con ${rows.length-1} plantas.`:'Plantilla vacía descargada.','ok')});
@@ -2042,22 +2045,20 @@ function applyImport(t){
   t.removed.forEach(i=>{if(!P.removed.includes(i))P.removed.push(i)});
   // las zonas se reconstruyen con lo que trae el archivo: zonas sin plantas se eliminan
   const names=[...new Set(t.plan.map(p=>p.r.zona))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
-  const old=P.zones;const zPrev={};t.plan.forEach(p=>{zPrev[p.idx]=p.isNew?'':zoneOfPlant(p.idx)});P.zones=names.map(name=>({name,plants:[]}));
+  const old=P.zones;P.zones=names.map(name=>({name,plants:[]}));
   rebuildSites();
   t.plan.forEach(p=>{const i=p.idx;P.zones.find(z=>z.name===p.r.zona).plants.push(i)});
   // las plantas quitadas conservan su zona si esa zona sigue existiendo
   old.forEach(z=>z.plants.forEach(i=>{if(P.removed.includes(i)){const nz=P.zones.find(x=>x.name===z.name);if(nz&&!nz.plants.includes(i))nz.plants.push(i)}}));
-  // Requiere LOTO: Sí/No del archivo; vacío = según la zona; sin columna = se conserva lo que había
-  // una planta que entra a R6 (nueva o movida) queda con LOTO aunque la fila diga No (ese No venía de su zona anterior)
-  t.plan.forEach(p=>{if(p.r.zona==='R6'&&zPrev[p.idx]!=='R6'){delete P.loto[p.idx];return}if(p.r.loto===undefined)return;if(p.r.loto===null)delete P.loto[p.idx];else setLoto(p.idx,p.r.loto)});
-  // Segurista y Plataforma: vacío = No; sin columna = se conserva lo que había
+  // LOTO, Segurista y Plataforma: vacío = No; sin columna = se conserva lo que había
+  t.plan.forEach(p=>{if(p.r.loto!==undefined)setLoto(p.idx,p.r.loto===true)});
   t.plan.forEach(p=>MARCAS.forEach(([k])=>{if(p.r[k]!==undefined)setMarca(k,p.idx,p.r[k]===true)}));
   P.crews.forEach(c=>c.zones=(c.zones||[]).filter(z=>names.includes(z)));
   $('#tpl-preview').hidden=true;TPL=null;$('#tpl-undo').hidden=false;cancelEdit();changed(true);
   toast(`Listado sustituido: ${t.upd} actualizada${t.upd===1?'':'s'}, ${t.add} nueva${t.add===1?'':'s'}, ${t.removed.length} quitada${t.removed.length===1?'':'s'}.`,'ok');
 }
 $('#tpl-undo').onclick=()=>{let prev=null;try{prev=JSON.parse(localStorage.getItem('eum-p4-prev')||'null')}catch(e){}if(!prev){toast('No hay una carga que deshacer.');return}
-  P=prev;try{localStorage.removeItem('eum-p4-prev')}catch(e){}$('#tpl-undo').hidden=true;fillRules();changed(true);toast('Se deshizo la última carga.','ok')};
+  P=conMarcas(prev);try{localStorage.removeItem('eum-p4-prev')}catch(e){}$('#tpl-undo').hidden=true;fillRules();changed(true);toast('Se deshizo la última carga.','ok')};
 try{if(localStorage.getItem('eum-p4-prev'))$('#tpl-undo').hidden=false}catch(e){}
 $('#tpl-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let parsed;
@@ -2582,7 +2583,7 @@ function drawAssume(){$('#assume').innerHTML=[
  'Cada cuadrilla se identifica por su nombre y sale de la base que le asignes. Sin zonas ni plantas fijas puede tomar cualquier planta.',
  'Plantas fijas: se asignan a mano a una cuadrilla, en el orden indicado, y salen del cálculo automático. La cuadrilla las hace primero; si no está marcada como "solo sus fijas", después puede recibir más plantas. En los escenarios precargados: Tijuana, Mérida, Chihuahua y Piedras Negras con externos que se quedan en su planta, y el partner de Nayarit (inicia el 16 nov) solo hace Tepic y luego las 3 de Mazatlán (Urías, su checador adicional y Comexlat).',
  'Zonas tomadas de la plantilla de plantas (columna Zona): '+ZONE_ORDER.join(', ')+'. Cada planta pertenece a una sola zona; se editan en Parámetros → Zonas. En la simulación automática una cuadrilla con zonas solo atiende plantas de esas zonas.',
- 'Control LOTO (no cambia las rutas): las plantas marcadas con "Requiere LOTO" (por omisión las de zona R6, FEMSA) piden que la cuadrilla lleve el kit de bloqueo LOTO completo, un Segurista que coloque la tarjeta STOP y que Segurista, Oficial y Medio oficial tengan vigentes el DS-3 de trabajos eléctricos y el DS-3 de candadeo LOTO hasta el último día que pasan en esas plantas. Si falta algo, la bitácora, Parámetros y el reporte lo avisan.',
+ 'Control LOTO (no cambia las rutas): las plantas marcadas con "Requiere LOTO" (se marcan a mano) piden que la cuadrilla lleve el kit de bloqueo LOTO completo, un Segurista que coloque la tarjeta STOP y que Segurista, Oficial y Medio oficial tengan vigentes el DS-3 de trabajos eléctricos y el DS-3 de candadeo LOTO hasta el último día que pasan en esas plantas. Si falta algo, la bitácora, Parámetros y el reporte lo avisan.',
  'Segurista y Plataforma (no cambian las rutas ni los costos): se marcan por planta en Parámetros → Plantas, y aparecen con su icono en el Gantt (casco y plataforma de elevación) y como etiqueta en la bitácora, la asignación manual y el reporte.',
  'Criterio cercanía (el de inicio): cada cuadrilla sale de su punto de partida (su base, o su última planta fija) y al terminar cada planta va al sitio pendiente más cercano, que es el de menos km y menor traslado; la que se desocupa primero escoge primero. Respeta zonas, plantas fijas y "solo sus fijas". Los escenarios precargados se calculan así, con sus datos originales.',
  'Cada escenario conserva los datos con los que se calculó (plantas, días, zonas, cuadrillas, reglas y calendario). Al abrirlo, esos datos regresan a Parámetros. Los montos capturados y las fichas de cuadrilla son comunes a todos.',
