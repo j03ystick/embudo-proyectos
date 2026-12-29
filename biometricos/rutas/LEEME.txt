@@ -47,6 +47,12 @@ PESTAÑAS
 - Folio en el Gantt (26 dic): cada bloque es un folio con sus propios días y muestra su número. Una planta con varios folios sale
   con un bloque por folio (Cuautitlán 1001: C02252 y C02325). Si en Parámetros se escriben varios folios en la misma planta,
   separados por coma, el bloque los muestra juntos con una sola duración. En bloques muy angostos («Ver todo») el folio va en vertical.
+- Exportar el Gantt (29 dic): dos botones junto a "Ver por días", en Escenarios y en Asignación manual. Los dos archivos llevan la
+  misma planeación, solo el Gantt con sus fechas.
+    Project (XML)    cuadrillas, folios y traslados como tareas enlazadas, con días laborables, descansos y meta. Se abre desde
+                     Project: Archivo > Abrir, tipo de archivo "Formato XML". Project no recibe los colores por cuadrilla.
+    Excel            el diagrama dibujado con los colores de cada cuadrilla. Si cambias Comienzo o Fin de una tarea, su barra se
+                     mueve; las demás tareas no se recalculan.
 - Nombre de cada simulación (24 dic): al simular, guardar un orden como simulación nueva o guardar una asignación manual se
   pide el nombre, con el número consecutivo como sugerencia. Se cambia después con el lápiz del comparativo o "Cambiar
   nombre". El número se conserva como referencia y no se aceptan nombres repetidos. Los escenarios base no se renombran.
