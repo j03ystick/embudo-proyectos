@@ -810,6 +810,10 @@
       {
         "etapa": "En Ejecución",
         "fecha": "2026-12-22"
+      },
+      {
+        "etapa": "Detenido por el cliente",
+        "fecha": "2026-12-30"
       }
     ],
     "cuadrilla": [
