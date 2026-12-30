@@ -571,7 +571,13 @@
         "fecha": "2026-12-08",
         "tamano": 832789
       }
-    }
+    },
+    "etapas": [
+      {
+        "etapa": "Concluido",
+        "fecha": "2026-12-30"
+      }
+    ]
   },
   "C02102": {
     "cuadrilla": [
