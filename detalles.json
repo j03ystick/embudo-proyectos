@@ -948,7 +948,17 @@
         "etapa": "Concluido",
         "fecha": "2026-12-29"
       }
-    ]
+    ],
+    "cuadrilla": [],
+    "historial": [],
+    "propuestas": {
+      "carta": {
+        "nombre": "C02398 REMISION FIRMADA GOBIERNO SINGUILUCAN SUMINISTRO MONITOR Y KIT DE TECLADO Y MOUSE.pdf",
+        "ruta": "propuestas/C02398/carta.pdf",
+        "fecha": "2026-12-30",
+        "tamano": 800744
+      }
+    }
   },
   "C02022": {
     "etapas": [
