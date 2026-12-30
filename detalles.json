@@ -1157,6 +1157,10 @@
       {
         "etapa": "Detenido",
         "fecha": "2026-12-23"
+      },
+      {
+        "etapa": "No Iniciado",
+        "fecha": "2026-12-30"
       }
     ]
   },
