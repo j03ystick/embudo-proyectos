@@ -26,6 +26,10 @@
       {
         "fecha": "2026-12-16",
         "pct": 39
+      },
+      {
+        "fecha": "2026-12-30",
+        "pct": 100
       }
     ],
     "plan": {
@@ -183,7 +187,7 @@
           "inicio": "2026-12-15T08:00",
           "fin": "2026-12-15T17:00",
           "horas": 8,
-          "pct": 57,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -216,7 +220,7 @@
           "inicio": "2026-12-15T08:30",
           "fin": "2026-12-15T13:00",
           "horas": 4.5,
-          "pct": 50,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -227,7 +231,7 @@
           "inicio": "2026-12-15T14:00",
           "fin": "2026-12-15T16:30",
           "horas": 2.5,
-          "pct": 50,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -238,7 +242,7 @@
           "inicio": "2026-12-15T14:00",
           "fin": "2026-12-15T16:30",
           "horas": 2.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -249,7 +253,7 @@
           "inicio": "2026-12-15T16:30",
           "fin": "2026-12-15T17:00",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -260,7 +264,7 @@
           "inicio": "2026-12-16T08:00",
           "fin": "2026-12-16T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -271,7 +275,7 @@
           "inicio": "2026-12-16T08:00",
           "fin": "2026-12-16T08:30",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -282,7 +286,7 @@
           "inicio": "2026-12-16T08:30",
           "fin": "2026-12-16T12:00",
           "horas": 3.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -293,7 +297,7 @@
           "inicio": "2026-12-16T12:00",
           "fin": "2026-12-16T13:00",
           "horas": 1,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -304,7 +308,7 @@
           "inicio": "2026-12-16T14:00",
           "fin": "2026-12-16T15:30",
           "horas": 1.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -315,7 +319,7 @@
           "inicio": "2026-12-16T08:30",
           "fin": "2026-12-16T13:00",
           "horas": 4.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -326,7 +330,7 @@
           "inicio": "2026-12-16T15:30",
           "fin": "2026-12-16T16:30",
           "horas": 1,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -337,7 +341,7 @@
           "inicio": "2026-12-16T14:00",
           "fin": "2026-12-16T15:30",
           "horas": 1.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -348,7 +352,7 @@
           "inicio": "2026-12-16T16:30",
           "fin": "2026-12-16T17:00",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -359,7 +363,7 @@
           "inicio": "2026-12-18T08:00",
           "fin": "2026-12-18T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -370,7 +374,7 @@
           "inicio": "2026-12-18T08:00",
           "fin": "2026-12-18T08:30",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -381,7 +385,7 @@
           "inicio": "2026-12-18T08:30",
           "fin": "2026-12-18T12:30",
           "horas": 4,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -392,7 +396,7 @@
           "inicio": "2026-12-18T12:30",
           "fin": "2026-12-18T13:00",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -403,7 +407,7 @@
           "inicio": "2026-12-18T14:00",
           "fin": "2026-12-18T16:30",
           "horas": 2.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -414,7 +418,7 @@
           "inicio": "2026-12-18T16:30",
           "fin": "2026-12-18T17:00",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -425,7 +429,7 @@
           "inicio": "2026-12-19T08:00",
           "fin": "2026-12-19T16:00",
           "horas": 7,
-          "pct": 0,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -436,7 +440,7 @@
           "inicio": "2026-12-19T08:00",
           "fin": "2026-12-19T08:30",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -447,7 +451,7 @@
           "inicio": "2026-12-19T08:30",
           "fin": "2026-12-19T10:00",
           "horas": 1.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -458,7 +462,7 @@
           "inicio": "2026-12-19T10:00",
           "fin": "2026-12-19T10:30",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -469,7 +473,7 @@
           "inicio": "2026-12-19T10:00",
           "fin": "2026-12-19T12:30",
           "horas": 2.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -480,7 +484,7 @@
           "inicio": "2026-12-19T10:30",
           "fin": "2026-12-19T12:30",
           "horas": 2,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -491,7 +495,7 @@
           "inicio": "2026-12-19T12:30",
           "fin": "2026-12-19T14:30",
           "horas": 1,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -502,7 +506,7 @@
           "inicio": "2026-12-19T14:30",
           "fin": "2026-12-19T15:00",
           "horas": 0.5,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -513,7 +517,7 @@
           "inicio": "2026-12-19T14:00",
           "fin": "2026-12-19T15:00",
           "horas": 1,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -524,7 +528,7 @@
           "inicio": "2026-12-19T15:00",
           "fin": "2026-12-19T16:00",
           "horas": 1,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         },
@@ -535,7 +539,7 @@
           "inicio": "2026-12-19T16:00",
           "fin": "2026-12-19T16:00",
           "horas": 0,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": true
         },
@@ -546,7 +550,7 @@
           "inicio": "2026-12-21T08:00",
           "fin": "2026-12-21T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": true,
           "hito": false
         },
@@ -557,7 +561,7 @@
           "inicio": "2026-12-21T08:00",
           "fin": "2026-12-21T17:00",
           "horas": 8,
-          "pct": 0,
+          "pct": 100,
           "resumen": false,
           "hito": false
         }
